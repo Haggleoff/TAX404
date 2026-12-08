@@ -1657,13 +1657,6 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   transform: none;
   cursor: default;
 }
-.own-sheet-row .donate-row { width: 100%; }
-.own-sheet-row .normal-cards-container,
-.own-sheet-row .power-circle-container {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
 .own-sheet-row .donation-actions { width: 100%; }
 .own-sheet-row .donation-btn {
   flex: 1 1 auto;
