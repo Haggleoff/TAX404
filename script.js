@@ -473,7 +473,9 @@ function buildBreakChip(value, ringHtml, interactive){
         <text class="tb-arc-text"><textPath href="#tbArcTop${uid}" startOffset="50%" text-anchor="middle">TAX BREAKS</textPath></text>
         <g id="normalCardsContainer" class="tb-ring">${ringHtml}</g>
         <circle class="tb-core" cx="100" cy="128" r="52"></circle>
-        <text class="tb-num tb-value" id="taxBreaksValue" x="100" y="128">${value}</text>
+        <g class="tb-num-wrap">
+          <text class="tb-num tb-value" id="taxBreaksValue" x="100" y="128">${value}</text>
+        </g>
         <text class="tb-arc-text"><textPath href="#tbArcBot${uid}" startOffset="50%" text-anchor="middle">EARNED</textPath></text>
       </svg>
       ${ interactive ? `<div class="tb-tooltip" role="tooltip" id="taxBreaksTooltip" aria-hidden="true">
@@ -755,7 +757,7 @@ function updateDonationDynamic(){
     const cur=parseInt(badgeVal.textContent||'0',10);
     if(badge && breaksPreview>cur && !tookCharityThisTurn){
       badge.classList.remove('earned'); void badge.offsetWidth; badge.classList.add('earned');
-      setTimeout(()=>badge && badge.classList.remove('earned'),800);
+      setTimeout(()=>badge && badge.classList.remove('earned'),480);
     }
     const shown = players[isShared() ? sheetPlayerIndex() : currentPlayerIndex] || { streaks:0, powerCards:0 };
     badgeVal.textContent= tookCharityThisTurn ? ((shown.streaks||0)+(shown.powerCards||0)+powerDonated) : breaksPreview;

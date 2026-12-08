@@ -437,14 +437,20 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   font-size:44px;
   text-anchor:middle;
   dominant-baseline:central;
-  transform-box:fill-box;
-  transform-origin:center;
 }
-.tb-chip.earned .tb-num { animation:tbNumPop .65s ease; }
-@keyframes tbNumPop {
-  0% { transform:scale(.85); }
-  40% { transform:scale(1.16); }
+.tb-num-wrap {
+  transform-box:view-box;
+  transform-origin:100px 128px;
+}
+.tb-chip.earned .tb-num-wrap { animation:tbNumSettle .42s ease-out; }
+.tb-chip.earned .tb-num { animation:tbNumBright .42s ease-out; }
+@keyframes tbNumSettle {
+  0% { transform:scale(1.1); }
   100% { transform:scale(1); }
+}
+@keyframes tbNumBright {
+  0% { fill:#fff6d2; }
+  100% { fill:#f6e197; }
 }
 .break-controls {
   display:flex;
