@@ -1362,39 +1362,79 @@ function renderOutstandingList(){
       <button type="button" id="outstandingClose" class="btn-neutral styled-btn">Done</button>
     </div>
     <div class="outstanding-list">${body}</div>
-    <button type="button" id="fileBankruptcyBtn" class="bankruptcy-btn"${owe > 0 ? "" : " disabled"}>File Bankruptcy</button>`;
+    <button type="button" id="fileBankruptcyBtn" class="bankruptcy-btn"${owe > 0 ? "" : " disabled"}>File Bankruptcy</button>
+    ${canUndoBankruptcy(me) ? `<button type="button" id="undoBankruptcyBtn" class="undo-bankruptcy-btn">Undo</button>` : ""}`;
   const closeBtn = document.getElementById("outstandingClose");
   if(closeBtn) closeBtn.onclick = closeOutstanding;
   const bankruptcyBtn = document.getElementById("fileBankruptcyBtn");
   if(bankruptcyBtn) bankruptcyBtn.onclick = fileBankruptcy;
+  const undoBtn = document.getElementById("undoBankruptcyBtn");
+  if(undoBtn) undoBtn.onclick = undoBankruptcy;
   sheet.querySelectorAll(".outstanding-row button").forEach(btn=>{
     btn.onclick = ()=>{
       applyTrade(me, parseInt(btn.dataset.opponent, 10), btn.dataset.cat, btn.dataset.action);
     };
   });
 }
+let pendingBankruptcy = null;
+function canUndoBankruptcy(me){
+  const p = players[me];
+  return !!(pendingBankruptcy && p && pendingBankruptcy.playerId === p.id && pendingBankruptcy.cells.length);
+}
+function rememberWipedDebt(playerId, name, otherId, cat, amount){
+  if(!pendingBankruptcy || pendingBankruptcy.playerId !== playerId){
+    pendingBankruptcy = { playerId: playerId, name: name, cells: [] };
+  }
+  const existing = pendingBankruptcy.cells.find(c => c.id === otherId && c.cat === cat);
+  if(existing) existing.amount += amount;
+  else pendingBankruptcy.cells.push({ id: otherId, cat: cat, amount: amount });
+}
+function publishBankruptcyNotice(name, kind){
+  const notice = { id: (kind || "bankruptcy") + "-" + Date.now(), name: name, kind: kind };
+  if(isShared() && window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
+  else showTableNotice(bankruptcyNoticeText(notice), notice.id);
+}
+function bankruptcyNoticeText(n){
+  if(!n || !n.name) return "";
+  if(n.kind === "bankruptcy-denied") return n.name + "'s bankruptcy denied";
+  return n.name + " filed Bankruptcy";
+}
 function fileBankruptcy(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   const p = players[me];
   if(!p) return;
   if(aggregateTotals(me).owe <= 0) return;
+  let wiped = false;
   for(let i = 0; i < players.length; i++){
-    if(i === me) continue;
+    if(i === me || !players[i] || !players[i].id) continue;
     debtCategories.forEach(cat=>{
-      if((debts[me][i][cat] || 0) > 0){
+      const amount = debts[me][i][cat] || 0;
+      if(amount > 0){
+        rememberWipedDebt(p.id, p.name || "A player", players[i].id, cat, amount);
         debts[me][i][cat] = 0;
         publishDebtCell(me, i, cat);
+        wiped = true;
       }
     });
   }
+  if(!wiped) return;
   refreshOverviewOnly();
-  const notice = {
-    id: (p.id || "local") + "-" + Date.now(),
-    name: p.name || "A player",
-    kind: "bankruptcy"
-  };
-  if(isShared() && window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
-  else showTableNotice(notice.name + " filed Bankruptcy", notice.id);
+  publishBankruptcyNotice(p.name || "A player", "bankruptcy");
+}
+function undoBankruptcy(){
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const p = players[me];
+  if(!canUndoBankruptcy(me) || !p) return;
+  const cells = pendingBankruptcy.cells.slice();
+  pendingBankruptcy = null;
+  cells.forEach(cell=>{
+    const i = players.findIndex(pl => pl && pl.id === cell.id);
+    if(i < 0) return;
+    debts[me][i][cell.cat] = (debts[me][i][cell.cat] || 0) + cell.amount;
+    publishDebtCell(me, i, cell.cat);
+  });
+  refreshOverviewOnly();
+  publishBankruptcyNotice(p.name || "A player", "bankruptcy-denied");
 }
 const seenNotices = {};
 let noticeTimer = null;
@@ -2872,6 +2912,7 @@ function ensureSharedClock(){
 }
 function sharedEndTurn(){
   if(!isShared() || !isLocalTurn()) return;
+  pendingBankruptcy = null;
   syncTurnIndex();
   commitActivePlayerTurn();
   const me = players[currentPlayerIndex];
@@ -3524,7 +3565,7 @@ function onSharedUpdate(reason, view){
   if(!view) return;
   if(reason === "notice"){
     const n = view.notice;
-    if(n && n.kind === "bankruptcy" && n.name) showTableNotice(n.name + " filed Bankruptcy", n.id);
+    if(n && n.name && (n.kind === "bankruptcy" || n.kind === "bankruptcy-denied")) showTableNotice(bankruptcyNoticeText(n), n.id);
     return;
   }
   if(reason === "presence" || reason === "status"){

@@ -1957,6 +1957,21 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   cursor: default;
   background: #4c2a86;
 }
+.undo-bankruptcy-btn {
+  width: 100%;
+  margin-top: .45rem;
+  background: #313131;
+  color: #f1f1f1;
+  border: 2px solid #3a3a3a;
+  border-radius: 14px;
+  padding: .7rem .8rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: .3px;
+  cursor: pointer;
+}
+.undo-bankruptcy-btn:hover,
+.undo-bankruptcy-btn:active { background: #3c3c3c; }
 .table-notice {
   position: fixed;
   top: .55rem;
