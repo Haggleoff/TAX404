@@ -1839,18 +1839,33 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   align-items: center;
 }
 .trade-btn {
-  border: none;
-  border-radius: 12px;
-  padding: .6rem .35rem;
+  background: #2a2a2a;
+  border: 2px solid #333;
+  border-radius: 14px;
+  color: #d9d9d9;
+  padding: .55rem .35rem;
   font-family: var(--font-display);
   font-size: .95rem;
+  line-height: 1;
   cursor: pointer;
   letter-spacing: .3px;
+  position: relative;
+  user-select: none;
+  transition: background .2s, transform .18s, border-color .2s, color .2s;
 }
-.trade-btn.owe { background: #7a3030; color: #fff; }
-.trade-btn.get { background: #1f6b3a; color: #fff; }
-.trade-btn.owe.is-settle { background: #1c3a5e; color: #e3f2ff; }
-.trade-btn.get.is-repay { background: #4e3e26; color: #ffefd6; }
+.trade-btn:active { transform: translateY(1px); }
+.trade-btn.owe { background: #4a2020; border-color: #5a2525; color: #f5dede; }
+.trade-btn.owe:hover { background: #5a2525; }
+.trade-btn.get { background: #1f5e30; border-color: #2f7d46; color: #e9ffe9; }
+.trade-btn.get:hover { background: #2f7d46; }
+.trade-btn.owe.is-settle { background: #1c3a5e; border-color: #3e6ca8; color: #e3f2ff; }
+.trade-btn.owe.is-settle:hover { background: #284a75; }
+.trade-btn.get.is-repay { background: #4e3e26; border-color: #b38954; color: #ffefd6; }
+.trade-btn.get.is-repay:hover { background: #635134; }
+.trade-btn.pulse-green,
+.trade-net.pulse-green { animation: qpPulseGreen .7s ease-out; }
+.trade-btn.pulse-red,
+.trade-net.pulse-red { animation: qpPulseRed .7s ease-out; }
 .trade-partner-lock {
   width: fit-content;
   margin: 0 auto;
@@ -1908,7 +1923,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   font-size: 1.25rem;
   color: var(--color-accent);
 }
-.outstanding-row .trade-btn { flex: 0 0 auto; min-width: 92px; }
+.outstanding-row .trade-btn { flex: 0 0 auto; min-width: 92px; font-size: .85rem; padding: .5rem .35rem; }
 .outstanding-empty { text-align: center; color: #d0d0d0; margin: .8rem 0 .4rem; }
 
 @media (max-width:480px){
