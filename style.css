@@ -415,30 +415,26 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 }
 .tb-chip {
   position:relative;
-  width:168px;
+  width:176px;
   flex:0 0 auto;
 }
 .tb-dial { width:100%; height:auto; display:block; overflow:visible; }
 .tb-arc-text {
   fill:#fff;
   font-family:var(--font-display);
-  font-size:20px;
-  letter-spacing:1.2px;
+  font-size:24px;
+  letter-spacing:.15px;
 }
-.tb-seg {
-  fill:none;
-  stroke:#141414;
-  stroke-width:28;
-  stroke-linecap:round;
-}
+.tb-seg { fill:#14141a; }
 .tb-seg.is-prev,
-.tb-seg.is-now { stroke:#e0b143; }
-.tb-seg.poof-out { animation:poofOut .45s ease forwards; }
-.tb-core { fill:#101010; }
+.tb-seg.is-now { fill:#e4bc45; }
+.tb-seg.poof-out { animation:tbSegPoof .45s ease forwards; }
+@keyframes tbSegPoof { to { opacity:0; } }
+.tb-core { fill:#14141a; }
 .tb-num {
-  fill:#f0d078;
+  fill:#f6e197;
   font-family:var(--font-display);
-  font-size:42px;
+  font-size:44px;
   text-anchor:middle;
   dominant-baseline:central;
   transform-box:fill-box;

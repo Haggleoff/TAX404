@@ -414,19 +414,39 @@ function computeDonationVisuals(){
   const breaksPreview=(p.streaks||0)+(p.powerCards||0)+power+streaksThisTurn;
   return { blocks: breakRingHtml(gold, gray), breaksPreview, gold, gray };
 }
+function dialTextArc(cx, cy, r, deg0, deg1){
+  const rad = Math.PI / 180;
+  const x0 = cx + r * Math.cos(deg0 * rad);
+  const y0 = cy + r * Math.sin(deg0 * rad);
+  const x1 = cx + r * Math.cos(deg1 * rad);
+  const y1 = cy + r * Math.sin(deg1 * rad);
+  const sweep = deg1 > deg0 ? 1 : 0;
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
 function breakSegmentPath(i){
-  const cx = 100, cy = 118, r = 62;
+  const cx = 100, cy = 128, ro = 76, ri = 55, cr = 5;
   const slot = Math.PI * 2 / 5;
-  const cap = 14 / r;
-  const visualGap = 0.16;
-  const sweep = slot - visualGap - cap * 2;
-  const a0 = -Math.PI / 2 + i * slot + visualGap / 2 + cap;
-  const a1 = a0 + sweep;
-  const x0 = cx + r * Math.cos(a0);
-  const y0 = cy + r * Math.sin(a0);
-  const x1 = cx + r * Math.cos(a1);
-  const y1 = cy + r * Math.sin(a1);
-  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  const gap = 0.075;
+  const a0 = -Math.PI / 2 + i * slot + gap / 2;
+  const a1 = a0 + slot - gap;
+  const p = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const f = (pt) => pt[0].toFixed(2) + " " + pt[1].toFixed(2);
+  const os = p(ro, a0 + cr / ro);
+  const oe = p(ro, a1 - cr / ro);
+  const ie = p(ri, a1 - cr / ri);
+  const is = p(ri, a0 + cr / ri);
+  return [
+    `M ${f(os)}`,
+    `A ${ro} ${ro} 0 0 1 ${f(oe)}`,
+    `Q ${f(p(ro, a1))} ${f(p(ro - cr, a1))}`,
+    `L ${f(p(ri + cr, a1))}`,
+    `Q ${f(p(ri, a1))} ${f(ie)}`,
+    `A ${ri} ${ri} 0 0 0 ${f(is)}`,
+    `Q ${f(p(ri, a0))} ${f(p(ri + cr, a0))}`,
+    `L ${f(p(ro - cr, a0))}`,
+    `Q ${f(p(ro, a0))} ${f(os)}`,
+    "Z"
+  ].join(" ");
 }
 function breakRingHtml(gold, gray){
   let html="";
@@ -445,15 +465,15 @@ function buildBreakChip(value, ringHtml, interactive){
     : "";
   return `
     <div class="tb-chip${interactive ? " has-tooltip" : ""}" id="taxBreaksBadge" ${interactiveAttrs} aria-label="Tax breaks earned">
-      <svg class="tb-dial" viewBox="0 0 200 260" aria-hidden="true">
+      <svg class="tb-dial" viewBox="0 0 200 256" aria-hidden="true">
         <defs>
-          <path id="tbArcTop${uid}" d="M24,34 Q100,2 176,34"/>
-          <path id="tbArcBot${uid}" d="M46,224 Q100,256 154,224"/>
+          <path id="tbArcTop${uid}" d="${dialTextArc(100, 128, 86, 196, 344)}"/>
+          <path id="tbArcBot${uid}" d="${dialTextArc(100, 128, 96, 150, 30)}"/>
         </defs>
         <text class="tb-arc-text"><textPath href="#tbArcTop${uid}" startOffset="50%" text-anchor="middle">TAX BREAKS</textPath></text>
         <g id="normalCardsContainer" class="tb-ring">${ringHtml}</g>
-        <circle class="tb-core" cx="100" cy="118" r="34"></circle>
-        <text class="tb-num tb-value" id="taxBreaksValue" x="100" y="122">${value}</text>
+        <circle class="tb-core" cx="100" cy="128" r="52"></circle>
+        <text class="tb-num tb-value" id="taxBreaksValue" x="100" y="128">${value}</text>
         <text class="tb-arc-text"><textPath href="#tbArcBot${uid}" startOffset="50%" text-anchor="middle">EARNED</textPath></text>
       </svg>
       ${ interactive ? `<div class="tb-tooltip" role="tooltip" id="taxBreaksTooltip" aria-hidden="true">
