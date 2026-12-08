@@ -255,6 +255,15 @@ button,
   background:#7a3333;
   transform:translateY(1px);
 }
+#endgameTaxesBtn.is-waiting:disabled {
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+  opacity:1;
+  filter:none;
+  cursor:default;
+  transform:none;
+}
 
 /* Add Player maxed state */
 #addPlayerBtn.add-player-maxed {

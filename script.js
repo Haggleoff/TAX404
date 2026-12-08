@@ -952,6 +952,7 @@ function renderOwnSheet(rebuild){
     </div>`;
   bindSessionBar();
   bindOwnSheet();
+  paintEndgameButton();
 }
 function showPlayerCards(){
   ensureSheetElements();
@@ -996,6 +997,7 @@ function showPlayerCards(){
   refreshOverviewOnly();
   resetDonationTimer();
   lockElementBox(document.querySelector('.player-card.active #tookCharityBtn'));
+  paintEndgameButton();
 }
 
 /* ---------- Scroll & click selection ---------- */
@@ -2080,21 +2082,123 @@ if(typeof window!=='undefined') window.resetDonationTimer=resetDonationTimer;
 /* =========================================================
    Endgame & Outstanding Debts
    ========================================================= */
-function showEndgame(){
-  if(!isShared() || isLocalTurn()){
-    commitActivePlayerTurn();
-    if(isShared()) publishLocalPlayer();
-  }
-  const data = collectOutstandingDebtors();
-  if(isShared()){
-    if(data.debtors.length === 0){
-      customPopup("Did the bank run out of money? Proceed to file taxes.",
-        p => { if(p) TaxSession.publishPhase("endgame"); }, false, "Yes", "No");
-    } else {
-      TaxSession.publishPhase("settle");
+const ENDGAME_WAIT_MS = 60000;
+let endgameWaitTimer = null;
+let endgameIntent = false;
+let endgameConfirmOpen = false;
+
+function endgameVoteMap(gate){
+  return (gate && gate.votes) || {};
+}
+function endgameAllReady(view){
+  const gate = view && view.endgame;
+  if(!gate || gate.closed) return false;
+  const ids = (view.players || []).map(p => p && p.id).filter(Boolean);
+  return ids.length > 0 && ids.every(id => endgameVoteMap(gate)[id]);
+}
+function paintEndgameButton(view){
+  const btn = document.getElementById("endgameTaxesBtn");
+  if(!btn) return;
+  const current = view || (isShared() && window.TaxSession ? TaxSession.view() : null);
+  const gate = current && current.endgame;
+  const waiting = !!(isShared() && gate && !gate.closed && endgameVoteMap(gate)[TaxSession.playerId]);
+  btn.textContent = waiting ? "Waiting for players..." : "Endgame Taxes";
+  btn.disabled = waiting;
+  btn.classList.toggle("is-waiting", waiting);
+  if(waiting) btn.setAttribute("aria-disabled", "true");
+  else btn.removeAttribute("aria-disabled");
+}
+function clearEndgameTimer(){
+  if(endgameWaitTimer) clearTimeout(endgameWaitTimer);
+  endgameWaitTimer = null;
+}
+function dismissEndgameConfirm(){
+  if(!endgameConfirmOpen) return;
+  endgameConfirmOpen = false;
+  const overlay = document.getElementById("customPopupOverlay");
+  if(overlay) overlay.style.display = "none";
+}
+function armEndgameTimer(view){
+  clearEndgameTimer();
+  const gate = view && view.endgame;
+  if(!gate || gate.closed || !isShared() || view.phase !== "playing") return;
+  if(endgameAllReady(view)) return;
+  const left = gate.startedAt + ENDGAME_WAIT_MS - Date.now();
+  const id = gate.id;
+  endgameWaitTimer = setTimeout(() => {
+    endgameWaitTimer = null;
+    if(!isShared()) return;
+    const cur = TaxSession.view();
+    if(!cur.endgame || cur.endgame.closed || cur.endgame.id !== id || cur.phase !== "playing") return;
+    if(Date.now() < cur.endgame.startedAt + ENDGAME_WAIT_MS){
+      armEndgameTimer(cur);
+      return;
     }
+    TaxSession.closeEndgame();
+  }, Math.max(0, left));
+}
+function beginSharedEndgame(){
+  if(sharedPhase === "settle" || sharedPhase === "endgame" || sharedPhase === "results") return;
+  const data = collectOutstandingDebtors();
+  if(data.debtors.length){
+    TaxSession.publishPhase("settle");
     return;
   }
+  if(endgameConfirmOpen) return;
+  endgameConfirmOpen = true;
+  customPopup("Did the bank run out of money? Proceed to file taxes.", p => {
+    endgameConfirmOpen = false;
+    if(p) TaxSession.publishPhase("endgame");
+    else TaxSession.closeEndgame();
+  }, false, "Yes", "No");
+}
+function syncEndgameWait(view){
+  if(!view) return;
+  paintEndgameButton(view);
+  if(view.phase !== "playing"){
+    clearEndgameTimer();
+    return;
+  }
+  const gate = view.endgame;
+  if(!gate || gate.closed){
+    endgameIntent = false;
+    dismissEndgameConfirm();
+    clearEndgameTimer();
+    paintEndgameButton(view);
+    return;
+  }
+  if(Date.now() >= gate.startedAt + ENDGAME_WAIT_MS){
+    TaxSession.closeEndgame();
+    return;
+  }
+  if(endgameIntent && !endgameVoteMap(gate)[TaxSession.playerId]){
+    TaxSession.voteEndgame();
+    return;
+  }
+  if(endgameAllReady(view)){
+    clearEndgameTimer();
+    endgameIntent = false;
+    beginSharedEndgame();
+    return;
+  }
+  armEndgameTimer(view);
+}
+function showEndgame(){
+  if(isShared()){
+    const view = TaxSession.view();
+    if(!view || view.phase !== "playing") return;
+    const gate = view.endgame;
+    if(gate && !gate.closed && endgameVoteMap(gate)[TaxSession.playerId]) return;
+    if(isLocalTurn()){
+      commitActivePlayerTurn();
+      publishLocalPlayer();
+    }
+    endgameIntent = true;
+    TaxSession.voteEndgame();
+    return;
+  }
+  if(isLocalTurn()) commitActivePlayerTurn();
+  const data = collectOutstandingDebtors();
   if(data.debtors.length === 0){
     customPopup("Did the bank run out of money? Proceed to file taxes.",
       p => { if(p) loadEndgame(); }, false, "Yes", "No");
@@ -3553,14 +3657,23 @@ function showSharedJoinName(code){
 function handleSharedPhase(view){
   const phase = view.phase;
   if(phase === "lobby"){
+    clearEndgameTimer();
+    endgameIntent = false;
+    endgameConfirmOpen = false;
     closeModalSurfaces();
     showSharedLobby(view);
     return;
   }
   if(phase === "playing"){
     if(sharedScreen === "play"){
+      const overlay = document.getElementById("customPopupOverlay");
+      if(overlay && overlay.style.display !== "none" && overlay.querySelector("#outstandingProceedBtn")){
+        if(settleNetTimer) clearTimeout(settleNetTimer);
+        overlay.style.display = "none";
+      }
       applySharedTurn(view);
       applySharedPrice(view.price);
+      syncEndgameWait(view);
       return;
     }
     if(sharedScreen === "booting"){
@@ -3571,6 +3684,9 @@ function handleSharedPhase(view){
     return;
   }
   if(phase === "settle"){
+    clearEndgameTimer();
+    endgameIntent = false;
+    endgameConfirmOpen = false;
     if(sharedScreen !== "play" && sharedScreen !== "booting") bootSharedGame(view);
     commitSharedTurnForPhaseChange();
     if(quickPadOpen) closeQuickPad();
@@ -3580,6 +3696,9 @@ function handleSharedPhase(view){
     return;
   }
   if(phase === "endgame"){
+    clearEndgameTimer();
+    endgameIntent = false;
+    endgameConfirmOpen = false;
     commitSharedTurnForPhaseChange();
     closeModalSurfaces();
     loadEndgame();
@@ -3636,6 +3755,8 @@ function onSharedUpdate(reason, view){
     if(reason === "turn" || reason === "snapshot" || reason === "start" || reason === "ready") applySharedTurn(view);
     if(reason === "price" || reason === "snapshot") applySharedPrice(view.price);
     updateSessionBar();
+    if(reason === "endgame" || reason === "snapshot" || reason === "player") syncEndgameWait(view);
+    else paintEndgameButton(view);
     return;
   }
   if(view.phase === "endgame" && (reason === "player" || reason === "snapshot")) patchPlayers(view);

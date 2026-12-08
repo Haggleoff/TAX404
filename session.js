@@ -18,6 +18,7 @@
   const MAX_PLAYERS = 7;
   const CREATE_PROBE_MS = 1100;
   const JOIN_WAIT_MS = 4500;
+  const ENDGAME_WAIT_MS = 60000;
 
   const textEncoder = new TextEncoder();
   const textDecoder = new TextDecoder();
@@ -329,7 +330,8 @@
       round: 0,
       players: new Map(),
       debts: new Map(),
-      notice: null
+      notice: null,
+      endgame: null
     };
   }
 
@@ -409,7 +411,8 @@
         ready: state.ready,
         round: state.round,
         players: Array.from(state.players.values()),
-        debts: Array.from(state.debts.values())
+        debts: Array.from(state.debts.values()),
+        endgame: copyGate(state.endgame)
       };
     }
 
@@ -480,7 +483,8 @@
         players: players,
         debts: Array.from(state.debts.values()).map(function (d) { return Object.assign({}, d); }),
         round: state.round,
-        notice: state.notice ? Object.assign({}, state.notice) : null
+        notice: state.notice ? Object.assign({}, state.notice) : null,
+        endgame: copyGate(state.endgame)
       };
     }
 
@@ -521,7 +525,63 @@
       if ((msg.round || 0) > state.round) state.round = msg.round;
       (msg.players || []).forEach(mergePlayer);
       (msg.debts || []).forEach(mergeDebt);
+      if (msg.endgame) mergeEndgame(msg.endgame);
       syncLobbySeats();
+    }
+
+    function copyGate(g) {
+      if (!g || !g.id) return null;
+      const votes = {};
+      const src = g.votes || {};
+      Object.keys(src).forEach(function (id) {
+        if (src[id]) votes[id] = true;
+      });
+      return {
+        id: String(g.id),
+        startedAt: g.startedAt || 0,
+        votes: votes,
+        rev: g.rev || 0,
+        closed: !!g.closed
+      };
+    }
+
+    function gateStillOpen(g, now) {
+      return !!(g && !g.closed && now < (g.startedAt || 0) + ENDGAME_WAIT_MS);
+    }
+
+    function mergeEndgame(incoming) {
+      const next = copyGate(incoming);
+      if (!next) return false;
+      const now = Date.now();
+      const cur = state.endgame;
+      if (!cur || cur.id !== next.id) {
+        if (cur && gateStillOpen(cur, now)) {
+          const curFirst = cur.startedAt < next.startedAt || (cur.startedAt === next.startedAt && String(cur.id) <= String(next.id));
+          if (curFirst) return false;
+        }
+        if (!next.closed && now >= next.startedAt + ENDGAME_WAIT_MS) return false;
+        state.endgame = next;
+        return true;
+      }
+      const votes = Object.assign({}, cur.votes, next.votes);
+      state.endgame = {
+        id: cur.id,
+        startedAt: Math.min(cur.startedAt || next.startedAt, next.startedAt || cur.startedAt),
+        votes: votes,
+        rev: Math.max(cur.rev || 0, next.rev || 0),
+        closed: !!(cur.closed || next.closed)
+      };
+      return true;
+    }
+
+    function closeEndgame() {
+      if (!state.endgame || state.endgame.closed) return false;
+      const next = copyGate(state.endgame);
+      next.closed = true;
+      next.rev = (state.endgame.rev || 0) + 1;
+      state.endgame = next;
+      send({ type: "endgame", gate: copyGate(next) });
+      return true;
     }
 
     function send(obj) {
@@ -603,6 +663,11 @@
         }
         return;
       }
+      if (msg.type === "endgame") {
+        if (state.phase && state.phase.v !== "playing") return;
+        if (mergeEndgame(msg.gate)) emit("endgame");
+        return;
+      }
       if (msg.type === "price") {
         if (msg.price && (msg.price.rev || 0) > (state.price.rev || 0)) {
           state.price = msg.price;
@@ -673,6 +738,7 @@
           p.coins = null;
           p.properties = null;
         });
+        state.endgame = null;
         zeroSelf();
         emit("phase");
       }
@@ -860,9 +926,33 @@
     };
 
     api.publishPhase = function (phaseName) {
+      closeEndgame();
       state.phase = { v: phaseName, rev: (state.phase.rev || 0) + 1 };
       send({ type: "phase", phase: state.phase });
       emit("phase");
+    };
+
+    api.voteEndgame = function () {
+      if (!state.phase || state.phase.v !== "playing") return null;
+      const now = Date.now();
+      let gate = state.endgame;
+      if (!gateStillOpen(gate, now)) {
+        gate = { id: api.playerId + "-" + now, startedAt: now, votes: {}, rev: 0, closed: false };
+      } else {
+        gate = copyGate(gate);
+      }
+      if (gate.votes[api.playerId]) return copyGate(gate);
+      gate.votes[api.playerId] = true;
+      gate.rev = (state.endgame && state.endgame.id === gate.id ? state.endgame.rev : 0) + 1;
+      state.endgame = gate;
+      send({ type: "endgame", gate: copyGate(gate) });
+      emit("endgame");
+      return copyGate(gate);
+    };
+
+    api.closeEndgame = function () {
+      if (!closeEndgame()) return;
+      emit("endgame");
     };
 
     api.publishTurn = function (playerId) {
@@ -923,6 +1013,7 @@
       if (list.length > MAX_PLAYERS) return { ok: false, error: "This table is full." };
       state.seats = list.map(function (p) { return p.id; });
       state.seatsRev = (state.seatsRev || 0) + 1;
+      state.endgame = null;
       state.phase = { v: "playing", rev: (state.phase.rev || 0) + 1 };
       state.ready = { v: false, rev: ((state.ready && state.ready.rev) || 0) + 1 };
       state.turn = {
@@ -964,6 +1055,7 @@
         state.debts.set(keyName, Object.assign({}, cell, { net: 0, rev: (cell.rev || 0) + 1 }));
       });
       state.turn = null;
+      state.endgame = null;
       state.phase = { v: "lobby", rev: (state.phase.rev || 0) + 1 };
       state.players.forEach(function (p) { if (p && !p.left) zeroStats(p, p.id === api.playerId); });
       state.seats = playOrder().map(function (p) { return p.id; });
