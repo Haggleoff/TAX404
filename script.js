@@ -204,10 +204,6 @@ function sheetPlayerIndex(){
   }
   return currentPlayerIndex;
 }
-function youPill(p){
-  if(!isShared() || !p || !TaxSession.playerId || p.id !== TaxSession.playerId) return "";
-  return ' <span class="you-pill">You</span>';
-}
 function publishLocalPlayer(){
   if(!isShared() || applyingRemote) return;
   if(playerPublishTimer){ clearTimeout(playerPublishTimer); playerPublishTimer = null; }
@@ -492,7 +488,7 @@ function buildInactiveCardSection(p, index){
     <div class="donation-section inactive">
       <div class="turn-header">
         ${buildTaxBreaksBadge(breaksTotal,false)}
-        <h3 class="turn-player-name">${escapeHtml(p.name)}${youPill(p)}</h3>
+        <h3 class="turn-player-name">${escapeHtml(p.name)}</h3>
         <div class="turn-player-timer placeholder">00</div>
       </div>
       ${debtBar}
@@ -514,7 +510,7 @@ function buildActiveCardSection(p){
     <div class="donation-section">
       <div class="turn-header">
         ${buildTaxBreaksBadge(breaksPreview, canControlTurn())}
-        <h3 class="turn-player-name">${escapeHtml(p.name)}${youPill(p)}</h3>
+        <h3 class="turn-player-name">${escapeHtml(p.name)}</h3>
         <div class="turn-player-timer" id="playerTimer">${timeLeft}</div>
       </div>
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
@@ -2103,7 +2099,7 @@ function loadEndgame(){
     return `
     <div class="endgame-card${mine && isShared() ? " is-you" : ""}" style="background:#303030;border:2px solid #3a3a3a;border-radius:14px;padding:0.85rem 0.7rem;min-width:240px;">
       <div class="final-result-card-inner">
-        <div class="final-result-name player-name" style="margin-bottom:0.55rem;">${escapeHtml(p.name)}${youPill(p)}</div>
+        <div class="final-result-name player-name" style="margin-bottom:0.55rem;">${escapeHtml(p.name)}</div>
         <div style="display:flex;flex-direction:column;gap:0.6rem;">
           <input type="text" inputmode="numeric" pattern="[0-9]*" id="coins_${i}" placeholder="${mine ? "Haggleoffs" : "Waiting…"}" aria-label="${escapeHtml(p.name)} Haggleoffs" value="${escapeHtml(coinVal)}"${mine ? "" : " readonly"}>
           <input type="text" inputmode="numeric" pattern="[0-9]*" id="props_${i}" placeholder="${mine ? "Properties (min 1)" : "Waiting…"}" aria-label="${escapeHtml(p.name)} Properties" value="${escapeHtml(propVal)}"${mine ? "" : " readonly"}>
