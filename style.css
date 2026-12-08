@@ -175,7 +175,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
 #taxLogoText {
   position:absolute;
   right:.15rem;
-  bottom:.05rem;
+  bottom:.5rem;
   margin:0;
   font-size:.85rem;
   letter-spacing:.5px;
