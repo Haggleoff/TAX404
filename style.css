@@ -584,6 +584,17 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .donation-btn[data-variant="primary"]:active { background:#b8925f; transform:translateY(1px); }
 .donation-btn[data-variant="secondary"] { background:var(--color-accent-alt); color:#fff; }
 .donation-btn[data-variant="secondary"]:active { background:var(--color-accent-alt-dark); transform:translateY(1px); }
+#endTurnBtn {
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+  box-shadow:none;
+}
+#endTurnBtn:hover,
+#endTurnBtn:active {
+  background:#3c3c3c;
+  color:#f1f1f1;
+}
 .donation-btn.danger { background:#5a2525; border:2px solid #862d2d; color:#f5dede; }
 .donation-btn.danger:active { background:#7a3333; transform:translateY(1px); }
 
