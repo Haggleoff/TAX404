@@ -2875,23 +2875,33 @@ function showSharedJoinName(code){
       <input type="text" id="sharedName" maxlength="10" placeholder="Your name" aria-label="Your name" required>
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
-        <button type="submit" class="styled-btn" id="sharedSubmit">Join</button>
+        <button type="submit" class="styled-btn" id="sharedSubmit" disabled>Join</button>
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
   document.getElementById("sharedFormBack").onclick = ()=> showSharedJoinCode(code);
   const nameInput = document.getElementById("sharedName");
+  const submit = document.getElementById("sharedSubmit");
+  function syncJoin(){
+    submit.disabled = nameInput.value.trim().length === 0;
+  }
+  nameInput.addEventListener("input", syncJoin);
+  syncJoin();
   nameInput.focus();
   document.getElementById("sharedEntryForm").onsubmit = async (e)=>{
     e.preventDefault();
     const err = document.getElementById("sharedError");
-    const btn = document.getElementById("sharedSubmit");
-    const name = nameInput.value;
-    if(btn) btn.disabled = true;
+    const name = nameInput.value.trim();
+    if(!name){
+      submit.disabled = true;
+      nameInput.focus();
+      return;
+    }
+    submit.disabled = true;
     if(err) err.textContent = "Looking for that game…";
     const res = await TaxSession.join(code, name);
-    if(btn) btn.disabled = false;
     if(!res || !res.ok){
+      syncJoin();
       if(err) err.textContent = (res && res.error) || "Something went wrong.";
       return;
     }
