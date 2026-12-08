@@ -2117,7 +2117,13 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .outstanding-thumb.show-clear .outstanding-clear { display: flex; }
 .outstanding-thumb.show-clear img { opacity: .28; }
 .outstanding-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.outstanding-copy strong { color: #f1f1f1; }
+.outstanding-copy strong {
+  color: #f1f1f1;
+  font-family: var(--font-display);
+  font-weight: normal;
+  letter-spacing: .3px;
+  font-size: 1.05rem;
+}
 .outstanding-row.is-owe .outstanding-copy strong,
 .outstanding-row.is-owe .outstanding-count { color: #f0a0a0; }
 .outstanding-row.is-get .outstanding-copy strong,
