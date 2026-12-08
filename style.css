@@ -288,6 +288,17 @@ button,
   border-color:#2f7d46;
   color:#8ee0a8;
 }
+.popupBox button#endgameWaitCancel {
+  width:100%;
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+}
+.popupBox button#endgameWaitCancel:active {
+  background:#3c3c3c;
+  color:#f1f1f1;
+  transform:translateY(1px);
+}
 
 /* Add Player maxed state */
 #addPlayerBtn.add-player-maxed {

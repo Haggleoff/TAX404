@@ -2083,8 +2083,6 @@ if(typeof window!=='undefined') window.resetDonationTimer=resetDonationTimer;
 /* =========================================================
    Endgame & Outstanding Debts
    ========================================================= */
-const ENDGAME_WAIT_MS = 60000;
-let endgameWaitTimer = null;
 let endgameIntent = false;
 let endgameConfirmOpen = false;
 let endgameWaitOpen = false;
@@ -2109,10 +2107,6 @@ function paintEndgameButton(view){
   btn.classList.toggle("is-waiting", waiting);
   if(waiting) btn.setAttribute("aria-disabled", "true");
   else btn.removeAttribute("aria-disabled");
-}
-function clearEndgameTimer(){
-  if(endgameWaitTimer) clearTimeout(endgameWaitTimer);
-  endgameWaitTimer = null;
 }
 function dismissEndgameConfirm(){
   if(!endgameConfirmOpen) return;
@@ -2143,31 +2137,17 @@ function showEndgameWaitPopup(view){
   }).join("");
   msg.innerHTML = `
     <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Waiting for players...</h2>
-    <p style="font-size:1rem;line-height:1.35;margin:0 0 .75rem;">${readyCount} of ${playersNow.length} tapped Endgame Taxes. Everyone has a minute from the first tap. If someone doesn't, this cancels.</p>
+    <p style="font-size:1rem;line-height:1.35;margin:0 0 .75rem;">${readyCount} of ${playersNow.length} tapped Endgame Taxes. It starts when everyone has tapped.</p>
     <ul class="endgame-wait-list">${rows}</ul>`;
-  btns.style.display = "none";
-  btns.innerHTML = "";
+  btns.style.display = "flex";
+  btns.innerHTML = `<button type="button" id="endgameWaitCancel" class="btn-neutral styled-btn">Cancel</button>`;
+  const cancel = document.getElementById("endgameWaitCancel");
+  if(cancel) cancel.onclick = () => {
+    endgameIntent = false;
+    TaxSession.closeEndgame();
+  };
   overlay.style.display = "flex";
   endgameWaitOpen = true;
-}
-function armEndgameTimer(view){
-  clearEndgameTimer();
-  const gate = view && view.endgame;
-  if(!gate || gate.closed || !isShared() || view.phase !== "playing") return;
-  if(endgameAllReady(view)) return;
-  const left = gate.startedAt + ENDGAME_WAIT_MS - Date.now();
-  const id = gate.id;
-  endgameWaitTimer = setTimeout(() => {
-    endgameWaitTimer = null;
-    if(!isShared()) return;
-    const cur = TaxSession.view();
-    if(!cur.endgame || cur.endgame.closed || cur.endgame.id !== id || cur.phase !== "playing") return;
-    if(Date.now() < cur.endgame.startedAt + ENDGAME_WAIT_MS){
-      armEndgameTimer(cur);
-      return;
-    }
-    TaxSession.closeEndgame();
-  }, Math.max(0, left));
 }
 function beginSharedEndgame(){
   if(sharedPhase === "settle" || sharedPhase === "endgame" || sharedPhase === "results") return;
@@ -2188,7 +2168,6 @@ function syncEndgameWait(view){
   if(!view) return;
   paintEndgameButton(view);
   if(view.phase !== "playing"){
-    clearEndgameTimer();
     dismissEndgameWait();
     return;
   }
@@ -2197,12 +2176,7 @@ function syncEndgameWait(view){
     endgameIntent = false;
     dismissEndgameConfirm();
     dismissEndgameWait();
-    clearEndgameTimer();
     paintEndgameButton(view);
-    return;
-  }
-  if(Date.now() >= gate.startedAt + ENDGAME_WAIT_MS){
-    TaxSession.closeEndgame();
     return;
   }
   if(endgameIntent && !endgameVoteMap(gate)[TaxSession.playerId]){
@@ -2210,7 +2184,6 @@ function syncEndgameWait(view){
     return;
   }
   if(endgameAllReady(view)){
-    clearEndgameTimer();
     endgameIntent = false;
     endgameWaitOpen = false;
     beginSharedEndgame();
@@ -2218,7 +2191,6 @@ function syncEndgameWait(view){
   }
   if(endgameVoteMap(gate)[TaxSession.playerId]) showEndgameWaitPopup(view);
   else dismissEndgameWait();
-  armEndgameTimer(view);
 }
 function showEndgame(){
   if(isShared()){
@@ -3753,7 +3725,6 @@ function showSharedJoinName(code){
 function handleSharedPhase(view){
   const phase = view.phase;
   if(phase === "lobby"){
-    clearEndgameTimer();
     endgameIntent = false;
     endgameConfirmOpen = false;
     closeModalSurfaces();
@@ -3780,7 +3751,6 @@ function handleSharedPhase(view){
     return;
   }
   if(phase === "settle"){
-    clearEndgameTimer();
     endgameIntent = false;
     endgameConfirmOpen = false;
     if(sharedScreen !== "play" && sharedScreen !== "booting") bootSharedGame(view);
@@ -3792,7 +3762,6 @@ function handleSharedPhase(view){
     return;
   }
   if(phase === "endgame"){
-    clearEndgameTimer();
     endgameIntent = false;
     endgameConfirmOpen = false;
     commitSharedTurnForPhaseChange();

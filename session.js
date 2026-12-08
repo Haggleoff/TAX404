@@ -18,7 +18,6 @@
   const MAX_PLAYERS = 7;
   const CREATE_PROBE_MS = 1100;
   const JOIN_WAIT_MS = 4500;
-  const ENDGAME_WAIT_MS = 60000;
 
   const textEncoder = new TextEncoder();
   const textDecoder = new TextDecoder();
@@ -549,21 +548,19 @@
       };
     }
 
-    function gateStillOpen(g, now) {
-      return !!(g && !g.closed && now < (g.startedAt || 0) + ENDGAME_WAIT_MS);
+    function gateStillOpen(g) {
+      return !!(g && !g.closed);
     }
 
     function mergeEndgame(incoming) {
       const next = copyGate(incoming);
       if (!next) return false;
-      const now = Date.now();
       const cur = state.endgame;
       if (!cur || cur.id !== next.id) {
-        if (cur && gateStillOpen(cur, now)) {
+        if (cur && gateStillOpen(cur)) {
           const curFirst = cur.startedAt < next.startedAt || (cur.startedAt === next.startedAt && String(cur.id) <= String(next.id));
           if (curFirst) return false;
         }
-        if (!next.closed && now >= next.startedAt + ENDGAME_WAIT_MS) return false;
         state.endgame = next;
         return true;
       }
@@ -1001,7 +998,7 @@
       if (!state.phase || state.phase.v !== "playing") return null;
       const now = Date.now();
       let gate = state.endgame;
-      if (!gateStillOpen(gate, now)) {
+      if (!gateStillOpen(gate)) {
         gate = { id: api.playerId + "-" + now, startedAt: now, votes: {}, rev: 0, closed: false };
       } else {
         gate = copyGate(gate);
