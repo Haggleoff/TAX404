@@ -1263,31 +1263,13 @@ function applyTrade(a, b, cat, action){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   const other = a === me ? b : (b === me ? a : -1);
   if(other < 0 || !tradePartnerIndexes(me).includes(other)) return;
-  const prev = getNetDebtValue(a, b, cat);
-  let net = prev;
+  let net = getNetDebtValue(a, b, cat);
   if(action === "owe") net--;
   else net++;
   setNetDebtValue(a, b, cat, net);
   normalizeCategory(a, b, cat);
   publishDebtCell(a, b, cat);
   refreshOverviewOnly();
-  pulseTradeChange(action, prev, net);
-}
-function pulseTradeChange(action, prev, net){
-  const cls = (net > 0 && net > prev) ? "pulse-green" : ((net < 0 && net < prev) ? "pulse-red" : "");
-  if(!cls) return;
-  const nodes = [];
-  const dock = document.getElementById(action === "owe" ? "tradeOweBtn" : "tradeGetBtn");
-  if(dock) nodes.push(dock);
-  const netEl = document.getElementById("tradeNet");
-  if(netEl) nodes.push(netEl);
-  document.querySelectorAll('.outstanding-row .trade-btn[data-action="' + action + '"]').forEach(el => nodes.push(el));
-  nodes.forEach(el=>{
-    el.classList.remove("pulse-green", "pulse-red");
-    void el.offsetWidth;
-    el.classList.add(cls);
-    setTimeout(()=> el.classList.remove(cls), 700);
-  });
 }
 function applyCenteredTrade(action){
   syncTurnIndex();

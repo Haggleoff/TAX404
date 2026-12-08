@@ -1862,10 +1862,6 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .trade-btn.owe.is-settle:hover { background: #284a75; }
 .trade-btn.get.is-repay { background: #4e3e26; border-color: #b38954; color: #ffefd6; }
 .trade-btn.get.is-repay:hover { background: #635134; }
-.trade-btn.pulse-green,
-.trade-net.pulse-green { animation: qpPulseGreen .7s ease-out; }
-.trade-btn.pulse-red,
-.trade-net.pulse-red { animation: qpPulseRed .7s ease-out; }
 .trade-partner-lock {
   width: fit-content;
   margin: 0 auto;
