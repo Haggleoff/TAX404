@@ -415,7 +415,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 }
 .tb-chip {
   position:relative;
-  width:176px;
+  width:152px;
   flex:0 0 auto;
 }
 .tb-dial { width:100%; height:auto; display:block; overflow:visible; }
