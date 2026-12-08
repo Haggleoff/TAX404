@@ -3088,8 +3088,12 @@ function sessionBarHtml(){
   } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
   const live = TaxSession.status === "connected";
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+  const flip = (sharedScreen === "play" || sharedScreen === "booting")
+    ? `<button type="button" id="flipFlopBtn" class="styled-btn session-flip${isLocalTurn() ? "" : " turn-locked"}">Flip-flop</button>`
+    : "";
   return `
     <div class="session-bar" id="sessionBar">
+      ${flip}
       <div class="session-meta">
         <span id="sessionTurnLabel"${(sharedScreen === "play" || sharedScreen === "booting") && mine ? ' class="is-yours"' : ""}>${turn}</span>
         <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
@@ -3131,10 +3135,52 @@ function updateSessionBar(){
     timerEl.textContent = timeLeft;
     timerEl.classList.toggle("turn-locked", !isLocalTurn());
   }
+  const flip = document.getElementById("flipFlopBtn");
+  if(flip) flip.classList.toggle("turn-locked", !isLocalTurn());
 }
 function bindSessionBar(){
   const btn = document.getElementById("sessionLeaveBtn");
   if(btn) btn.onclick = leaveSharedSession;
+  const flip = document.getElementById("flipFlopBtn");
+  if(flip) flip.onclick = showFlipFlopPicker;
+}
+function showFlipFlopPicker(){
+  if(!isShared() || !isLocalTurn() || sharedScreen !== "play") return;
+  syncTurnIndex();
+  const choices = players.filter((p, i) => p && p.id && i !== currentPlayerIndex);
+  if(!choices.length) return;
+  const buttons = choices.map(p => `<button type="button" class="styled-btn flip-choice" data-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join("");
+  customPopup(
+    `<h2 class="lilita" style="color:var(--color-accent);margin:0 0 .35rem;">Flip-flop</h2><p style="font-family:'Roboto',sans-serif;font-size:1rem;line-height:1.35;margin:0 0 .85rem;">Choose who plays next. Turns then go the other way around the table.</p><div class="flip-choices">${buttons}</div>`,
+    function(){},
+    true,
+    "Flip-flop",
+    "Cancel"
+  );
+  const yes = document.getElementById("customPopupYes");
+  if(yes) yes.style.display = "none";
+  document.querySelectorAll(".flip-choice").forEach(choice => {
+    choice.onclick = () => {
+      const overlay = document.getElementById("customPopupOverlay");
+      if(overlay) overlay.style.display = "none";
+      applyFlipFlop(choice.dataset.id);
+    };
+  });
+}
+function applyFlipFlop(id){
+  if(!isShared() || !isLocalTurn() || sharedScreen !== "play") return;
+  if(!id || !players.some((p, i) => p && p.id === id && i !== currentPlayerIndex)) return;
+  pendingBankruptcy = null;
+  syncTurnIndex();
+  commitActivePlayerTurn();
+  const me = players[currentPlayerIndex];
+  if(me){
+    me.normalDonated = 0;
+    me.powerDonated = 0;
+    me.tookCharity = false;
+  }
+  publishLocalPlayer();
+  TaxSession.flipFlop(id);
 }
 function ensureSharedClock(){
   if(sharedClock) return;
@@ -3161,7 +3207,8 @@ function sharedEndTurn(){
     me.tookCharity = false;
   }
   publishLocalPlayer();
-  const next = players[(currentPlayerIndex + 1) % players.length];
+  const dir = window.TaxSession && TaxSession.playDirection ? TaxSession.playDirection() : 1;
+  const next = players[(currentPlayerIndex + dir + players.length) % players.length];
   if(next && next.id) TaxSession.publishTurn(next.id);
 }
 function closeModalSurfaces(){

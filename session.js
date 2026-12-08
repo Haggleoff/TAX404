@@ -322,6 +322,8 @@
       phase: { v: "lobby", rev: 0 },
       price: { v: 5, rev: 0 },
       turn: null,
+      direction: 1,
+      directionRev: 0,
       seats: [],
       seatsRev: 0,
       hostId: null,
@@ -405,6 +407,8 @@
         phase: state.phase,
         price: state.price,
         turn: state.turn,
+        direction: state.direction === -1 ? -1 : 1,
+        directionRev: state.directionRev || 0,
         seats: state.seats,
         seatsRev: state.seatsRev,
         hostId: state.hostId,
@@ -480,6 +484,7 @@
         phase: state.phase.v,
         price: state.price.v,
         turn: state.turn ? Object.assign({}, state.turn) : null,
+        direction: state.direction === -1 ? -1 : 1,
         seats: state.seats.slice(),
         players: players,
         debts: Array.from(state.debts.values()).map(function (d) { return Object.assign({}, d); }),
@@ -514,10 +519,18 @@
       state.debts.set(key, cell);
     }
 
+    function applyDirection(direction, rev) {
+      if ((rev || 0) <= (state.directionRev || 0)) return false;
+      state.direction = direction === -1 ? -1 : 1;
+      state.directionRev = rev || 0;
+      return true;
+    }
+
     function mergeSnapshot(msg) {
       if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) state.phase = msg.phase;
       if (msg.price && (msg.price.rev || 0) > (state.price.rev || 0)) state.price = msg.price;
       if (msg.turn && (!state.turn || (msg.turn.rev || 0) > (state.turn.rev || 0))) state.turn = msg.turn;
+      applyDirection(msg.direction, msg.directionRev);
       if ((msg.seatsRev || 0) > (state.seatsRev || 0)) {
         state.seats = msg.seats || [];
         state.seatsRev = msg.seatsRev || 0;
@@ -753,6 +766,17 @@
         }
         return;
       }
+      if (msg.type === "flip") {
+        if (!state.phase || state.phase.v !== "playing") return;
+        if (!state.turn || from !== state.turn.playerId) return;
+        if (!msg.turn || !msg.turn.playerId || msg.turn.playerId === from) return;
+        const target = state.players.get(msg.turn.playerId);
+        if (!target || target.left) return;
+        applyDirection(msg.direction, msg.directionRev);
+        if ((msg.turn.rev || 0) > (state.turn.rev || 0)) state.turn = msg.turn;
+        emit("turn");
+        return;
+      }
       if (msg.type === "ready") {
         if (msg.ready && (msg.ready.rev || 0) > ((state.ready && state.ready.rev) || 0)) {
           state.ready = msg.ready;
@@ -777,6 +801,7 @@
         }
         if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) state.phase = msg.phase;
         if (msg.turn && (!state.turn || (msg.turn.rev || 0) > (state.turn.rev || 0))) state.turn = msg.turn;
+        applyDirection(msg.direction, msg.directionRev);
         if (msg.price && (msg.price.rev || 0) > (state.price.rev || 0)) state.price = msg.price;
         if (msg.ready && (msg.ready.rev || 0) > ((state.ready && state.ready.rev) || 0)) state.ready = msg.ready;
         emit("start");
@@ -791,6 +816,7 @@
         (msg.debts || []).forEach(mergeDebt);
         if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) state.phase = msg.phase;
         state.turn = null;
+        applyDirection(msg.direction, msg.directionRev);
         if (Array.isArray(msg.seats) && (msg.seatsRev || 0) > (state.seatsRev || 0)) {
           state.seats = msg.seats.slice();
           state.seatsRev = msg.seatsRev || 0;
@@ -1059,6 +1085,36 @@
       emit("endgame");
     };
 
+    api.playDirection = function () {
+      return state.direction === -1 ? -1 : 1;
+    };
+
+    api.flipFlop = function (playerId) {
+      if (!state.phase || state.phase.v !== "playing") return { ok: false, error: "The game has not started." };
+      if (!state.turn || state.turn.playerId !== api.playerId) return { ok: false, error: "Wait for your turn." };
+      if (!playerId || playerId === api.playerId) return { ok: false, error: "Choose another player." };
+      const target = state.players.get(playerId);
+      if (!target || target.left) return { ok: false, error: "Choose another player." };
+      const direction = state.direction === -1 ? 1 : -1;
+      state.direction = direction;
+      state.directionRev = (state.directionRev || 0) + 1;
+      state.turn = {
+        playerId: playerId,
+        startedAt: Date.now(),
+        remain: 60,
+        paused: false,
+        rev: (state.turn.rev || 0) + 1
+      };
+      send({
+        type: "flip",
+        direction: state.direction,
+        directionRev: state.directionRev,
+        turn: state.turn
+      });
+      emit("turn");
+      return { ok: true };
+    };
+
     api.publishTurn = function (playerId) {
       state.turn = {
         playerId: playerId,
@@ -1142,6 +1198,8 @@
         paused: false,
         rev: ((state.turn && state.turn.rev) || 0) + 1
       };
+      state.direction = 1;
+      state.directionRev = (state.directionRev || 0) + 1;
       if (!state.price.rev) state.price = { v: state.price.v || 5, rev: 1 };
       send({
         type: "start",
@@ -1149,6 +1207,8 @@
         seatsRev: state.seatsRev,
         phase: state.phase,
         turn: state.turn,
+        direction: state.direction,
+        directionRev: state.directionRev,
         price: state.price,
         ready: state.ready
       });
@@ -1174,6 +1234,8 @@
         state.debts.set(keyName, Object.assign({}, cell, { net: 0, rev: (cell.rev || 0) + 1 }));
       });
       state.turn = null;
+      state.direction = 1;
+      state.directionRev = (state.directionRev || 0) + 1;
       state.endgame = null;
       state.filing = null;
       state.phase = { v: "lobby", rev: (state.phase.rev || 0) + 1 };
@@ -1186,6 +1248,8 @@
         type: "reset",
         round: state.round,
         phase: state.phase,
+        direction: state.direction,
+        directionRev: state.directionRev,
         seats: state.seats,
         seatsRev: state.seatsRev,
         debts: Array.from(state.debts.values())

@@ -2454,6 +2454,28 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   color:#e6e6e6;
   font-size:.92rem;
 }
+.session-bar .session-flip {
+  grid-column:1;
+  justify-self:start;
+  width:auto;
+  margin:0;
+  padding:.4rem .55rem !important;
+  font-size:.78rem !important;
+  line-height:1.05;
+  white-space:nowrap;
+  box-shadow:none;
+}
+.session-bar .session-flip.turn-locked {
+  opacity:.4;
+  pointer-events:none;
+  cursor:default;
+}
+.flip-choices {
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+}
+.flip-choices .styled-btn { width:100%; }
 .session-bar .session-timer,
 .session-bar .session-leave {
   grid-column:3;
