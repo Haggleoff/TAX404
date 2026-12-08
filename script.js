@@ -2671,15 +2671,14 @@ function sessionBarHtml(){
     turn = mine ? "Your turn" : (cur ? escapeHtml(cur.name) + "'s turn" : "In sync");
   } else if(sharedScreen === "endgame") turn = "Filing";
   else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
-  const stack = (sharedScreen === "play" && players.length) ? " · Stack " + (players.length + 1) : "";
   const live = TaxSession.status === "connected";
-  const link = live ? "Live" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+  const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
   return `
     <div class="session-bar" id="sessionBar">
       <div class="session-code">${escapeHtml(TaxSession.code || "")}</div>
       <div class="session-meta">
-        <span id="sessionTurnLabel">${turn}${stack}</span>
-        <span class="session-link${live ? "" : " pending"}" id="sessionLinkLabel">${link}</span>
+        <span id="sessionTurnLabel">${turn}</span>
+        <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
       </div>
       <button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>
     </div>`;
@@ -2696,12 +2695,12 @@ function updateSessionBar(){
       turn = mine ? "Your turn" : (cur ? cur.name + "'s turn" : "In sync");
     } else if(sharedScreen === "endgame") turn = "Filing";
     else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
-    const stack = (sharedScreen === "play" && players.length) ? " · Stack " + (players.length + 1) : "";
-    turnEl.textContent = turn + stack;
+    turnEl.textContent = turn;
   }
   if(linkEl){
     const live = TaxSession.status === "connected";
-    linkEl.textContent = live ? "Live" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+    linkEl.textContent = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+    linkEl.hidden = live;
     linkEl.classList.toggle("pending", !live);
   }
 }
