@@ -479,12 +479,13 @@ function buildBreakChip(value, ringHtml, interactive){
   const interactiveAttrs = interactive
     ? `data-interactive="1" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false"`
     : "";
+  // Letters sit on the path and grow to the left of its direction. The top label grows away from the ring and the bottom label grows toward it, so the bottom path is larger by the cap height and both gaps match.
   return `
     <div class="tb-chip${interactive ? " has-tooltip" : ""}" id="taxBreaksBadge" ${interactiveAttrs} aria-label="Tax breaks earned">
       <svg class="tb-dial" viewBox="0 0 200 256" aria-hidden="true">
         <defs>
           <path id="tbArcTop${uid}" d="${dialTextArc(100, 128, 86, 196, 344)}"/>
-          <path id="tbArcBot${uid}" d="${dialTextArc(100, 128, 96, 150, 30)}"/>
+          <path id="tbArcBot${uid}" d="${dialTextArc(100, 128, 102.5, 150, 30)}"/>
         </defs>
         <text class="tb-arc-text"><textPath href="#tbArcTop${uid}" startOffset="50%" text-anchor="middle">TAX BREAKS</textPath></text>
         <g id="normalCardsContainer" class="tb-ring">${ringHtml}</g>
