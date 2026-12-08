@@ -1534,11 +1534,11 @@ function closeQuickPad(){
   if(!quickPadOpen) return;
   const overlay=document.getElementById('quickPadOverlay');
   const pad=document.getElementById('quickPad');
-  pad.classList.remove('open');
+  if(pad) pad.classList.remove('open');
   document.body.classList.remove('modal-open');
   setTimeout(()=>{
-    overlay.style.display='none';
-    pad.innerHTML='';
+    if(overlay) overlay.style.display='none';
+    if(pad) pad.innerHTML='';
     quickPadOpen=false;
     selectedQuickPadOpponent = null;
   },380);
@@ -1979,6 +1979,7 @@ function showClearDebtsDialog(){
   msg.innerHTML=`
     <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .6rem;">Clear Debts</h2>
   `;
+  btnBox.style.display = "flex";
   btnBox.innerHTML=`
     <button type="button" id="cddBothBtn" ${bothDisabled ? 'disabled' : ''} style="${styleBoth}">
       Between ${escapeHtml(activeName)} and ${escapeHtml(oppName)}
@@ -2086,6 +2087,7 @@ const ENDGAME_WAIT_MS = 60000;
 let endgameWaitTimer = null;
 let endgameIntent = false;
 let endgameConfirmOpen = false;
+let endgameWaitOpen = false;
 
 function endgameVoteMap(gate){
   return (gate && gate.votes) || {};
@@ -2117,6 +2119,36 @@ function dismissEndgameConfirm(){
   endgameConfirmOpen = false;
   const overlay = document.getElementById("customPopupOverlay");
   if(overlay) overlay.style.display = "none";
+}
+function dismissEndgameWait(){
+  if(!endgameWaitOpen) return;
+  endgameWaitOpen = false;
+  const overlay = document.getElementById("customPopupOverlay");
+  if(overlay && overlay.querySelector(".endgame-wait-list")) overlay.style.display = "none";
+}
+function showEndgameWaitPopup(view){
+  ensurePopupElements();
+  const overlay = document.getElementById("customPopupOverlay");
+  const msg = document.getElementById("customPopupMessage");
+  const btns = document.getElementById("customPopupButtons");
+  if(!overlay || !msg || !btns || !view) return;
+  const votes = endgameVoteMap(view.endgame);
+  const playersNow = view.players || [];
+  const readyCount = playersNow.filter(p => p && votes[p.id]).length;
+  const rows = playersNow.map(p => {
+    if(!p) return "";
+    const ready = !!votes[p.id];
+    const you = p.id === TaxSession.playerId ? " (you)" : "";
+    return `<li class="${ready ? "is-ready" : ""}"><span>${escapeHtml(p.name || "Player")}${you}</span><span>${ready ? "Ready" : "Not yet"}</span></li>`;
+  }).join("");
+  msg.innerHTML = `
+    <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Waiting for players...</h2>
+    <p style="font-size:1rem;line-height:1.35;margin:0 0 .75rem;">${readyCount} of ${playersNow.length} tapped Endgame Taxes. Everyone has a minute from the first tap. If someone doesn't, this cancels.</p>
+    <ul class="endgame-wait-list">${rows}</ul>`;
+  btns.style.display = "none";
+  btns.innerHTML = "";
+  overlay.style.display = "flex";
+  endgameWaitOpen = true;
 }
 function armEndgameTimer(view){
   clearEndgameTimer();
@@ -2157,12 +2189,14 @@ function syncEndgameWait(view){
   paintEndgameButton(view);
   if(view.phase !== "playing"){
     clearEndgameTimer();
+    dismissEndgameWait();
     return;
   }
   const gate = view.endgame;
   if(!gate || gate.closed){
     endgameIntent = false;
     dismissEndgameConfirm();
+    dismissEndgameWait();
     clearEndgameTimer();
     paintEndgameButton(view);
     return;
@@ -2178,17 +2212,31 @@ function syncEndgameWait(view){
   if(endgameAllReady(view)){
     clearEndgameTimer();
     endgameIntent = false;
+    endgameWaitOpen = false;
     beginSharedEndgame();
     return;
   }
+  if(endgameVoteMap(gate)[TaxSession.playerId]) showEndgameWaitPopup(view);
+  else dismissEndgameWait();
   armEndgameTimer(view);
 }
 function showEndgame(){
   if(isShared()){
     const view = TaxSession.view();
+    if(view && view.phase === "settle"){
+      showOutstandingDebtsPopup();
+      return;
+    }
+    if(view && view.phase === "endgame"){
+      loadEndgame();
+      return;
+    }
     if(!view || view.phase !== "playing") return;
     const gate = view.endgame;
-    if(gate && !gate.closed && endgameVoteMap(gate)[TaxSession.playerId]) return;
+    if(gate && !gate.closed && endgameVoteMap(gate)[TaxSession.playerId]){
+      showEndgameWaitPopup(view);
+      return;
+    }
     if(isLocalTurn()){
       commitActivePlayerTurn();
       publishLocalPlayer();
@@ -2286,6 +2334,7 @@ function showOutstandingDebtsPopup(){
     <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Outstanding trades</h2>
     <p style="font-size:1rem; line-height:1.3; margin:0 0 .75rem;">What you owe each player and what they owe you. These net out. Tap each card once that trade is paid.</p>
     <div class="outstanding-wrapper">${body}</div>`;
+  btns.style.display = "flex";
   btns.innerHTML = `
     <button type="button" id="outstandingProceedBtn" class="styled-btn" disabled>Proceed to Filing</button>`;
   overlay.style.display='flex';
@@ -2895,6 +2944,7 @@ function ensurePopupElements(){
 function resetStandardPopupButtons(){
   const btnBox=document.getElementById('customPopupButtons');
   if(btnBox){
+    btnBox.style.display = "flex";
     btnBox.innerHTML=`
       <button type="button" id="customPopupYes" class="styled-btn">OK</button>
       <button type="button" id="customPopupNo" class="btn-neutral styled-btn">No</button>`;
