@@ -361,7 +361,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .turn-header {
   width:100%;
   display:grid;
-  grid-template-columns:52px 1fr 72px;
+  grid-template-columns:52px 1fr 52px;
   align-items:center;
   gap:0.6rem;
   margin:0 0 .15rem;
@@ -919,7 +919,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 @media (max-width:720px){
   .player-card { min-width:330px; max-width:330px; }
   .player-card.active { transform:scale(1.03); }
-  .turn-header { grid-template-columns:48px 1fr 64px; }
+  .turn-header { grid-template-columns:48px 1fr 48px; }
   .turn-header .turn-player-name { font-size:1.55rem; }
   .turn-header .turn-player-timer { font-size:2.1rem; }
   .turn-header .tax-breaks-badge.inline { width:48px; height:48px; }
@@ -930,6 +930,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 @media (max-width:480px){
   .player-card { min-width:320px; max-width:320px; }
   .player-card.active { transform:scale(1.03); }
+  .turn-header { grid-template-columns:46px 1fr 46px; }
   .turn-header .turn-player-name { font-size:1.45rem; }
   .turn-header .turn-player-timer { font-size:1.95rem; min-width:56px; }
   .turn-header .tax-breaks-badge.inline { width:46px; height:46px; }
@@ -941,7 +942,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 @media (max-width:420px){
   .player-card { min-width:300px; max-width:300px; }
   .player-card.active { transform:scale(1.03); }
-  .turn-header { grid-template-columns:44px 1fr 58px; gap:0.45rem; }
+  .turn-header { grid-template-columns:44px 1fr 44px; gap:0.45rem; }
   .turn-header .turn-player-name { font-size:1.35rem; }
   .turn-header .turn-player-timer { font-size:1.8rem; }
   .turn-header .tax-breaks-badge.inline { width:42px; height:42px; }
@@ -1912,6 +1913,21 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .session-leave {
   padding:.45rem .7rem !important;
   font-size:.85rem !important;
+}
+.session-timer {
+  min-width:3.2rem;
+  text-align:center;
+  font-family:var(--font-display);
+  font-size:1.85rem;
+  line-height:1;
+  color:#fff;
+  letter-spacing:1px;
+  cursor:pointer;
+  user-select:none;
+}
+.session-timer.turn-locked {
+  cursor:default;
+  pointer-events:none;
 }
 .player-card.is-you:not(.active) { border-color:#d4af7f99; }
 .player-card.turn-locked .btn-round,

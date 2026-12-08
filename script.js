@@ -489,7 +489,7 @@ function buildInactiveCardSection(p, index){
       <div class="turn-header">
         ${buildTaxBreaksBadge(breaksTotal,false)}
         <h3 class="turn-player-name">${escapeHtml(p.name)}</h3>
-        <div class="turn-player-timer placeholder">00</div>
+        <div class="turn-header-balance" aria-hidden="true"></div>
       </div>
       ${debtBar}
       <div class="inactive-progress-label">Normal Cards Progress</div>
@@ -511,7 +511,7 @@ function buildActiveCardSection(p){
       <div class="turn-header">
         ${buildTaxBreaksBadge(breaksPreview, canControlTurn())}
         <h3 class="turn-player-name">${escapeHtml(p.name)}</h3>
-        <div class="turn-player-timer" id="playerTimer">${timeLeft}</div>
+        <div class="turn-header-balance" aria-hidden="true"></div>
       </div>
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
@@ -1811,7 +1811,7 @@ function showClearDebtsDialog(){
 function bindTimerClick(){
   setTimeout(()=>{
     if(isShared() && !isLocalTurn()) return;
-    const t=document.querySelector('.player-card.active #playerTimer');
+    const t=document.getElementById('playerTimer');
     if(t) t.onclick=handleTimerClick;
     const quickPadTimer=document.getElementById('quickPadTimerDisplay');
     if(quickPadTimer) quickPadTimer.onclick=handleTimerClick;
@@ -1846,7 +1846,7 @@ function startTimer(){
   },1000);
 }
 function updateTimerDisplays(){
-  const activeTimer=document.querySelector('.player-card.active #playerTimer');
+  const activeTimer=document.getElementById('playerTimer');
   if(activeTimer) activeTimer.textContent=timeLeft;
   const quickPadTimer=document.getElementById('quickPadTimerDisplay');
   if(quickPadTimer) quickPadTimer.textContent=timeLeft;
@@ -2676,8 +2676,15 @@ function sessionBarHtml(){
         <span id="sessionTurnLabel">${turn}</span>
         <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
       </div>
-      <button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>
+      ${sessionBarSide()}
     </div>`;
+}
+function sessionBarSide(){
+  if(sharedScreen === "play" || sharedScreen === "booting"){
+    const locked = isLocalTurn() ? "" : " turn-locked";
+    return `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
+  }
+  return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
 }
 function updateSessionBar(){
   if(!isShared()) return;
@@ -2698,6 +2705,11 @@ function updateSessionBar(){
     linkEl.textContent = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
     linkEl.hidden = live;
     linkEl.classList.toggle("pending", !live);
+  }
+  const timerEl = document.getElementById("playerTimer");
+  if(timerEl){
+    timerEl.textContent = timeLeft;
+    timerEl.classList.toggle("turn-locked", !isLocalTurn());
   }
 }
 function bindSessionBar(){
