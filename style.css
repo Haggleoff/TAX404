@@ -163,15 +163,23 @@ body.modal-open { overflow:hidden; touch-action:none; }
 }
 
 #siteHeader { text-align:center; margin:1.2rem 0 0.4rem; }
+.brand-lockup {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
 #siteLogo {
   width:168px; height:84px; object-fit:contain; display:block;
-  margin:0 auto -0.15rem; border-radius:var(--radius-xl);
+  margin:0; border-radius:var(--radius-xl);
 }
 #taxLogoText {
-  margin:-0.72rem 0 0.2rem;
-  font-size:1.85rem;
-  letter-spacing:.4px;
-  text-shadow:0 0 8px #d4af7f55;
+  margin:0 0 0 -0.35rem;
+  font-size:.85rem;
+  letter-spacing:.5px;
+  line-height:1;
+  white-space:nowrap;
+  transform:rotate(-8deg);
+  text-shadow:0 0 6px #d4af7f55;
 }
 #headerTagline {
   margin:0 0 0.4rem;
