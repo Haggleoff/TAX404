@@ -3158,6 +3158,8 @@ function showFlipFlopPicker(){
   );
   const yes = document.getElementById("customPopupYes");
   if(yes) yes.style.display = "none";
+  const cancel = document.getElementById("customPopupNo");
+  if(cancel) cancel.classList.add("flip-cancel");
   document.querySelectorAll(".flip-choice").forEach(choice => {
     choice.onclick = () => {
       const overlay = document.getElementById("customPopupOverlay");

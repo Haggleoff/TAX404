@@ -312,6 +312,16 @@ button,
   color:#f1f1f1;
   transform:translateY(1px);
 }
+.popupBox button#customPopupNo.flip-cancel {
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+}
+.popupBox button#customPopupNo.flip-cancel:active {
+  background:#3c3c3c;
+  color:#f1f1f1;
+  transform:translateY(1px);
+}
 
 /* Add Player maxed state */
 #addPlayerBtn.add-player-maxed {
