@@ -2084,7 +2084,6 @@ if(typeof window!=='undefined') window.resetDonationTimer=resetDonationTimer;
    Endgame & Outstanding Debts
    ========================================================= */
 let endgameIntent = false;
-let endgameConfirmOpen = false;
 let endgameWaitOpen = false;
 
 function endgameVoteMap(gate){
@@ -2113,12 +2112,6 @@ function paintEndgameButton(view){
   btn.classList.toggle("is-waiting", waiting);
   if(waiting) btn.setAttribute("aria-disabled", "true");
   else btn.removeAttribute("aria-disabled");
-}
-function dismissEndgameConfirm(){
-  if(!endgameConfirmOpen) return;
-  endgameConfirmOpen = false;
-  const overlay = document.getElementById("customPopupOverlay");
-  if(overlay) overlay.style.display = "none";
 }
 function dismissEndgameWait(){
   if(!endgameWaitOpen) return;
@@ -2162,13 +2155,7 @@ function beginSharedEndgame(){
     TaxSession.publishPhase("settle");
     return;
   }
-  if(endgameConfirmOpen) return;
-  endgameConfirmOpen = true;
-  customPopup("Did the bank run out of money? Proceed to file taxes.", p => {
-    endgameConfirmOpen = false;
-    if(p) TaxSession.publishPhase("endgame");
-    else TaxSession.closeEndgame();
-  }, false, "Yes", "No");
+  TaxSession.publishPhase("endgame");
 }
 function syncEndgameWait(view){
   if(!view) return;
@@ -2180,7 +2167,6 @@ function syncEndgameWait(view){
   const gate = view.endgame;
   if(!gate || gate.closed){
     endgameIntent = false;
-    dismissEndgameConfirm();
     dismissEndgameWait();
     paintEndgameButton(view);
     return;
@@ -2225,12 +2211,8 @@ function showEndgame(){
   }
   if(isLocalTurn()) commitActivePlayerTurn();
   const data = collectOutstandingDebtors();
-  if(data.debtors.length === 0){
-    customPopup("Did the bank run out of money? Proceed to file taxes.",
-      p => { if(p) loadEndgame(); }, false, "Yes", "No");
-  } else {
-    showOutstandingDebtsPopup(data);
-  }
+  if(data.debtors.length === 0) loadEndgame();
+  else showOutstandingDebtsPopup(data);
 }
 
 function collectOutstandingDebtors(){
@@ -3732,7 +3714,6 @@ function handleSharedPhase(view){
   const phase = view.phase;
   if(phase === "lobby"){
     endgameIntent = false;
-    endgameConfirmOpen = false;
     closeModalSurfaces();
     showSharedLobby(view);
     return;
@@ -3758,7 +3739,6 @@ function handleSharedPhase(view){
   }
   if(phase === "settle"){
     endgameIntent = false;
-    endgameConfirmOpen = false;
     if(sharedScreen !== "play" && sharedScreen !== "booting") bootSharedGame(view);
     commitSharedTurnForPhaseChange();
     if(quickPadOpen) closeQuickPad();
@@ -3769,7 +3749,6 @@ function handleSharedPhase(view){
   }
   if(phase === "endgame"){
     endgameIntent = false;
-    endgameConfirmOpen = false;
     commitSharedTurnForPhaseChange();
     closeModalSurfaces();
     loadEndgame();
