@@ -423,44 +423,46 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   justify-content:center;
   gap:.35rem;
 }
-.tb-chip {
+.tb-head {
   position:relative;
-  width:152px;
-  flex:0 0 auto;
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:.55rem;
+  padding:.1rem .15rem .45rem;
+  border-bottom:2px solid #3a3a3a;
 }
-.tb-dial { width:100%; height:auto; display:block; overflow:visible; }
-.tb-arc-text {
-  fill:#fff;
+.tb-head-kicker,
+.tb-head-earned {
   font-family:var(--font-display);
-  font-size:24px;
-  letter-spacing:.15px;
+  color:#fff;
+  letter-spacing:.08em;
+  line-height:1;
+  white-space:nowrap;
 }
-.tb-seg { fill:#14141a; }
-.tb-seg.is-prev,
-.tb-seg.is-now { fill:var(--color-accent); }
-.tb-seg.poof-out { animation:tbSegPoof .45s ease forwards; }
-@keyframes tbSegPoof { to { opacity:0; } }
-.tb-core { fill:#14141a; }
-.tb-num {
-  fill:#f6e197;
+.tb-head[data-interactive="1"] { cursor:pointer; outline:none; }
+.tb-head[data-interactive="1"]:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
+.tb-head-kicker {
+  justify-self:start;
+  font-size:1.05rem;
+}
+.tb-head-earned {
+  justify-self:end;
+  font-size:.95rem;
+}
+.tb-head-num {
   font-family:var(--font-display);
-  font-size:44px;
-  text-anchor:middle;
-  dominant-baseline:central;
+  color:#f6e197;
+  font-size:2.35rem;
+  line-height:.9;
+  min-width:1.4ch;
+  text-align:center;
 }
-.tb-num-wrap {
-  transform-box:view-box;
-  transform-origin:100px 128px;
-}
-.tb-chip.earned .tb-num-wrap { animation:tbNumSettle .42s ease-out; }
-.tb-chip.earned .tb-num { animation:tbNumBright .42s ease-out; }
-@keyframes tbNumSettle {
-  0% { transform:scale(1.1); }
-  100% { transform:scale(1); }
-}
-@keyframes tbNumBright {
-  0% { fill:#fff6d2; }
-  100% { fill:#f6e197; }
+.tb-head.earned .tb-head-num { animation:tbHeadPop .42s ease-out; }
+@keyframes tbHeadPop {
+  0% { transform:scale(1.12); color:#fff6d2; }
+  100% { transform:scale(1); color:#f6e197; }
 }
 .break-controls {
   display:flex;
@@ -870,7 +872,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 
 /* Open state */
 .tax-breaks-badge.inline.tb-open .tb-tooltip,
-.tb-chip.tb-open .tb-tooltip,
+.tb-head.tb-open .tb-tooltip,
 .info-icon.tb-open .tb-tooltip {
   opacity:1;
   pointer-events:auto;
