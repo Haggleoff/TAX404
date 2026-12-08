@@ -2216,7 +2216,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   transition: transform .28s ease;
 }
 .table-notice.is-on { transform: translateX(-50%) translateY(0); }
-.table-notice.is-price {
+.table-notice.is-price,
+.table-notice.is-flip {
   background: var(--color-accent);
   color: #232323;
   border-color: #8a7048;

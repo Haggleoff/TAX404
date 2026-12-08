@@ -1513,6 +1513,7 @@ function showTableNotice(text, id, kind){
     document.body.appendChild(el);
   }
   el.classList.toggle("is-price", kind === "price");
+  el.classList.toggle("is-flip", kind === "flip");
   el.textContent = text;
   el.classList.add("is-on");
   if(noticeTimer) clearTimeout(noticeTimer);
