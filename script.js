@@ -853,9 +853,24 @@ function initInteractiveTooltips(){
 /* ---------- Property Stack Price Logic ---------- */
 function setPropertyStackPrice(val) {
   if(isShared() && !applyingRemote && !isLocalTurn()) return;
+  const changed = propertyStackPrice !== val;
   propertyStackPrice = val;
   updatePSPVisuals();
-  if(isShared() && !applyingRemote && window.TaxSession) TaxSession.publishPrice(val);
+  if(isShared() && !applyingRemote && window.TaxSession){
+    TaxSession.publishPrice(val);
+    if(changed) publishPriceNotice(val);
+  }
+}
+function publishPriceNotice(price){
+  const p = players[sheetPlayerIndex()];
+  const notice = {
+    id: "price-" + Date.now(),
+    name: (p && p.name) || "A player",
+    kind: "price",
+    price: price
+  };
+  if(window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
+  else showTableNotice(tableNoticeText(notice), notice.id);
 }
 
 function updatePSPVisuals(){
@@ -1402,12 +1417,14 @@ function rememberWipedDebt(playerId, name, otherId, cat, amount){
 function publishBankruptcyNotice(name, kind){
   const notice = { id: (kind || "bankruptcy") + "-" + Date.now(), name: name, kind: kind };
   if(isShared() && window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
-  else showTableNotice(bankruptcyNoticeText(notice), notice.id);
+  else showTableNotice(tableNoticeText(notice), notice.id);
 }
-function bankruptcyNoticeText(n){
+function tableNoticeText(n){
   if(!n || !n.name) return "";
   if(n.kind === "bankruptcy-denied") return n.name + "'s bankruptcy denied";
-  return n.name + " filed Bankruptcy";
+  if(n.kind === "bankruptcy") return n.name + " filed Bankruptcy";
+  if(n.kind === "price" && n.price != null) return n.name + " changed the Property Stack Price to " + n.price;
+  return "";
 }
 function fileBankruptcy(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
@@ -3575,7 +3592,8 @@ function onSharedUpdate(reason, view){
   if(!view) return;
   if(reason === "notice"){
     const n = view.notice;
-    if(n && n.name && (n.kind === "bankruptcy" || n.kind === "bankruptcy-denied")) showTableNotice(bankruptcyNoticeText(n), n.id);
+    const text = tableNoticeText(n);
+    if(text) showTableNotice(text, n.id);
     return;
   }
   if(reason === "presence" || reason === "status"){
