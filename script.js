@@ -3105,19 +3105,41 @@ function bootSharedGame(view){
   sharedScreen = "booting";
   showTableSetupPopup();
 }
+function moveLobbyPlayer(id, dir){
+  if(!window.TaxSession || !TaxSession.view || !TaxSession.setPlayOrder) return;
+  const view = TaxSession.view();
+  if(view.hostId !== view.playerId || view.phase !== "lobby") return;
+  const ids = view.players.map(p => p.id);
+  const i = ids.indexOf(id);
+  const j = i + dir;
+  if(i < 0 || j < 0 || j >= ids.length) return;
+  const next = ids.slice();
+  const swap = next[i];
+  next[i] = next[j];
+  next[j] = swap;
+  TaxSession.setPlayOrder(next);
+}
 function updateLobbyList(view){
   const list = document.getElementById("lobbyPlayers");
   if(!list) return;
   const isHost = view.hostId === view.playerId;
-  list.innerHTML = view.players.map(p=>{
+  const last = view.players.length - 1;
+  list.innerHTML = view.players.map((p, i)=>{
     const you = p.id === view.playerId;
     const host = p.id === view.hostId;
     const tags = [];
     if(you) tags.push("you");
     if(host) tags.push("host");
     const tag = tags.length ? " (" + tags.join(", ") + ")" : "";
-    return `<div class="lobby-player${you ? " is-you" : ""}"><span class="presence-dot${p.online ? " on" : ""}"></span><span>${escapeHtml(p.name)}${escapeHtml(tag)}</span></div>`;
+    const moves = isHost && view.players.length > 1
+      ? `<span class="lobby-moves"><button type="button" class="lobby-move" data-move="up" data-id="${escapeHtml(p.id)}" ${i === 0 ? "disabled" : ""} aria-label="Move ${escapeHtml(p.name)} up">Up</button><button type="button" class="lobby-move" data-move="down" data-id="${escapeHtml(p.id)}" ${i === last ? "disabled" : ""} aria-label="Move ${escapeHtml(p.name)} down">Down</button></span>`
+      : "";
+    return `<div class="lobby-player${you ? " is-you" : ""}"><span class="lobby-order">${i + 1}</span><span class="presence-dot${p.online ? " on" : ""}"></span><span class="lobby-name">${escapeHtml(p.name)}${escapeHtml(tag)}</span>${moves}</div>`;
   }).join("");
+  const orderLabel = document.getElementById("lobbyOrderLabel");
+  if(orderLabel){
+    orderLabel.textContent = isHost ? "Order of play. First goes first." : "Order of play";
+  }
   const hint = document.getElementById("lobbyHint");
   const start = document.getElementById("startSharedBtn");
   if(start){
@@ -3156,6 +3178,7 @@ function showSharedLobby(view){
         <div class="shared-actions">
           <button type="button" id="copyCodeBtn" class="btn-neutral styled-btn">Copy Code</button>
         </div>
+        <p class="room-code-caption" id="lobbyOrderLabel">Order of play</p>
         <div class="lobby-players" id="lobbyPlayers"></div>
         <p class="room-code-caption" id="lobbyHint"></p>
         <div class="shared-actions">
@@ -3180,6 +3203,11 @@ function showSharedLobby(view){
       if(res && !res.ok && err) err.textContent = res.error || "Need two players.";
     };
     document.getElementById("leaveLobbyBtn").onclick = leaveSharedSession;
+    document.getElementById("lobbyPlayers").onclick = (e)=>{
+      const btn = e.target.closest("button.lobby-move");
+      if(!btn || btn.disabled) return;
+      moveLobbyPlayer(btn.dataset.id, btn.dataset.move === "up" ? -1 : 1);
+    };
   }
   updateLobbyList(view);
 }

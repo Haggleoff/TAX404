@@ -1992,11 +1992,49 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   background:#2a2a2a;
   border:2px solid #3a3a3a;
   border-radius:12px;
-  padding:.55rem .75rem;
+  padding:.45rem .55rem .45rem .7rem;
   font-family:var(--font-display);
   letter-spacing:.3px;
 }
 .lobby-player.is-you { border-color:#d4af7f; }
+.lobby-order {
+  flex:0 0 auto;
+  min-width:1.1rem;
+  color:var(--color-accent);
+  text-align:center;
+}
+.lobby-name {
+  flex:1 1 auto;
+  min-width:0;
+}
+.lobby-moves {
+  display:flex;
+  gap:.3rem;
+  margin-left:auto;
+  flex:0 0 auto;
+}
+.calculatorBox button.lobby-move {
+  min-width:2.7rem;
+  padding:.4rem .4rem;
+  font-size:.82rem;
+  line-height:1;
+  border-radius:10px;
+  background:#313131;
+  color:#f3e6cf;
+  border:2px solid #5a4630;
+  box-shadow:none;
+}
+.calculatorBox button.lobby-move:active:not(:disabled) {
+  background:#3c3c3c;
+  transform:translateY(1px);
+}
+.calculatorBox button.lobby-move:disabled,
+.calculatorBox button.lobby-move:disabled:active {
+  opacity:.35;
+  transform:none;
+  cursor:default;
+  filter:none;
+}
 .presence-dot {
   width:.7rem;
   height:.7rem;

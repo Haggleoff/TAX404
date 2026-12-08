@@ -412,11 +412,51 @@
       };
     }
 
+    function livePlayers() {
+      return Array.from(state.players.values()).filter(function (p) { return p && !p.left && p.id; });
+    }
+
+    function playOrder() {
+      const byId = {};
+      livePlayers().forEach(function (p) { byId[p.id] = p; });
+      const ordered = [];
+      (state.seats || []).forEach(function (id) {
+        if (byId[id]) {
+          ordered.push(byId[id]);
+          delete byId[id];
+        }
+      });
+      const rest = Object.keys(byId).map(function (id) { return byId[id]; }).sort(function (a, b) {
+        return (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.id).localeCompare(String(b.id));
+      });
+      return ordered.concat(rest);
+    }
+
+    function syncLobbySeats() {
+      if (!api.active || api.playerId !== state.hostId) return;
+      if (!state.phase || state.phase.v !== "lobby") return;
+      const ordered = playOrder().map(function (p) { return p.id; });
+      const cur = state.seats || [];
+      const same = ordered.length === cur.length && ordered.every(function (id, i) { return id === cur[i]; });
+      if (same) return;
+      state.seats = ordered;
+      state.seatsRev = (state.seatsRev || 0) + 1;
+      send({ type: "order", seats: state.seats.slice(), seatsRev: state.seatsRev });
+    }
+
     function view() {
       const now = Date.now();
-      const players = Array.from(state.players.values())
-        .filter(function (p) { return p && !p.left; })
+      const rank = {};
+      (state.seats || []).forEach(function (id, i) { rank[id] = i; });
+      const players = livePlayers()
         .sort(function (a, b) {
+          const ra = rank[a.id];
+          const rb = rank[b.id];
+          const aKnown = ra != null;
+          const bKnown = rb != null;
+          if (aKnown && bKnown) return ra - rb;
+          if (aKnown) return -1;
+          if (bKnown) return 1;
           return (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.id).localeCompare(String(b.id));
         })
         .map(function (p) {
@@ -479,6 +519,7 @@
       if ((msg.round || 0) > state.round) state.round = msg.round;
       (msg.players || []).forEach(mergePlayer);
       (msg.debts || []).forEach(mergeDebt);
+      syncLobbySeats();
     }
 
     function send(obj) {
@@ -537,6 +578,7 @@
       }
       if (msg.type === "player") {
         mergePlayer(msg.player);
+        syncLobbySeats();
         emit("player");
         return;
       }
@@ -573,6 +615,16 @@
         }
         return;
       }
+      if (msg.type === "order") {
+        if (!state.phase || state.phase.v !== "lobby") return;
+        if (state.hostId && from !== state.hostId) return;
+        if ((msg.seatsRev || 0) > (state.seatsRev || 0) && Array.isArray(msg.seats)) {
+          state.seats = msg.seats.slice();
+          state.seatsRev = msg.seatsRev || 0;
+          emit("order");
+        }
+        return;
+      }
       if (msg.type === "start") {
         if ((msg.seatsRev || 0) >= (state.seatsRev || 0)) {
           state.seats = msg.seats || [];
@@ -594,8 +646,13 @@
         (msg.debts || []).forEach(mergeDebt);
         if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) state.phase = msg.phase;
         state.turn = null;
-        state.seats = [];
-        state.seatsRev = (state.seatsRev || 0) + 1;
+        if (Array.isArray(msg.seats) && (msg.seatsRev || 0) > (state.seatsRev || 0)) {
+          state.seats = msg.seats.slice();
+          state.seatsRev = msg.seatsRev || 0;
+        } else if (!Array.isArray(msg.seats)) {
+          state.seats = [];
+          state.seatsRev = (state.seatsRev || 0) + 1;
+        }
         state.players.forEach(function (p) {
           if (!p || p.left || p.id === api.playerId) return;
           p.streaks = 0;
@@ -750,6 +807,7 @@
       state.players.set(api.playerId, next);
       presence[api.playerId] = Date.now();
       send({ type: "player", player: next });
+      syncLobbySeats();
       emit("player");
       return next;
     };
@@ -818,13 +876,33 @@
       emit("turn");
     };
 
+    api.setPlayOrder = function (ids) {
+      if (api.playerId !== state.hostId) return { ok: false, error: "Only the host can set the order." };
+      if (!state.phase || state.phase.v !== "lobby") return { ok: false, error: "The order is locked once the game starts." };
+      const live = livePlayers().map(function (p) { return p.id; });
+      const seen = {};
+      const next = [];
+      (ids || []).forEach(function (id) {
+        if (live.indexOf(id) === -1 || seen[id]) return;
+        seen[id] = true;
+        next.push(id);
+      });
+      live.forEach(function (id) {
+        if (!seen[id]) next.push(id);
+      });
+      const cur = state.seats || [];
+      const same = next.length === cur.length && next.every(function (id, i) { return id === cur[i]; });
+      if (same) return { ok: true };
+      state.seats = next;
+      state.seatsRev = (state.seatsRev || 0) + 1;
+      send({ type: "order", seats: state.seats.slice(), seatsRev: state.seatsRev });
+      emit("order");
+      return { ok: true };
+    };
+
     api.startGame = function () {
       if (api.playerId !== state.hostId) return { ok: false, error: "Only the host can start the game." };
-      const list = Array.from(state.players.values())
-        .filter(function (p) { return p && !p.left; })
-        .sort(function (a, b) {
-          return (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.id).localeCompare(String(b.id));
-        });
+      const list = playOrder();
       if (list.length < 2) return { ok: false, error: "Wait for at least two players." };
       if (list.length > MAX_PLAYERS) return { ok: false, error: "This table is full." };
       state.seats = list.map(function (p) { return p.id; });
@@ -870,16 +948,18 @@
         state.debts.set(keyName, Object.assign({}, cell, { net: 0, rev: (cell.rev || 0) + 1 }));
       });
       state.turn = null;
-      state.seats = [];
-      state.seatsRev = (state.seatsRev || 0) + 1;
       state.phase = { v: "lobby", rev: (state.phase.rev || 0) + 1 };
       state.players.forEach(function (p) { if (p && !p.left) zeroStats(p, p.id === api.playerId); });
+      state.seats = playOrder().map(function (p) { return p.id; });
+      state.seatsRev = (state.seatsRev || 0) + 1;
       const me = state.players.get(api.playerId);
       if (me) send({ type: "player", player: me });
       send({
         type: "reset",
         round: state.round,
         phase: state.phase,
+        seats: state.seats,
+        seatsRev: state.seatsRev,
         debts: Array.from(state.debts.values())
       });
       emit("phase");
