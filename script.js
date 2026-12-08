@@ -189,10 +189,26 @@ let playerPublishTimer = null;
 function isShared(){
   return !!(window.TaxSession && TaxSession.active);
 }
+function turnPlayerIndex(){
+  if(isShared() && TaxSession.view){
+    const view = TaxSession.view();
+    const id = view && view.turn && view.turn.playerId;
+    if(id){
+      const i = players.findIndex(p => p && p.id === id);
+      if(i >= 0) return i;
+    }
+  }
+  return currentPlayerIndex;
+}
+function syncTurnIndex(){
+  const idx = turnPlayerIndex();
+  if(players[idx]) currentPlayerIndex = idx;
+  return currentPlayerIndex;
+}
 function isLocalTurn(){
   if(!isShared()) return true;
-  const p = players[currentPlayerIndex];
-  return !!(p && p.id === TaxSession.playerId);
+  const p = players[turnPlayerIndex()];
+  return !!(p && p.id && p.id === TaxSession.playerId);
 }
 function canControlTurn(){
   return !isShared() || isLocalTurn();
@@ -917,6 +933,7 @@ function bindOwnSheet(){
 }
 function renderOwnSheet(rebuild){
   ensureSheetElements();
+  syncTurnIndex();
   const idx = sheetPlayerIndex();
   const p = players[idx];
   if(!p) return;
@@ -1092,10 +1109,21 @@ function tradeNetText(net){
 function tradePartnerIndexes(me){
   const partners = [];
   for(let i = 0; i < players.length; i++) if(i !== me) partners.push(i);
-  if(isShared() && !isLocalTurn() && me === sheetPlayerIndex()){
-    return partners.filter(i => i === currentPlayerIndex);
-  }
-  return partners;
+  if(!isShared() || isLocalTurn() || me !== sheetPlayerIndex()) return partners;
+  const active = turnPlayerIndex();
+  return partners.filter(i => i === active);
+}
+function tradeButtonClass(label){
+  if(label === "Settle") return "owe is-settle";
+  if(label === "Repay") return "get is-repay";
+  if(label === "Get") return "get";
+  return "owe";
+}
+function paintTradeButton(btn, label){
+  if(!btn) return;
+  btn.textContent = label;
+  btn.classList.toggle("is-settle", label === "Settle");
+  btn.classList.toggle("is-repay", label === "Repay");
 }
 function buildTradeDock(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
@@ -1117,15 +1145,16 @@ function buildTradeDock(){
   }).join("");
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
+  const fixed = others.length === 1 ? " is-fixed" : "";
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
       <div class="trade-actions">
-        <button type="button" id="tradeOweBtn" class="trade-btn owe">${labels.owe}</button>
+        <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
         <div class="trade-net" id="tradeNet">${tradeNetText(net)}</div>
-        <button type="button" id="tradeGetBtn" class="trade-btn get">${labels.get}</button>
+        <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
-      <div class="trade-scroll" id="tradePlayerRow">${people}</div>
+      <div class="trade-scroll${fixed}" id="tradePlayerRow">${people}</div>
     </div>`;
 }
 function padTradeRow(row){
@@ -1169,24 +1198,57 @@ function watchTradeRow(row, onCenter){
     raf = requestAnimationFrame(detect);
   }, { passive:true });
 }
+function renderTradePartnerRow(){
+  const row = document.getElementById("tradePlayerRow");
+  if(!row) return;
+  syncTurnIndex();
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const partners = tradePartnerIndexes(me);
+  if(!partners.length) return;
+  if(!partners.includes(tradeOpponentIndex)) tradeOpponentIndex = partners[0];
+  const shown = [...row.querySelectorAll(".trade-player")].map(el => el.dataset.opponent).join(",");
+  const next = partners.map(String).join(",");
+  row.classList.toggle("is-fixed", partners.length === 1);
+  if(shown === next){
+    row.querySelectorAll(".trade-player").forEach(el=>{
+      el.classList.toggle("is-center", parseInt(el.dataset.opponent, 10) === tradeOpponentIndex);
+    });
+    return;
+  }
+  row.innerHTML = partners.map(i=>{
+    const on = i === tradeOpponentIndex ? " is-center" : "";
+    return `<button type="button" class="trade-player${on}" data-opponent="${i}">${escapeHtml(players[i].name)}</button>`;
+  }).join("");
+  row.querySelectorAll(".trade-player").forEach(el=>{
+    el.onclick = ()=> scrollTradeTo(row, el, true);
+  });
+  requestAnimationFrame(()=>{
+    padTradeRow(row);
+    const oppEl = row.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
+    scrollTradeTo(row, oppEl, false);
+    if(oppEl) markTradeCenter(row, oppEl);
+  });
+}
 function refreshTradeDockLabels(){
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
   const netEl = document.getElementById("tradeNet");
+  renderTradePartnerRow();
   if(!owe || !get || !netEl) return;
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
-  owe.textContent = labels.owe;
-  get.textContent = labels.get;
+  paintTradeButton(owe, labels.owe);
+  paintTradeButton(get, labels.get);
   netEl.textContent = tradeNetText(net);
 }
 function applyTrade(a, b, cat, action){
   if(a < 0 || b < 0 || a === b || !cat || !players[a] || !players[b]) return;
+  syncTurnIndex();
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   const other = a === me ? b : (b === me ? a : -1);
-  if(other >= 0 && !tradePartnerIndexes(me).includes(other)) return;
+  if(other < 0 || !tradePartnerIndexes(me).includes(other)) return;
   let net = getNetDebtValue(a, b, cat);
   if(action === "owe") net--;
   else net++;
@@ -1196,7 +1258,11 @@ function applyTrade(a, b, cat, action){
   refreshOverviewOnly();
 }
 function applyCenteredTrade(action){
+  syncTurnIndex();
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const partners = tradePartnerIndexes(me);
+  if(!partners.includes(tradeOpponentIndex)) tradeOpponentIndex = partners[0];
+  if(!partners.includes(tradeOpponentIndex)) return;
   applyTrade(me, tradeOpponentIndex, tradeCat, action);
 }
 function bindTradeDock(){
@@ -1211,6 +1277,8 @@ function bindTradeDock(){
   };
   const syncPlayer = (el)=>{
     const idx = parseInt(el.dataset.opponent, 10);
+    const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+    if(!tradePartnerIndexes(me).includes(idx)) return;
     if(idx === tradeOpponentIndex && el.classList.contains("is-center")) return;
     tradeOpponentIndex = idx;
     markTradeCenter(playerRow, el);
@@ -1274,7 +1342,7 @@ function renderOutstandingList(){
     const action = r.net > 0 ? "owe" : "get";
     const count = Math.abs(r.net);
     const button = partners.includes(r.i)
-      ? `<button type="button" class="trade-btn ${kind}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
+      ? `<button type="button" class="trade-btn ${tradeButtonClass(label)}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
       : "";
     return `<div class="outstanding-row">
       <img src="${getImageName(r.cat)}" alt="">
@@ -2709,6 +2777,8 @@ function sessionBarSide(){
 }
 function updateSessionBar(){
   if(!isShared()) return;
+  syncTurnIndex();
+  renderTradePartnerRow();
   const turnEl = document.getElementById("sessionTurnLabel");
   const linkEl = document.getElementById("sessionLinkLabel");
   if(turnEl){
@@ -2750,6 +2820,7 @@ function ensureSharedClock(){
 }
 function sharedEndTurn(){
   if(!isShared() || !isLocalTurn()) return;
+  syncTurnIndex();
   commitActivePlayerTurn();
   const me = players[currentPlayerIndex];
   if(me){
