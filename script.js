@@ -1458,6 +1458,7 @@ function tableNoticeText(n){
   if(n.kind === "bankruptcy-denied") return n.name + "'s bankruptcy denied";
   if(n.kind === "bankruptcy") return n.name + " filed Bankruptcy";
   if(n.kind === "price" && n.price != null) return n.name + " changed the Property Stack Price to " + n.price;
+  if(n.kind === "flip" && n.target) return n.name + " used Flip-flop. " + n.target + "'s turn.";
   return "";
 }
 function fileBankruptcy(){
@@ -3089,7 +3090,7 @@ function sessionBarHtml(){
   const live = TaxSession.status === "connected";
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
   const flip = (sharedScreen === "play" || sharedScreen === "booting")
-    ? `<button type="button" id="flipFlopBtn" class="styled-btn session-flip${isLocalTurn() ? "" : " turn-locked"}">Flip-flop</button>`
+    ? `<button type="button" id="flipFlopBtn" class="styled-btn session-flip">Flip-flop</button>`
     : "";
   return `
     <div class="session-bar" id="sessionBar">
@@ -3135,8 +3136,6 @@ function updateSessionBar(){
     timerEl.textContent = timeLeft;
     timerEl.classList.toggle("turn-locked", !isLocalTurn());
   }
-  const flip = document.getElementById("flipFlopBtn");
-  if(flip) flip.classList.toggle("turn-locked", !isLocalTurn());
 }
 function bindSessionBar(){
   const btn = document.getElementById("sessionLeaveBtn");
@@ -3145,7 +3144,7 @@ function bindSessionBar(){
   if(flip) flip.onclick = showFlipFlopPicker;
 }
 function showFlipFlopPicker(){
-  if(!isShared() || !isLocalTurn() || sharedScreen !== "play") return;
+  if(!isShared() || sharedScreen !== "play") return;
   syncTurnIndex();
   const choices = players.filter((p, i) => p && p.id && i !== currentPlayerIndex);
   if(!choices.length) return;
@@ -3168,19 +3167,30 @@ function showFlipFlopPicker(){
   });
 }
 function applyFlipFlop(id){
-  if(!isShared() || !isLocalTurn() || sharedScreen !== "play") return;
-  if(!id || !players.some((p, i) => p && p.id === id && i !== currentPlayerIndex)) return;
-  pendingBankruptcy = null;
-  syncTurnIndex();
-  commitActivePlayerTurn();
-  const me = players[currentPlayerIndex];
-  if(me){
-    me.normalDonated = 0;
-    me.powerDonated = 0;
-    me.tookCharity = false;
+  if(!isShared() || sharedScreen !== "play") return;
+  const target = players.find((p, i) => p && p.id === id && i !== currentPlayerIndex);
+  if(!target) return;
+  if(isLocalTurn()){
+    pendingBankruptcy = null;
+    syncTurnIndex();
+    commitActivePlayerTurn();
+    const me = players[currentPlayerIndex];
+    if(me){
+      me.normalDonated = 0;
+      me.powerDonated = 0;
+      me.tookCharity = false;
+    }
+    publishLocalPlayer();
   }
-  publishLocalPlayer();
-  TaxSession.flipFlop(id);
+  const res = TaxSession.flipFlop(id);
+  if(!res || !res.ok) return;
+  const actor = players.find(p => p && p.id === TaxSession.playerId);
+  TaxSession.publishNotice({
+    id: "flip-" + TaxSession.playerId + "-" + Date.now(),
+    name: (actor && actor.name) || "A player",
+    target: target.name || "A player",
+    kind: "flip"
+  });
 }
 function ensureSharedClock(){
   if(sharedClock) return;
@@ -3951,6 +3961,20 @@ function onSharedUpdate(reason, view){
     const n = view.notice;
     const text = tableNoticeText(n);
     if(text) showTableNotice(text, n.id, n.kind);
+    return;
+  }
+  if(reason === "flip-away"){
+    if(isLocalTurn() && sharedScreen === "play"){
+      pendingBankruptcy = null;
+      commitActivePlayerTurn();
+      const me = players[currentPlayerIndex];
+      if(me){
+        me.normalDonated = 0;
+        me.powerDonated = 0;
+        me.tookCharity = false;
+      }
+      publishLocalPlayer();
+    }
     return;
   }
   if(reason === "presence" || reason === "status"){

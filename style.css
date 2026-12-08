@@ -2465,11 +2465,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   white-space:nowrap;
   box-shadow:none;
 }
-.session-bar .session-flip.turn-locked {
-  opacity:.4;
-  pointer-events:none;
-  cursor:default;
-}
 .flip-choices {
   display:flex;
   flex-direction:column;
