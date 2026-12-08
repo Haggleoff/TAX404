@@ -3309,12 +3309,17 @@ function showSharedNameForm(mode){
 }
 function showSharedJoinCode(existingCode){
   const root = document.getElementById("sharedRoot");
+  const cleaned = cleanSharedCodeInput(existingCode);
+  const boxes = [0,1,2,3,4].map(i =>
+    `<input type="text" class="code-box${cleaned[i] ? " is-filled" : ""}" maxlength="5" inputmode="text" autocapitalize="characters" autocomplete="${i === 0 ? "one-time-code" : "off"}" spellcheck="false" enterkeyhint="${i === 4 ? "done" : "next"}" aria-label="Character ${i + 1} of the game code" value="${escapeHtml(cleaned[i] || "")}">`
+  ).join("");
   root.style.display = "block";
   root.innerHTML = `
     <form class="calculatorBox" id="sharedEntryForm" autocomplete="off">
       <h2 class="lilita">Join a Game</h2>
       <p class="setup-lead">Enter the code from the host's phone.</p>
-      <input type="text" id="sharedCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Game code" aria-label="Game code" required>
+      <div class="code-boxes" id="codeBoxes" role="group" aria-label="Game code">${boxes}</div>
+      <input type="hidden" id="sharedCode" value="${escapeHtml(cleaned)}">
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
         <button type="submit" class="styled-btn" id="sharedSubmit" disabled>Continue</button>
@@ -3322,26 +3327,89 @@ function showSharedJoinCode(existingCode){
       </div>
     </form>`;
   document.getElementById("sharedFormBack").onclick = showSharedChooser;
-  const codeInput = document.getElementById("sharedCode");
+  const inputs = [...document.querySelectorAll("#codeBoxes .code-box")];
+  const hidden = document.getElementById("sharedCode");
   const submit = document.getElementById("sharedSubmit");
-  codeInput.value = cleanSharedCodeInput(existingCode);
-  function syncContinue(){
-    const next = cleanSharedCodeInput(codeInput.value);
-    if(codeInput.value !== next){
-      codeInput.value = next;
-      codeInput.setSelectionRange(next.length, next.length);
-    }
+  function paint(code){
+    const next = cleanSharedCodeInput(code);
+    inputs.forEach((el, i)=>{
+      el.value = next[i] || "";
+      el.classList.toggle("is-filled", !!next[i]);
+    });
+    hidden.value = next;
     submit.disabled = next.length !== 5;
+    return next;
   }
-  codeInput.addEventListener("input", syncContinue);
-  syncContinue();
-  codeInput.focus();
+  function focusAt(i){
+    const el = inputs[Math.max(0, Math.min(inputs.length - 1, i))];
+    el.focus();
+    el.select();
+  }
+  function valuesFrom(except){
+    return inputs.map((el, idx)=> idx === except ? "" : cleanSharedCodeInput(el.value).slice(0, 1));
+  }
+  function applyPaste(start, text){
+    const chunk = cleanSharedCodeInput(text);
+    if(!chunk) return;
+    if(chunk.length >= 5){
+      paint(chunk);
+      focusAt(4);
+      return;
+    }
+    const values = valuesFrom(-1);
+    chunk.split("").forEach((ch, offset)=>{
+      if(start + offset < values.length) values[start + offset] = ch;
+    });
+    paint(values.join(""));
+    focusAt(Math.min(start + chunk.length, 4));
+  }
+  inputs.forEach((el, i)=>{
+    el.addEventListener("input", ()=>{
+      const raw = cleanSharedCodeInput(el.value);
+      if(raw.length > 1){
+        applyPaste(i, raw);
+        return;
+      }
+      const values = valuesFrom(i);
+      values[i] = raw;
+      paint(values.join(""));
+      if(raw && i < inputs.length - 1) focusAt(i + 1);
+    });
+    el.addEventListener("keydown", (e)=>{
+      if(e.key === "Backspace"){
+        if(el.value) return;
+        if(i === 0) return;
+        e.preventDefault();
+        const values = valuesFrom(-1);
+        values[i - 1] = "";
+        paint(values.join(""));
+        focusAt(i - 1);
+        return;
+      }
+      if(e.key === "ArrowLeft" && i > 0){
+        e.preventDefault();
+        focusAt(i - 1);
+      } else if(e.key === "ArrowRight" && i < inputs.length - 1){
+        e.preventDefault();
+        focusAt(i + 1);
+      }
+    });
+    el.addEventListener("paste", (e)=>{
+      const text = e.clipboardData && e.clipboardData.getData("text");
+      if(!text) return;
+      e.preventDefault();
+      applyPaste(i, text);
+    });
+    el.addEventListener("focus", ()=> el.select());
+  });
+  paint(cleaned);
+  focusAt(cleaned.length >= 5 ? 4 : cleaned.length);
   document.getElementById("sharedEntryForm").onsubmit = (e)=>{
     e.preventDefault();
-    const code = cleanSharedCodeInput(codeInput.value);
+    const code = cleanSharedCodeInput(hidden.value);
     if(code.length !== 5){
       submit.disabled = true;
-      codeInput.focus();
+      focusAt(code.length);
       return;
     }
     showSharedJoinName(code);

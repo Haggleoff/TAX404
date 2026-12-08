@@ -1979,6 +1979,38 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   color:#cfcfcf;
   font-size:.95rem;
 }
+.code-boxes {
+  display:flex;
+  justify-content:center;
+  gap:.45rem;
+  width:100%;
+}
+.calculatorBox input.code-box {
+  flex:1 1 0;
+  width:auto;
+  max-width:3.55rem;
+  height:3.7rem;
+  min-width:0;
+  padding:0;
+  text-align:center;
+  font-family:var(--font-display);
+  font-size:1.7rem;
+  line-height:1;
+  letter-spacing:0;
+  color:var(--color-accent);
+  background:#2a2a2a;
+  border:2px solid #3a3a3a;
+  border-radius:12px;
+  caret-color:var(--color-accent);
+}
+.calculatorBox input.code-box.is-filled {
+  border-color:#5a4630;
+}
+.calculatorBox input.code-box:focus {
+  border-color:var(--color-accent);
+  background:#303030;
+  box-shadow:0 0 10px #d4af7f55;
+}
 .lobby-players {
   display:flex;
   flex-direction:column;
