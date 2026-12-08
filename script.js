@@ -458,7 +458,7 @@ function buildTaxBreaksHeader(value, interactive){
 /* ---------- Debt Summary Bars ---------- */
 function debtTotalMarkup(label, n){
   const sign = label === "Receivables" ? "+" : "-";
-  return `<span class="ds-label">${label}</span><span class="ds-num">${sign}$${n}</span>`;
+  return `<span class="ds-label">${label}</span><span class="ds-num">${sign}${n}</span>`;
 }
 function setDebtTotal(el, label, n){
   if(!el) return;
