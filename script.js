@@ -924,7 +924,7 @@ function renderOwnSheet(rebuild){
   const mc = document.getElementById("mainGameContainer");
   if(!mc) return;
   const row = document.querySelector(".own-sheet-row");
-  if(!rebuild && row && document.getElementById("sessionBar")){
+  if(!rebuild && row){
     const card = row.querySelector(".player-card");
     if(card){
       card.dataset.index = String(idx);
@@ -936,6 +936,7 @@ function renderOwnSheet(rebuild){
     const psp = document.querySelector(".property-stack-price-container");
     if(psp) psp.classList.toggle("psp-locked", locked);
     bindOwnSheet();
+    if(isShared()) paintSessionStatus();
     return;
   }
   const cardHtml = `
@@ -3078,36 +3079,26 @@ window.dismissDisclaimer=function(){
 };
 
 /* ---------- Shared session UI ---------- */
-function sessionBarHtml(){
-  if(!isShared() || sharedScreen === "endgame") return "";
-  const cur = players[currentPlayerIndex];
-  const mine = cur && cur.id === TaxSession.playerId;
-  let turn = "In sync";
-  if(sharedScreen === "play" || sharedScreen === "booting"){
-    turn = mine ? "Your turn" : (cur ? escapeHtml(cur.name) + "'s turn" : "In sync");
-  } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
-  const live = TaxSession.status === "connected";
-  const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
-  return `
-    <div class="session-bar" id="sessionBar">
-      <div class="session-meta">
-        <span id="sessionTurnLabel"${(sharedScreen === "play" || sharedScreen === "booting") && mine ? ' class="is-yours"' : ""}>${turn}</span>
-        <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
-      </div>
-      ${sessionBarSide()}
-    </div>`;
-}
-function sessionBarSide(){
-  if(sharedScreen === "play" || sharedScreen === "booting"){
-    const locked = isLocalTurn() ? "" : " turn-locked";
-    return `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
+function mountPlayHeader(){
+  const turnSlot = document.getElementById("headerTurnSlot");
+  const clockSlot = document.getElementById("headerClockSlot");
+  if(!turnSlot || !clockSlot) return;
+  const playing = isShared() && (sharedScreen === "play" || sharedScreen === "booting");
+  if(!playing){
+    turnSlot.replaceChildren();
+    clockSlot.replaceChildren();
+    return;
   }
-  return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
+  if(!turnSlot.querySelector("#sessionTurnLabel")){
+    turnSlot.innerHTML = `<span id="sessionTurnLabel"></span><span class="session-link pending" id="sessionLinkLabel" hidden></span>`;
+  }
+  if(!clockSlot.querySelector("#playerTimer")){
+    const locked = isLocalTurn() ? "" : " turn-locked";
+    clockSlot.innerHTML = `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
+  }
+  paintSessionStatus();
 }
-function updateSessionBar(){
-  if(!isShared()) return;
-  syncTurnIndex();
-  renderTradePartnerRow();
+function paintSessionStatus(){
   const turnEl = document.getElementById("sessionTurnLabel");
   const linkEl = document.getElementById("sessionLinkLabel");
   if(turnEl){
@@ -3131,6 +3122,27 @@ function updateSessionBar(){
     timerEl.textContent = timeLeft;
     timerEl.classList.toggle("turn-locked", !isLocalTurn());
   }
+}
+function sessionBarHtml(){
+  mountPlayHeader();
+  if(!isShared() || sharedScreen === "endgame" || sharedScreen === "play" || sharedScreen === "booting") return "";
+  const live = TaxSession.status === "connected";
+  const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+  return `
+    <div class="session-bar" id="sessionBar">
+      <div class="session-meta">
+        <span id="sessionTurnLabel">Filed</span>
+        <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
+      </div>
+      <button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>
+    </div>`;
+}
+function updateSessionBar(){
+  if(!isShared()) return;
+  mountPlayHeader();
+  syncTurnIndex();
+  renderTradePartnerRow();
+  paintSessionStatus();
 }
 function bindSessionBar(){
   const btn = document.getElementById("sessionLeaveBtn");
@@ -3527,6 +3539,7 @@ function finishLeaveShared(){
   const finish = ()=>{
     sharedScreen = "none";
     sharedPhase = "";
+    mountPlayHeader();
     players = [];
     debts = [];
     currentPlayerIndex = 0;
