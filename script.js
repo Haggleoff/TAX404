@@ -510,7 +510,7 @@ function buildActiveCardSection(p){
         <h3 class="turn-player-name">${escapeHtml(p.name)}${youPill(p)}</h3>
         <div class="turn-player-timer" id="playerTimer">${timeLeft}</div>
       </div>
-      ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:canControlTurn(), idOverride:"debtSummaryBar"})}
+      ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       <div class="donate-label-inline">
         Normal Cards Donated
         <span class="info-icon has-tooltip" id="normalCardsInfo"
@@ -891,7 +891,7 @@ function buildPropertyStackPriceControl(){
 /* ---------- Render cards ---------- */
 function bindOwnSheet(){
   bindTimerClick();
-  if(isLocalTurn()) attachDebtBarHandler();
+  attachDebtBarHandler();
   bindDonationControls();
   initInteractiveTooltips();
   updateDonationButtonsState();
@@ -1134,7 +1134,7 @@ if(typeof window!=='undefined') window.togglePowerCardsGroup=togglePowerCardsGro
 function buildQuickPadContent(){
   const pad=document.getElementById('quickPad');
   if(!pad) return;
-  const activeIdx=currentPlayerIndex;
+  const activeIdx=sheetPlayerIndex();
   const activeName=players[activeIdx].name;
 
   let columnsHtml='';
@@ -1233,7 +1233,7 @@ function updateClearDebtsButtonState(){
     btn.disabled=true;
     return;
   }
-  const active=currentPlayerIndex;
+  const active=sheetPlayerIndex();
   btn.disabled = !hasAnyDebtBetween(active,opponentIndex);
 }
 
@@ -1307,8 +1307,8 @@ function handleQuickPadClick(e){
       const rowRef=icon.closest('.qp-cat-row');
       const cat=rowRef? rowRef.dataset.cat : catRaw;
       if(!isNaN(opponentIndex) && cat){
-        clearSingleCategory(currentPlayerIndex, opponentIndex, cat);
-        publishDebtCell(currentPlayerIndex, opponentIndex, cat);
+        clearSingleCategory(sheetPlayerIndex(), opponentIndex, cat);
+        publishDebtCell(sheetPlayerIndex(), opponentIndex, cat);
         updateQuickPadRow(opponentIndex, cat);
         updateQuickPadColumnSummary(opponentIndex);
         updateQuickPadTotals();
@@ -1328,7 +1328,7 @@ function handleQuickPadClick(e){
     const rowRef=thumb.closest('.qp-cat-row');
     const cat=rowRef? rowRef.dataset.cat : catRaw;
     if(!isNaN(opponentIndex) && cat){
-      const net=getNetDebtValue(currentPlayerIndex,opponentIndex,cat);
+      const net=getNetDebtValue(sheetPlayerIndex(),opponentIndex,cat);
       if(net===0){
         thumb.classList.remove('show-clear');
         updateClearDebtsButtonState();
@@ -1360,7 +1360,7 @@ function handleQuickPadClick(e){
   }
 
   lastQuickPadOpponent=opponentIndex;
-  const a=currentPlayerIndex;
+  const a=sheetPlayerIndex();
   const b=opponentIndex;
   let net=getNetDebtValue(a,b,cat);
 
@@ -1388,7 +1388,7 @@ function updateQuickPadRow(opponentIndex, cat){
   const row=pad.querySelector(`.qp-cat-row[data-opponent="${opponentIndex}"][data-cat="${cat}"]`);
   if(!row) return;
   const valEl=row.querySelector('[data-value]');
-  const net=getNetDebtValue(currentPlayerIndex,opponentIndex,cat);
+  const net=getNetDebtValue(sheetPlayerIndex(),opponentIndex,cat);
   const prevRaw=(valEl.textContent||'0').replace(/[^\d-]/g,'');
   const prev = prevRaw==='' ? 0 : parseInt(prevRaw,10);
   const displayVal = net===0?'—': (net>0?`+${net}`:`${net}`);
@@ -1426,9 +1426,9 @@ function rebuildQuickPadColumn(opponentIndex){
   if(!pad) return;
   const col=pad.querySelector(`.qp-column[data-opponent="${opponentIndex}"]`);
   if(!col) return;
-  normalizePair(currentPlayerIndex,opponentIndex);
-  const owe=sumYouOwe(currentPlayerIndex,opponentIndex);
-  const collect=sumTheyOwe(currentPlayerIndex,opponentIndex);
+  normalizePair(sheetPlayerIndex(),opponentIndex);
+  const owe=sumYouOwe(sheetPlayerIndex(),opponentIndex);
+  const collect=sumTheyOwe(sheetPlayerIndex(),opponentIndex);
   const headerSummary=col.querySelector('.qp-summary-line');
   if(headerSummary){
     headerSummary.innerHTML=`<span class="owe">Owe: ${owe}</span><span class="qp-sep">|</span><span class="collect">Get: ${collect}</span>`;
@@ -1443,8 +1443,8 @@ function updateQuickPadColumnSummary(opponentIndex){
   if(!pad) return;
   const col=pad.querySelector(`.qp-column[data-opponent="${opponentIndex}"]`);
   if(!col) return;
-  const owe=sumYouOwe(currentPlayerIndex,opponentIndex);
-  const collect=sumTheyOwe(currentPlayerIndex,opponentIndex);
+  const owe=sumYouOwe(sheetPlayerIndex(),opponentIndex);
+  const collect=sumTheyOwe(sheetPlayerIndex(),opponentIndex);
   const headerSummary=col.querySelector('.qp-summary-line');
   if(headerSummary){
     headerSummary.innerHTML=`<span class="owe">Owe: ${owe}</span><span class="qp-sep">|</span><span class="collect">Get: ${collect}</span>`;
@@ -1455,7 +1455,7 @@ function updateQuickPadTotals(){
   if(!quickPadOpen) return;
   const bar=document.getElementById('quickPadDebtBar');
   if(!bar) return;
-  const { owe, collect } = aggregateTotals(currentPlayerIndex);
+  const { owe, collect } = aggregateTotals(sheetPlayerIndex());
   const oweSpan=bar.querySelector('.ds-owe');
   const collectSpan=bar.querySelector('.ds-collect');
   if(oweSpan) oweSpan.textContent=`Owe: ${owe}`;
@@ -1513,20 +1513,21 @@ function showClearDebtsDialog(){
     customPopup("No opponent column selected.");
     return;
   }
-  if(!hasAnyDebtBetween(currentPlayerIndex, opponentIndex)){
+  const me = sheetPlayerIndex();
+  if(!hasAnyDebtBetween(me, opponentIndex)){
     return;
   }
 
-  normalizePair(currentPlayerIndex,opponentIndex);
-  const owe = sumYouOwe(currentPlayerIndex,opponentIndex);
-  const collect = sumTheyOwe(currentPlayerIndex,opponentIndex);
+  normalizePair(me,opponentIndex);
+  const owe = sumYouOwe(me,opponentIndex);
+  const collect = sumTheyOwe(me,opponentIndex);
 
   ensurePopupElements();
   const overlay=document.getElementById('customPopupOverlay');
   overlay.style.zIndex='2000';
   const msg=document.getElementById('customPopupMessage');
   const btnBox=document.getElementById('customPopupButtons');
-  const activeName=players[currentPlayerIndex].name;
+  const activeName=players[me].name;
   const oppName=players[opponentIndex].name;
 
   const baseStyle = "flex:1 1 100%;font-size:1.02rem;padding:0.7rem 1.2rem;border-radius:14px;box-shadow:var(--shadow-sm);font-family:var(--font-display);letter-spacing:.3px;";
@@ -1562,22 +1563,22 @@ function showClearDebtsDialog(){
   `;
   overlay.style.display='flex';
   document.getElementById('cddBothBtn').onclick=()=>{
-    clearAllDebtsBetween(currentPlayerIndex,opponentIndex);
-    publishDebtPair(currentPlayerIndex,opponentIndex);
+    clearAllDebtsBetween(me,opponentIndex);
+    publishDebtPair(me,opponentIndex);
     rebuildQuickPadColumn(opponentIndex);
     refreshOverviewOnly(); updateQuickPadTotals();
     overlay.style.display='none';
   };
   document.getElementById('cddOppOwesBtn').onclick=()=>{
-    clearDirectional(currentPlayerIndex,opponentIndex,'b-a');
-    publishDebtPair(currentPlayerIndex,opponentIndex);
+    clearDirectional(me,opponentIndex,'b-a');
+    publishDebtPair(me,opponentIndex);
     rebuildQuickPadColumn(opponentIndex);
     refreshOverviewOnly(); updateQuickPadTotals();
     overlay.style.display='none';
   };
   document.getElementById('cddYouOweBtn').onclick=()=>{
-    clearDirectional(currentPlayerIndex,opponentIndex,'a-b');
-    publishDebtPair(currentPlayerIndex,opponentIndex);
+    clearDirectional(me,opponentIndex,'a-b');
+    publishDebtPair(me,opponentIndex);
     rebuildQuickPadColumn(opponentIndex);
     refreshOverviewOnly(); updateQuickPadTotals();
     overlay.style.display='none';
@@ -2636,7 +2637,7 @@ function applySharedDebts(view){
   refreshOverviewOnly();
   if(quickPadOpen){
     players.forEach((_, i)=>{
-      if(i === currentPlayerIndex) return;
+      if(i === sheetPlayerIndex()) return;
       debtCategories.forEach(cat => updateQuickPadRow(i, cat));
       updateQuickPadColumnSummary(i);
     });

@@ -1761,8 +1761,8 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .player-card.turn-locked .donation-btn { opacity:.4; }
 .player-card.turn-locked .btn-round,
 .player-card.turn-locked .donation-btn,
-.player-card.turn-locked #debtSummaryBar,
 .player-card.turn-locked .turn-player-timer { pointer-events:none; }
+.player-card.turn-locked #debtSummaryBar { pointer-events:auto; opacity:1; }
 .endgame-card.is-you { border-color:#d4af7f !important; }
 .endgame-card input[readonly] {
   opacity:.8;
