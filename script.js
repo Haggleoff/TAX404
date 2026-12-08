@@ -456,7 +456,7 @@ function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverr
   const idAttr = idOverride ? ` id="${idOverride}"` : (interactive ? ' id="debtSummaryBar"' : '');
   if(interactive){
     return `
-      <div class="debt-summary-bar debt-trade-bar"${idAttr} role="button" tabindex="0" aria-label="Adjust outstanding debts this turn">
+        <div class="debt-summary-bar debt-trade-bar"${idAttr} role="button" tabindex="0" aria-label="Outstanding trades">
         <div class="trade-seg seg-owe"><span class="ds-owe">${labelOwe}</span></div>
         <div class="trade-seg seg-collect"><span class="ds-collect">${labelCollect}</span></div>
       </div>`;
@@ -511,6 +511,7 @@ function buildActiveCardSection(p){
         <div class="turn-player-timer" id="playerTimer">${timeLeft}</div>
       </div>
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
+      ${buildTradeDock()}
       <div class="donate-label-inline">
         Normal Cards Donated
         <span class="info-icon has-tooltip" id="normalCardsInfo"
@@ -892,6 +893,7 @@ function buildPropertyStackPriceControl(){
 function bindOwnSheet(){
   bindTimerClick();
   attachDebtBarHandler();
+  bindTradeDock();
   bindDonationControls();
   initInteractiveTooltips();
   updateDonationButtonsState();
@@ -1055,21 +1057,236 @@ function refreshOverviewOnly(){
   });
 
   updateQuickPadTotals();
+  refreshTradeDockLabels();
+  const outstanding = document.getElementById("outstandingOverlay");
+  if(outstanding && outstanding.style.display === "flex") renderOutstandingList();
 }
 
 /* ---------- QuickPad ---------- */
 let quickPadOpen=false;
 let selectedQuickPadOpponent = null; // Explicitly tracked selection
 
+let tradeCat = "Haggie";
+let tradeOpponentIndex = 0;
+
+function tradeActionLabels(net){
+  const n = Math.abs(net);
+  return {
+    owe: net > 0 ? "Settle " + n : "Owe",
+    get: net < 0 ? "Repay " + n : "Get"
+  };
+}
+function tradeNetText(net){
+  if(!net) return "—";
+  return net > 0 ? "+" + net : String(net);
+}
+function buildTradeDock(){
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const others = [];
+  for(let i = 0; i < players.length; i++) if(i !== me) others.push(i);
+  if(!others.length) return "";
+  if(!others.includes(tradeOpponentIndex)) tradeOpponentIndex = others[0];
+  if(!debtCategories.includes(tradeCat)) tradeCat = "Haggie";
+  const chars = debtCategories.map(cat=>{
+    const on = cat === tradeCat ? " is-center" : "";
+    const power = powerCardCategories.includes(cat) ? " is-power" : "";
+    return `<button type="button" class="trade-char${on}${power}" data-cat="${escapeHtml(cat)}">
+      <img src="${getImageName(cat)}" alt="">
+      <span>${escapeHtml(cat)}</span>
+    </button>`;
+  }).join("");
+  const people = others.map(i=>{
+    const on = i === tradeOpponentIndex ? " is-center" : "";
+    return `<button type="button" class="trade-player${on}" data-opponent="${i}">${escapeHtml(players[i].name)}</button>`;
+  }).join("");
+  const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
+  const labels = tradeActionLabels(net);
+  return `
+    <div class="trade-dock" id="tradeDock">
+      <div class="trade-scroll" id="tradeCharRow">${chars}</div>
+      <div class="trade-actions">
+        <button type="button" id="tradeOweBtn" class="trade-btn owe">${labels.owe}</button>
+        <div class="trade-net" id="tradeNet">${tradeNetText(net)}</div>
+        <button type="button" id="tradeGetBtn" class="trade-btn get">${labels.get}</button>
+      </div>
+      <div class="trade-scroll" id="tradePlayerRow">${people}</div>
+    </div>`;
+}
+function padTradeRow(row){
+  const first = row.firstElementChild;
+  if(!first || !row.clientWidth) return;
+  const pad = Math.max(0, (row.clientWidth - first.offsetWidth) / 2);
+  row.style.paddingLeft = pad + "px";
+  row.style.paddingRight = pad + "px";
+}
+function scrollTradeTo(row, el, smooth){
+  if(!row || !el) return;
+  const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+  row.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+}
+function markTradeCenter(row, el){
+  row.querySelectorAll(".is-center").forEach(node => node.classList.remove("is-center"));
+  el.classList.add("is-center");
+}
+function centeredTradeItem(row){
+  const items = [...row.children];
+  if(!items.length || !row.clientWidth) return null;
+  const mid = row.scrollLeft + row.clientWidth / 2;
+  let best = items[0];
+  let dist = Infinity;
+  items.forEach(el=>{
+    const c = el.offsetLeft + el.offsetWidth / 2;
+    const d = Math.abs(c - mid);
+    if(d < dist){ dist = d; best = el; }
+  });
+  return best;
+}
+function watchTradeRow(row, onCenter){
+  let raf = null;
+  const detect = ()=>{
+    const el = centeredTradeItem(row);
+    if(!el) return;
+    onCenter(el);
+  };
+  row.addEventListener("scroll", ()=>{
+    if(raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(detect);
+  }, { passive:true });
+}
+function refreshTradeDockLabels(){
+  const owe = document.getElementById("tradeOweBtn");
+  const get = document.getElementById("tradeGetBtn");
+  const netEl = document.getElementById("tradeNet");
+  if(!owe || !get || !netEl) return;
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
+  const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
+  const labels = tradeActionLabels(net);
+  owe.textContent = labels.owe;
+  get.textContent = labels.get;
+  netEl.textContent = tradeNetText(net);
+}
+function applyTrade(a, b, cat, action){
+  if(a < 0 || b < 0 || a === b || !cat || !players[a] || !players[b]) return;
+  let net = getNetDebtValue(a, b, cat);
+  if(action === "owe") net--;
+  else net++;
+  setNetDebtValue(a, b, cat, net);
+  normalizeCategory(a, b, cat);
+  publishDebtCell(a, b, cat);
+  refreshOverviewOnly();
+}
+function applyCenteredTrade(action){
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  applyTrade(me, tradeOpponentIndex, tradeCat, action);
+}
+function bindTradeDock(){
+  const charRow = document.getElementById("tradeCharRow");
+  const playerRow = document.getElementById("tradePlayerRow");
+  if(!charRow || !playerRow) return;
+  const syncChar = (el)=>{
+    if(el.dataset.cat === tradeCat && el.classList.contains("is-center")) return;
+    tradeCat = el.dataset.cat;
+    markTradeCenter(charRow, el);
+    refreshTradeDockLabels();
+  };
+  const syncPlayer = (el)=>{
+    const idx = parseInt(el.dataset.opponent, 10);
+    if(idx === tradeOpponentIndex && el.classList.contains("is-center")) return;
+    tradeOpponentIndex = idx;
+    markTradeCenter(playerRow, el);
+    refreshTradeDockLabels();
+  };
+  watchTradeRow(charRow, syncChar);
+  watchTradeRow(playerRow, syncPlayer);
+  charRow.querySelectorAll(".trade-char").forEach(el=>{
+    el.onclick = ()=> scrollTradeTo(charRow, el, true);
+  });
+  playerRow.querySelectorAll(".trade-player").forEach(el=>{
+    el.onclick = ()=> scrollTradeTo(playerRow, el, true);
+  });
+  const owe = document.getElementById("tradeOweBtn");
+  const get = document.getElementById("tradeGetBtn");
+  if(owe) owe.onclick = ()=> applyCenteredTrade("owe");
+  if(get) get.onclick = ()=> applyCenteredTrade("get");
+  requestAnimationFrame(()=>{
+    padTradeRow(charRow);
+    padTradeRow(playerRow);
+    const catEl = [...charRow.querySelectorAll(".trade-char")].find(el => el.dataset.cat === tradeCat);
+    const oppEl = playerRow.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
+    scrollTradeTo(charRow, catEl, false);
+    scrollTradeTo(playerRow, oppEl, false);
+    if(catEl) markTradeCenter(charRow, catEl);
+    if(oppEl) markTradeCenter(playerRow, oppEl);
+    refreshTradeDockLabels();
+  });
+}
+function ensureOutstandingOverlay(){
+  let el = document.getElementById("outstandingOverlay");
+  if(el) return el;
+  el = document.createElement("div");
+  el.id = "outstandingOverlay";
+  el.className = "dimOverlay";
+  el.innerHTML = '<div class="outstanding-sheet" id="outstandingSheet"></div>';
+  document.body.appendChild(el);
+  el.addEventListener("click", (e)=>{ if(e.target === el) closeOutstanding(); });
+  return el;
+}
+function closeOutstanding(){
+  const el = document.getElementById("outstandingOverlay");
+  if(el) el.style.display = "none";
+}
+function renderOutstandingList(){
+  const sheet = document.getElementById("outstandingSheet");
+  if(!sheet) return;
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const rows = [];
+  for(let i = 0; i < players.length; i++){
+    if(i === me) continue;
+    debtCategories.forEach(cat=>{
+      const net = getNetDebtValue(me, i, cat);
+      if(net) rows.push({ i, cat, net });
+    });
+  }
+  const body = rows.length ? rows.map(r=>{
+    const label = r.net > 0 ? "Settle " + r.net : "Repay " + (-r.net);
+    const kind = r.net > 0 ? "owe" : "get";
+    const action = r.net > 0 ? "owe" : "get";
+    return `<div class="outstanding-row">
+      <img src="${getImageName(r.cat)}" alt="">
+      <div class="outstanding-copy">
+        <strong>${escapeHtml(r.cat)}</strong>
+        <span>with ${escapeHtml(players[r.i].name)}</span>
+      </div>
+      <button type="button" class="trade-btn ${kind}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>
+    </div>`;
+  }).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
+  sheet.innerHTML = `
+    <div class="outstanding-head">
+      <h3 class="lilita">Outstanding trades</h3>
+      <button type="button" id="outstandingClose" class="btn-neutral styled-btn">Done</button>
+    </div>
+    <div class="outstanding-list">${body}</div>`;
+  const closeBtn = document.getElementById("outstandingClose");
+  if(closeBtn) closeBtn.onclick = closeOutstanding;
+  sheet.querySelectorAll(".outstanding-row button").forEach(btn=>{
+    btn.onclick = ()=>{
+      applyTrade(me, parseInt(btn.dataset.opponent, 10), btn.dataset.cat, btn.dataset.action);
+    };
+  });
+}
+function showOutstandingTrades(){
+  if(players.length < 2) return;
+  ensureOutstandingOverlay();
+  renderOutstandingList();
+  document.getElementById("outstandingOverlay").style.display = "flex";
+}
 function attachDebtBarHandler(){
   const bar=document.getElementById('debtSummaryBar');
   if(!bar) return;
-  const openPad = ()=>{
-    if(players.length<2) return;
-    openQuickPad();
-  };
-  bar.onclick=(e)=>{ e.preventDefault(); openPad(); };
-  bar.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openPad(); } };
+  const openList = ()=> showOutstandingTrades();
+  bar.onclick=(e)=>{ e.preventDefault(); openList(); };
+  bar.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openList(); } };
 }
 
 function openQuickPad(){
@@ -2512,6 +2729,7 @@ function closeModalSurfaces(){
   const overlay = document.getElementById("customPopupOverlay");
   if(overlay) overlay.style.display = "none";
   if(typeof quickPadOpen !== "undefined" && quickPadOpen) closeQuickPad();
+  closeOutstanding();
   const fin = document.getElementById("finalDetailSheetOverlay");
   if(fin) fin.style.display = "none";
   document.body.classList.remove("modal-open");
