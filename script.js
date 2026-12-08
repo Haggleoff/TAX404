@@ -2127,75 +2127,77 @@ function collectOutstandingDebtors(){
   return { debtors: [...map.values()] };
 }
 
-function showOutstandingDebtsPopup(data){
+let settleNetTimer = null;
+function moneyText(n){ return "$" + n; }
+function signedMoney(n){
+  if(n > 0) return "+$" + n;
+  if(n < 0) return "-$" + Math.abs(n);
+  return "$0";
+}
+function settlementsFor(me){
+  const rows = [];
+  for(let i = 0; i < players.length; i++){
+    if(i === me || !players[i]) continue;
+    let owe = 0;
+    let get = 0;
+    debtCategories.forEach(cat=>{
+      owe += debts[me][i][cat] || 0;
+      get += debts[i][me][cat] || 0;
+    });
+    if(!owe && !get) continue;
+    rows.push({ name: players[i].name, owe, get, net: get - owe });
+  }
+  return rows;
+}
+function showOutstandingDebtsPopup(){
   ensurePopupElements();
   const overlay = document.getElementById('customPopupOverlay');
   const msg     = document.getElementById('customPopupMessage');
   const btns    = document.getElementById('customPopupButtons');
-
-  const instruction = `<p style="font-size:1rem; line-height:1.3; margin:0 0 .75rem;">Did the bank run out of money? Before filing taxes, settle these outstanding debts. Check all boxes to continue.</p>`;
-  const blocks = data.debtors.map(d=>{
-    const debtor = players[d.debtorIndex].name;
-    const lines = d.details.map(det=>`<div style="margin-bottom:0.3rem;">→ Owes <span style="color:#d4af7f;">${escapeHtml(players[det.payeeIndex].name)}</span>: ${det.total}</div>`).join('');
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const rows = settlementsFor(me);
+  const cards = rows.map(r=>{
+    const netClass = r.net > 0 ? "is-get" : r.net < 0 ? "is-owe" : "is-even";
+    const netText = r.net > 0
+      ? `I am to get <strong>${signedMoney(r.net)}</strong>`
+      : r.net < 0
+        ? `<strong>${signedMoney(r.net)}</strong>`
+        : `<strong>Settled $0</strong>`;
     return `
-      <div class="debtor-block" data-debtor="${d.debtorIndex}" tabindex="0" aria-pressed="false">
-        <div class="debtor-header">
-          <input type="checkbox" class="debtor-checkbox" aria-label="Confirm ${escapeHtml(debtor)} settled">
-          <span>${escapeHtml(debtor)} (Total Owed: ${d.totalOwed})</span>
+      <section class="settle-card">
+        <h4 class="settle-name">${escapeHtml(r.name)}</h4>
+        <div class="settle-lines">
+          <div class="settle-line"><span>I owe</span><span>${moneyText(r.owe)}</span></div>
+          <div class="settle-line"><span>To receive</span><span>${moneyText(r.get)}</span></div>
         </div>
-        <div class="debtor-debts">${lines}</div>
-        <div class="debtor-select-hint">Tap or check to confirm</div>
-      </div>`;
-  }).join('');
+        <div class="settle-net ${netClass}" aria-live="polite">${netText}</div>
+      </section>`;
+  }).join("");
+  const body = cards || '<p class="settle-empty">You have nothing to settle.</p>';
 
   msg.innerHTML = `
-    <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Outstanding Debts</h2>
-    ${instruction}
-    <div class="outstanding-wrapper">${blocks}</div>`;
+    <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Outstanding trades</h2>
+    <p style="font-size:1rem; line-height:1.3; margin:0 0 .75rem;">What you owe each player and what they owe you. These net out.</p>
+    <div class="outstanding-wrapper">${body}</div>`;
   btns.innerHTML = `
-    <button type="button" id="outstandingProceedBtn" class="styled-btn" disabled>Proceed to Filing</button>
+    <button type="button" id="outstandingProceedBtn" class="styled-btn">Proceed to Filing</button>
     <button type="button" id="outstandingCancelBtn" class="btn-neutral styled-btn">Cancel</button>`;
   overlay.style.display='flex';
 
   const proceed = document.getElementById('outstandingProceedBtn');
   const cancel  = document.getElementById('outstandingCancelBtn');
-  const debtorBlocks = [...msg.querySelectorAll('.debtor-block')];
-
-  function updateProceed(){
-    proceed.disabled = !debtorBlocks.every(el => el.querySelector('.debtor-checkbox')?.checked);
-  }
-  function toggle(el){
-    const cb = el.querySelector('.debtor-checkbox');
-    cb.checked = !cb.checked;
-    el.classList.toggle('selected', cb.checked);
-    el.setAttribute('aria-pressed', cb.checked ? 'true':'false');
-    updateProceed();
-  }
-
-  debtorBlocks.forEach(el=>{
-    const cb=el.querySelector('.debtor-checkbox');
-    el.addEventListener('click', e=>{
-      if(e.target === cb){
-        el.classList.toggle('selected', cb.checked);
-      } else {
-        toggle(el);
-      }
-      updateProceed();
-    });
-    el.addEventListener('keydown', e=>{
-      if(e.key==='Enter' || e.key===' '){
-        e.preventDefault();
-        toggle(el);
-      }
-    });
-  });
-
-  updateProceed();
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(settleNetTimer) clearTimeout(settleNetTimer);
+  const reveal = ()=> msg.querySelectorAll(".settle-card").forEach(card=> card.classList.add("is-netted"));
+  if(reduce) reveal();
+  else settleNetTimer = setTimeout(reveal, 1100);
   proceed.onclick = ()=>{
+    if(settleNetTimer) clearTimeout(settleNetTimer);
     if(isShared()) TaxSession.publishPhase("endgame");
     else { overlay.style.display='none'; loadEndgame(); }
   };
   cancel.onclick  = ()=>{
+    if(settleNetTimer) clearTimeout(settleNetTimer);
     if(isShared()) TaxSession.publishPhase("playing");
     else overlay.style.display='none';
   };
