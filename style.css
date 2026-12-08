@@ -427,7 +427,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 }
 .tb-seg { fill:#14141a; }
 .tb-seg.is-prev,
-.tb-seg.is-now { fill:#e4bc45; }
+.tb-seg.is-now { fill:var(--color-accent); }
 .tb-seg.poof-out { animation:tbSegPoof .45s ease forwards; }
 @keyframes tbSegPoof { to { opacity:0; } }
 .tb-core { fill:#14141a; }
