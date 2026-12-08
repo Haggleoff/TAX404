@@ -445,9 +445,8 @@ function buildTaxBreaksHeader(value, interactive){
     : "";
   return `
     <div class="tb-head${interactive ? " has-tooltip" : ""}" id="taxBreaksBadge" ${interactiveAttrs} aria-label="Tax breaks earned">
-      <div class="tb-head-kicker">Tax Breaks</div>
+      <div class="tb-head-label">Tax Breaks Earned</div>
       <div class="tb-head-num" id="taxBreaksValue">${value}</div>
-      <div class="tb-head-earned">Earned</div>
       ${ interactive ? `<div class="tb-tooltip" role="tooltip" id="taxBreaksTooltip" aria-hidden="true">
                Five normal cards earn 1 tax break.<br>
                Each power card counts as 1.
