@@ -3147,7 +3147,8 @@ function bindSessionBar(){
 function showFlipFlopPicker(){
   if(!isShared() || sharedScreen !== "play") return;
   syncTurnIndex();
-  const choices = players.filter((p, i) => p && p.id && i !== currentPlayerIndex);
+  const mine = TaxSession.playerId;
+  const choices = players.filter((p, i) => p && p.id && (p.id === mine || i !== currentPlayerIndex));
   if(!choices.length) return;
   const buttons = choices.map(p => `<button type="button" class="styled-btn flip-choice" data-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join("");
   customPopup(
@@ -3171,8 +3172,9 @@ function showFlipFlopPicker(){
 }
 function applyFlipFlop(id){
   if(!isShared() || sharedScreen !== "play") return;
-  const target = players.find((p, i) => p && p.id === id && i !== currentPlayerIndex);
-  if(!target) return;
+  const target = players.find(p => p && p.id === id);
+  const current = players[currentPlayerIndex];
+  if(!target || (current && current.id === id && id !== TaxSession.playerId)) return;
   if(isLocalTurn()){
     pendingBankruptcy = null;
     syncTurnIndex();

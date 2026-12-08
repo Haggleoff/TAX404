@@ -771,10 +771,12 @@
         if (!state.turn) return;
         const actor = state.players.get(from);
         if (!actor || actor.left) return;
-        if (!msg.turn || !msg.turn.playerId || msg.turn.playerId === state.turn.playerId) return;
+        if (!msg.turn || !msg.turn.playerId) return;
         const target = state.players.get(msg.turn.playerId);
         if (!target || target.left) return;
-        const wasMine = state.turn.playerId === api.playerId;
+        const samePlayer = msg.turn.playerId === state.turn.playerId;
+        if (samePlayer && from !== state.turn.playerId) return;
+        const wasMine = !samePlayer && state.turn.playerId === api.playerId;
         if (wasMine) emit("flip-away");
         applyDirection(msg.direction, msg.directionRev);
         if ((msg.turn.rev || 0) > (state.turn.rev || 0)) state.turn = msg.turn;
@@ -1098,9 +1100,10 @@
       if (!state.turn) return { ok: false, error: "The game has not started." };
       const actor = state.players.get(api.playerId);
       if (!actor || actor.left) return { ok: false, error: "You are not at this table." };
-      if (!playerId || playerId === state.turn.playerId) return { ok: false, error: "Choose another player." };
+      if (!playerId) return { ok: false, error: "Choose a player." };
       const target = state.players.get(playerId);
-      if (!target || target.left) return { ok: false, error: "Choose another player." };
+      if (!target || target.left) return { ok: false, error: "Choose a player." };
+      if (playerId === state.turn.playerId && playerId !== api.playerId) return { ok: false, error: "Choose another player." };
       const direction = state.direction === -1 ? 1 : -1;
       state.direction = direction;
       state.directionRev = (state.directionRev || 0) + 1;
