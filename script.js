@@ -3103,6 +3103,7 @@ function sessionBarSide(){
     const locked = isLocalTurn() ? "" : " turn-locked";
     return `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
   }
+  if(sharedScreen === "endgame") return "";
   return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
 }
 function updateSessionBar(){
