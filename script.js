@@ -1081,8 +1081,8 @@ let tradeOpponentIndex = 0;
 
 function tradeActionLabels(net){
   return {
-    owe: net > 0 ? "Settle" : "Owe",
-    get: net < 0 ? "Repay" : "Get"
+    owe: net > 0 ? "Received" : "Owe",
+    get: net < 0 ? "Paid" : "Get"
   };
 }
 function tradeNetText(net){
@@ -1097,16 +1097,16 @@ function tradePartnerIndexes(me){
   return partners.filter(i => i === active);
 }
 function tradeButtonClass(label){
-  if(label === "Settle") return "owe is-settle";
-  if(label === "Repay") return "get is-repay";
+  if(label === "Received") return "owe is-settle";
+  if(label === "Paid") return "get is-repay";
   if(label === "Get") return "get";
   return "owe";
 }
 function paintTradeButton(btn, label){
   if(!btn) return;
   btn.textContent = label;
-  btn.classList.toggle("is-settle", label === "Settle");
-  btn.classList.toggle("is-repay", label === "Repay");
+  btn.classList.toggle("is-settle", label === "Received");
+  btn.classList.toggle("is-repay", label === "Paid");
 }
 function buildTradeDock(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
@@ -1364,7 +1364,7 @@ function renderOutstandingList(){
   }
   const owe = aggregateTotals(me).owe;
   const rowHtml = (r)=>{
-    const label = r.net > 0 ? "Settle" : "Repay";
+    const label = r.net > 0 ? "Received" : "Paid";
     const action = r.net > 0 ? "owe" : "get";
     const count = Math.abs(r.net);
     const signed = r.net > 0 ? "+" + count : "-" + count;
@@ -1589,8 +1589,8 @@ function buildQuickPadContent(){
       const displayStyle = (isPower && !showPowerCardsGroup) ? 'style="display:none;"' : '';
 
       // Determine button labels based on net debt
-      const oweText = net > 0 ? "Settle" : "Owe";
-      const collectText = net < 0 ? "Repay" : "Get";
+      const oweText = tradeActionLabels(net).owe;
+      const collectText = tradeActionLabels(net).get;
 
       const isSettle = net > 0;
       const isRepay = net < 0;
@@ -1604,8 +1604,8 @@ function buildQuickPadContent(){
           <div class="qp-name">${escapeHtml(cat)}</div>
           <div class="qp-value" data-value>${displayVal}</div>
           <div class="qp-actions">
-            <button type="button" class="qp-btn qp-owe${isSettle?' qp-settle':''}" data-action="owe" aria-label="Increase amount you owe for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${oweText}</button>
-            <button type="button" class="qp-btn qp-collect${isRepay?' qp-repay':''}" data-action="collect" aria-label="Increase amount they owe you for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${collectText}</button>
+            <button type="button" class="qp-btn qp-owe${isSettle?' qp-settle':''}" data-action="owe" aria-label="${escapeHtml(oweText)} for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${oweText}</button>
+            <button type="button" class="qp-btn qp-collect${isRepay?' qp-repay':''}" data-action="collect" aria-label="${escapeHtml(collectText)} for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${collectText}</button>
           </div>
         </div>`;
     });
@@ -1831,11 +1831,11 @@ function updateQuickPadRow(opponentIndex, cat){
   const oweBtn = row.querySelector('.qp-owe');
   const collectBtn = row.querySelector('.qp-collect');
   if(oweBtn) {
-    oweBtn.textContent = net > 0 ? "Settle" : "Owe";
+    oweBtn.textContent = tradeActionLabels(net).owe;
     if(net > 0) oweBtn.classList.add('qp-settle'); else oweBtn.classList.remove('qp-settle');
   }
   if(collectBtn) {
-    collectBtn.textContent = net < 0 ? "Repay" : "Get";
+    collectBtn.textContent = tradeActionLabels(net).get;
     if(net < 0) collectBtn.classList.add('qp-repay'); else collectBtn.classList.remove('qp-repay');
   }
 
