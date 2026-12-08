@@ -701,6 +701,8 @@
         return;
       }
       if (msg.type === "player") {
+        const kicked = msg.player && msg.player.left && msg.player.id && msg.player.id !== from;
+        if (kicked && (from !== state.hostId || !state.phase || state.phase.v !== "lobby")) return;
         mergePlayer(msg.player);
         syncLobbySeats();
         emit("player");
@@ -1082,6 +1084,20 @@
       }
       send({ type: "turn", turn: state.turn });
       emit("turn");
+    };
+
+    api.removePlayer = function (id) {
+      if (api.playerId !== state.hostId) return { ok: false, error: "Only the host can remove a player." };
+      if (!state.phase || state.phase.v !== "lobby") return { ok: false, error: "Players can only be removed before the game starts." };
+      if (!id || id === api.playerId) return { ok: false, error: "The host stays at the table." };
+      const cur = state.players.get(id);
+      if (!cur || cur.left) return { ok: false, error: "That player already left." };
+      const next = Object.assign({}, cur, { left: true, rev: (cur.rev || 0) + 1 });
+      state.players.set(id, next);
+      send({ type: "player", player: next });
+      syncLobbySeats();
+      emit("player");
+      return { ok: true };
     };
 
     api.setPlayOrder = function (ids) {

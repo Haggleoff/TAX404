@@ -3401,6 +3401,12 @@ function bootSharedGame(view){
   sharedScreen = "booting";
   showTableSetupPopup();
 }
+function removeLobbyPlayer(id){
+  if(!window.TaxSession || !TaxSession.removePlayer) return;
+  const res = TaxSession.removePlayer(id);
+  const err = document.getElementById("lobbyError");
+  if(res && !res.ok && err) err.textContent = res.error || "Couldn't remove that player.";
+}
 function moveLobbyPlayer(id, dir){
   if(!window.TaxSession || !TaxSession.view || !TaxSession.setPlayOrder) return;
   const view = TaxSession.view();
@@ -3419,9 +3425,7 @@ function updateLobbyList(view){
   const list = document.getElementById("lobbyPlayers");
   if(!list) return;
   const isHost = view.hostId === view.playerId;
-  const last = view.players.length - 1;
   const upArrow = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.2 13.2 12H2.8Z" fill="currentColor"/></svg>`;
-  const downArrow = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.8 2.8 4h10.4Z" fill="currentColor"/></svg>`;
   list.innerHTML = view.players.map((p, i)=>{
     const you = p.id === view.playerId;
     const host = p.id === view.hostId;
@@ -3429,9 +3433,13 @@ function updateLobbyList(view){
     if(you) tags.push("you");
     if(host) tags.push("host");
     const tag = tags.length ? " (" + tags.join(", ") + ")" : "";
-    const moves = isHost && view.players.length > 1
-      ? `<span class="lobby-moves"><button type="button" class="lobby-move" data-move="up" data-id="${escapeHtml(p.id)}" ${i === 0 ? "disabled" : ""} aria-label="Move ${escapeHtml(p.name)} up">${upArrow}</button><button type="button" class="lobby-move" data-move="down" data-id="${escapeHtml(p.id)}" ${i === last ? "disabled" : ""} aria-label="Move ${escapeHtml(p.name)} down">${downArrow}</button></span>`
+    const up = isHost && i > 0
+      ? `<button type="button" class="lobby-move" data-move="up" data-id="${escapeHtml(p.id)}" aria-label="Move ${escapeHtml(p.name)} up">${upArrow}</button>`
       : "";
+    const remove = isHost && !host
+      ? `<button type="button" class="lobby-remove" data-id="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}"><span aria-hidden="true">×</span></button>`
+      : "";
+    const moves = (up || remove) ? `<span class="lobby-moves">${up}${remove}</span>` : "";
     return `<div class="lobby-player${you ? " is-you" : ""}"><span class="lobby-order">${i + 1}</span><span class="presence-dot${p.online ? " on" : ""}"></span><span class="lobby-name">${escapeHtml(p.name)}${escapeHtml(tag)}</span>${moves}</div>`;
   }).join("");
   const orderLabel = document.getElementById("lobbyOrderLabel");
@@ -3506,9 +3514,14 @@ function showSharedLobby(view){
     };
     document.getElementById("leaveLobbyBtn").onclick = leaveSharedSession;
     document.getElementById("lobbyPlayers").onclick = (e)=>{
+      const remove = e.target.closest("button.lobby-remove");
+      if(remove){
+        removeLobbyPlayer(remove.dataset.id);
+        return;
+      }
       const btn = e.target.closest("button.lobby-move");
       if(!btn || btn.disabled) return;
-      moveLobbyPlayer(btn.dataset.id, btn.dataset.move === "up" ? -1 : 1);
+      moveLobbyPlayer(btn.dataset.id, -1);
     };
   }
   updateLobbyList(view);
@@ -3523,7 +3536,12 @@ function leaveSharedSession(){
   }
   finishLeaveShared();
 }
-function finishLeaveShared(){
+function droppedFromLobby(){
+  if(sharedScreen === "none" || sharedScreen === "leaving") return;
+  sharedScreen = "leaving";
+  finishLeaveShared("The host removed you from this game.");
+}
+function finishLeaveShared(notice){
   const finish = ()=>{
     sharedScreen = "none";
     sharedPhase = "";
@@ -3537,6 +3555,7 @@ function finishLeaveShared(){
     if(main) main.innerHTML = "";
     closeModalSurfaces();
     showSharedChooser();
+    if(notice) customPopup(notice);
   };
   Promise.resolve(TaxSession.leave()).then(finish, finish);
 }
@@ -3902,6 +3921,11 @@ function onSharedUpdate(reason, view){
     return;
   }
   if(view.phase === "lobby"){
+    const stillSeated = view.players.some(p => p.id === view.playerId);
+    if(!stillSeated){
+      droppedFromLobby();
+      return;
+    }
     if(sharedScreen !== "lobby") showSharedLobby(view);
     else updateLobbyList(view);
     return;
