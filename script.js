@@ -2834,28 +2834,30 @@ function showSharedJoinCode(existingCode){
       <input type="text" id="sharedCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Game code" aria-label="Game code" required>
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
-        <button type="submit" class="styled-btn" id="sharedSubmit">Continue</button>
+        <button type="submit" class="styled-btn" id="sharedSubmit" disabled>Continue</button>
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
   document.getElementById("sharedFormBack").onclick = showSharedChooser;
   const codeInput = document.getElementById("sharedCode");
+  const submit = document.getElementById("sharedSubmit");
   codeInput.value = cleanSharedCodeInput(existingCode);
-  codeInput.addEventListener("input", ()=>{
+  function syncContinue(){
     const next = cleanSharedCodeInput(codeInput.value);
     if(codeInput.value !== next){
-      const pos = codeInput.selectionStart;
       codeInput.value = next;
-      if(pos != null) codeInput.setSelectionRange(next.length, next.length);
+      codeInput.setSelectionRange(next.length, next.length);
     }
-  });
+    submit.disabled = next.length !== 5;
+  }
+  codeInput.addEventListener("input", syncContinue);
+  syncContinue();
   codeInput.focus();
   document.getElementById("sharedEntryForm").onsubmit = (e)=>{
     e.preventDefault();
     const code = cleanSharedCodeInput(codeInput.value);
-    const err = document.getElementById("sharedError");
     if(code.length !== 5){
-      if(err) err.textContent = "Enter the 5-character game code.";
+      submit.disabled = true;
       codeInput.focus();
       return;
     }
