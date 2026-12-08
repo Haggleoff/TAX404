@@ -1089,10 +1089,17 @@ function tradeNetText(net){
   if(!net) return "—";
   return net > 0 ? "+" + net : String(net);
 }
+function tradePartnerIndexes(me){
+  const partners = [];
+  for(let i = 0; i < players.length; i++) if(i !== me) partners.push(i);
+  if(isShared() && !isLocalTurn() && me === sheetPlayerIndex()){
+    return partners.filter(i => i === currentPlayerIndex);
+  }
+  return partners;
+}
 function buildTradeDock(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
-  const others = [];
-  for(let i = 0; i < players.length; i++) if(i !== me) others.push(i);
+  const others = tradePartnerIndexes(me);
   if(!others.length) return "";
   if(!others.includes(tradeOpponentIndex)) tradeOpponentIndex = others[0];
   if(!debtCategories.includes(tradeCat)) tradeCat = "Haggie";
@@ -1177,6 +1184,9 @@ function refreshTradeDockLabels(){
 }
 function applyTrade(a, b, cat, action){
   if(a < 0 || b < 0 || a === b || !cat || !players[a] || !players[b]) return;
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const other = a === me ? b : (b === me ? a : -1);
+  if(other >= 0 && !tradePartnerIndexes(me).includes(other)) return;
   let net = getNetDebtValue(a, b, cat);
   if(action === "owe") net--;
   else net++;
@@ -1257,11 +1267,15 @@ function renderOutstandingList(){
       if(net) rows.push({ i, cat, net });
     });
   }
+  const partners = tradePartnerIndexes(me);
   const body = rows.length ? rows.map(r=>{
     const label = r.net > 0 ? "Settle" : "Repay";
     const kind = r.net > 0 ? "owe" : "get";
     const action = r.net > 0 ? "owe" : "get";
     const count = Math.abs(r.net);
+    const button = partners.includes(r.i)
+      ? `<button type="button" class="trade-btn ${kind}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
+      : "";
     return `<div class="outstanding-row">
       <img src="${getImageName(r.cat)}" alt="">
       <div class="outstanding-copy">
@@ -1269,7 +1283,7 @@ function renderOutstandingList(){
         <span>with ${escapeHtml(players[r.i].name)}</span>
       </div>
       <span class="outstanding-count">${count}</span>
-      <button type="button" class="trade-btn ${kind}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>
+      ${button}
     </div>`;
   }).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
   sheet.innerHTML = `
