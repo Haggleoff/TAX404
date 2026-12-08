@@ -2073,12 +2073,55 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   display: flex;
   align-items: center;
   gap: .55rem;
-  padding: .45rem 0;
-  border-bottom: 1px solid #333;
+  margin: .35rem 0 0;
+  padding: .4rem .45rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
 }
-.outstanding-row img { width: 42px; height: 42px; object-fit: contain; flex: 0 0 auto; }
+.outstanding-row.is-owe { background: #3a1d1d; border-color: #7a3333; }
+.outstanding-row.is-get { background: #183522; border-color: #2f7d46; }
+.outstanding-row img,
+.outstanding-thumb img { width: 42px; height: 42px; object-fit: contain; flex: 0 0 auto; pointer-events: none; }
+.outstanding-thumb {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.outstanding-thumb-btn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: #141414;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.outstanding-clear {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: rgba(90, 37, 37, 0.88);
+  color: #f5dede;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px #862d2d;
+}
+.outstanding-thumb.show-clear .outstanding-clear { display: flex; }
+.outstanding-thumb.show-clear img { opacity: .28; }
 .outstanding-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .outstanding-copy strong { color: #f1f1f1; }
+.outstanding-row.is-owe .outstanding-copy strong,
+.outstanding-row.is-owe .outstanding-count { color: #f0a0a0; }
+.outstanding-row.is-get .outstanding-copy strong,
+.outstanding-row.is-get .outstanding-count { color: #8ee0a8; }
 .outstanding-copy span { color: #c8c8c8; font-size: .85rem; }
 .outstanding-count {
   flex: 0 0 auto;
@@ -2088,8 +2131,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   font-size: 1.25rem;
   color: var(--color-accent);
 }
-.outstanding-count.is-minus { color: #f0a0a0; }
-.outstanding-count.is-plus { color: #8ee0a8; }
 .outstanding-row .trade-btn { flex: 0 0 auto; min-width: 92px; font-size: .85rem; padding: .5rem .35rem; }
 .outstanding-empty { text-align: center; color: #d0d0d0; margin: .8rem 0 .4rem; }
 .bankruptcy-btn {

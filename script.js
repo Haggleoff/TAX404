@@ -1368,11 +1368,20 @@ function renderOutstandingList(){
     const action = r.net > 0 ? "owe" : "get";
     const count = Math.abs(r.net);
     const signed = r.net > 0 ? "+" + count : "-" + count;
-    const button = partners.includes(r.i)
-      ? `<button type="button" class="trade-btn ${tradeButtonClass(label)}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
+    const canAct = partners.includes(r.i);
+    const button = canAct
+      ? `<button type="button" class="trade-btn outstanding-action ${tradeButtonClass(label)}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
       : "";
-    return `<div class="outstanding-row">
-      <img src="${getImageName(r.cat)}" alt="">
+    const thumb = canAct
+      ? `<div class="outstanding-thumb">
+          <button type="button" class="outstanding-thumb-btn" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}" aria-label="${escapeHtml(r.cat)}">
+            <img src="${getImageName(r.cat)}" alt="">
+          </button>
+          <button type="button" class="outstanding-clear" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}" aria-label="Clear ${escapeHtml(r.cat)}">✕</button>
+        </div>`
+      : `<img src="${getImageName(r.cat)}" alt="">`;
+    return `<div class="outstanding-row ${r.net > 0 ? "is-get" : "is-owe"}">
+      ${thumb}
       <div class="outstanding-copy">
         <strong>${escapeHtml(r.cat)}</strong>
       </div>
@@ -1399,11 +1408,32 @@ function renderOutstandingList(){
   if(bankruptcyBtn) bankruptcyBtn.onclick = fileBankruptcy;
   const undoBtn = document.getElementById("undoBankruptcyBtn");
   if(undoBtn) undoBtn.onclick = undoBankruptcy;
-  sheet.querySelectorAll(".outstanding-row button").forEach(btn=>{
-    btn.onclick = ()=>{
-      applyTrade(me, parseInt(btn.dataset.opponent, 10), btn.dataset.cat, btn.dataset.action);
-    };
-  });
+  sheet.onclick = (e)=>{
+    const clearBtn = e.target.closest(".outstanding-clear");
+    if(clearBtn){
+      clearOutstandingCategory(me, parseInt(clearBtn.dataset.opponent, 10), clearBtn.dataset.cat);
+      return;
+    }
+    const thumb = e.target.closest(".outstanding-thumb-btn");
+    if(thumb){
+      const wrap = thumb.closest(".outstanding-thumb");
+      const open = wrap.classList.contains("show-clear");
+      sheet.querySelectorAll(".outstanding-thumb.show-clear").forEach(el => el.classList.remove("show-clear"));
+      if(!open) wrap.classList.add("show-clear");
+      return;
+    }
+    sheet.querySelectorAll(".outstanding-thumb.show-clear").forEach(el => el.classList.remove("show-clear"));
+    const actionBtn = e.target.closest(".outstanding-action");
+    if(!actionBtn) return;
+    applyTrade(me, parseInt(actionBtn.dataset.opponent, 10), actionBtn.dataset.cat, actionBtn.dataset.action);
+  };
+}
+function clearOutstandingCategory(me, opponent, cat){
+  if(!cat || !players[me] || !players[opponent]) return;
+  if(!tradePartnerIndexes(me).includes(opponent)) return;
+  clearSingleCategory(me, opponent, cat);
+  publishDebtCell(me, opponent, cat);
+  refreshOverviewOnly();
 }
 let pendingBankruptcy = null;
 function canUndoBankruptcy(me){
