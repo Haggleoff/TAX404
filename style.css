@@ -406,6 +406,36 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   gap:0.55rem;
 }
 .donation-section.inactive { gap:0.5rem; }
+.donation-cluster {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.7rem;
+}
+.donation-tracks {
+  display:flex;
+  flex-direction:column;
+  gap:.4rem;
+  width:278px;
+  max-width:calc(100% - 76px);
+  min-width:0;
+}
+.donation-cluster .donate-label-inline {
+  display:block;
+  text-align:center;
+  line-height:1.15;
+  max-width:100%;
+}
+.donation-cluster .tax-breaks-badge.inline {
+  width:64px;
+  height:64px;
+  flex:0 0 auto;
+}
+@media (max-width:370px){
+  .donation-cluster { flex-direction:column; gap:.3rem; }
+  .donation-tracks { max-width:100%; }
+}
 .donation-section.inactive .inactive-progress-label {
   text-align:center;
   font-family:var(--font-display);

@@ -486,15 +486,15 @@ function buildInactiveCardSection(p, index){
   const debtBar = buildDebtSummaryBar(index,{interactive:false});
   return `
     <div class="donation-section inactive">
-      <div class="turn-header">
-        ${buildTaxBreaksBadge(breaksTotal,false)}
-        <h3 class="turn-player-name">${escapeHtml(p.name)}</h3>
-        <div class="turn-header-balance" aria-hidden="true"></div>
-      </div>
       ${debtBar}
-      <div class="inactive-progress-label">Normal Cards Progress</div>
-      <div class="donate-row static-row">
-        ${buildInactiveNormalProgress(p)}
+      <div class="donation-cluster">
+        ${buildTaxBreaksBadge(breaksTotal,false)}
+        <div class="donation-tracks">
+          <div class="inactive-progress-label">Normal Cards Progress</div>
+          <div class="donate-row static-row">
+            ${buildInactiveNormalProgress(p)}
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -508,37 +508,37 @@ function buildActiveCardSection(p){
     : "";
   return `
     <div class="donation-section">
-      <div class="turn-header">
-        ${buildTaxBreaksBadge(breaksPreview, canControlTurn())}
-        <h3 class="turn-player-name">${escapeHtml(p.name)}</h3>
-        <div class="turn-header-balance" aria-hidden="true"></div>
-      </div>
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
-      <div class="donate-label-inline">
-        Normal Cards Donated
-        <span class="info-icon has-tooltip" id="normalCardsInfo"
-              data-interactive="1" tabindex="0" role="button"
-              aria-haspopup="dialog" aria-expanded="false"
-              aria-label="Normal Cards Donation Info">
-          ⓘ
-          <div class="tb-tooltip" role="tooltip" aria-hidden="true">
-            Each streak (5 cards) = 1 Tax Break
+      <div class="donation-cluster">
+        ${buildTaxBreaksBadge(breaksPreview, canControlTurn())}
+        <div class="donation-tracks">
+          <div class="donate-label-inline">
+            Normal Cards Donated
+            <span class="info-icon has-tooltip" id="normalCardsInfo"
+                  data-interactive="1" tabindex="0" role="button"
+                  aria-haspopup="dialog" aria-expanded="false"
+                  aria-label="Normal Cards Donation Info">
+              ⓘ
+              <div class="tb-tooltip" role="tooltip" aria-hidden="true">
+                Each streak (5 cards) = 1 Tax Break
+              </div>
+            </span>
           </div>
-        </span>
-      </div>
-      <div class="donate-row buttons-row">
-        <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
-        <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
-        <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
-      </div>
-      <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
-      <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
-        <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
-        <div class="power-circle-container">
-          <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
+          <div class="donate-row buttons-row">
+            <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
+            <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
+            <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
+          </div>
+          <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
+          <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
+            <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
+            <div class="power-circle-container">
+              <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
+            </div>
+            <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
+          </div>
         </div>
-        <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
       </div>
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
