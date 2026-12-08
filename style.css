@@ -1598,6 +1598,34 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   box-shadow: 0 0 8px rgba(212, 175, 127, 0.4);
   transform: scale(1.1);
 }
+.property-stack-price-container.psp-locked .psp-box {
+  pointer-events: none;
+  opacity: 0.45;
+  filter: grayscale(.35);
+  cursor: default;
+}
+.property-stack-price-container.psp-locked .psp-box.selected {
+  opacity: 0.85;
+  filter: none;
+  cursor: default;
+}
+.player-cards-row.own-sheet-row {
+  overflow: visible;
+  scroll-snap-type: none;
+  justify-content: center;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.own-sheet-row .player-card { cursor: default; }
+.own-sheet-row .player-card.turn-locked {
+  border-color: #3e3e3e;
+  box-shadow: var(--shadow-md), 0 0 6px #00000030;
+  background: var(--color-panel);
+  transform: none;
+}
 
 @media (max-width:480px){
   .qp-column { flex:0 0 300px; height:auto; }

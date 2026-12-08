@@ -197,6 +197,13 @@ function isLocalTurn(){
 function canControlTurn(){
   return !isShared() || isLocalTurn();
 }
+function sheetPlayerIndex(){
+  if(isShared() && TaxSession.playerId){
+    const i = players.findIndex(p => p && p.id === TaxSession.playerId);
+    if(i >= 0) return i;
+  }
+  return currentPlayerIndex;
+}
 function youPill(p){
   if(!isShared() || !p || !TaxSession.playerId || p.id !== TaxSession.playerId) return "";
   return ' <span class="you-pill">You</span>';
@@ -389,8 +396,12 @@ function resetDonationState(){
   }
 }
 function computeDonationVisuals(){
-  const p=players[currentPlayerIndex] || { progress:0, streaks:0, powerCards:0 };
-  const prev=tempProgress, donated=normalDonated;
+  const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const p=players[idx] || { progress:0, streaks:0, powerCards:0 };
+  const live = idx === currentPlayerIndex && canControlTurn();
+  const prev = live ? tempProgress : (p.progress || 0);
+  const donated = live ? normalDonated : 0;
+  const power = live ? powerDonated : 0;
   const total=prev+donated;
   const remainder=total%5;
   const blocksToShow=(remainder===0 && total>0)?5:remainder;
@@ -410,7 +421,7 @@ function computeDonationVisuals(){
     else blocks+='<div class="donate-block-empty"></div>';
   }
   const streaksThisTurn=Math.floor((prev+donated)/5);
-  const breaksPreview=(p.streaks||0)+(p.powerCards||0)+powerDonated+streaksThisTurn;
+  const breaksPreview=(p.streaks||0)+(p.powerCards||0)+power+streaksThisTurn;
   return { blocks, breaksPreview };
 }
 
@@ -487,6 +498,8 @@ function buildInactiveCardSection(p, index){
 }
 function buildActiveCardSection(p){
   const { blocks, breaksPreview } = computeDonationVisuals();
+  const live = canControlTurn() && (!isShared() || !p || !p.id || (players[currentPlayerIndex] && p.id === players[currentPlayerIndex].id));
+  const powerShown = live ? powerDonated : 0;
   const endTurn = (isShared() && isLocalTurn())
     ? `<div class="donation-actions" style="margin-top:.15rem;"><button type="button" id="endTurnBtn" class="donation-btn" data-variant="secondary">End Turn</button></div>`
     : "";
@@ -497,7 +510,7 @@ function buildActiveCardSection(p){
         <h3 class="turn-player-name">${escapeHtml(p.name)}${youPill(p)}</h3>
         <div class="turn-player-timer" id="playerTimer">${timeLeft}</div>
       </div>
-      ${buildDebtSummaryBar(currentPlayerIndex,{interactive:canControlTurn()})}
+      ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:canControlTurn(), idOverride:"debtSummaryBar"})}
       <div class="donate-label-inline">
         Normal Cards Donated
         <span class="info-icon has-tooltip" id="normalCardsInfo"
@@ -519,7 +532,7 @@ function buildActiveCardSection(p){
       <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
         <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
         <div class="power-circle-container">
-          <div class="power-circle${powerDonated===0?' zero':''}" id="powerCircle">${powerDonated}</div>
+          <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
         </div>
         <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
       </div>
@@ -636,6 +649,16 @@ function updateDonationButtonsState(){
   const plusP =activeCard.querySelector('#plusPower');
   const charity=activeCard.querySelector('#tookCharityBtn');
 
+  if(isShared() && !isLocalTurn()){
+    [minusN,plusN,minusP,plusP,charity].forEach(el=>{
+      if(!el) return;
+      el.disabled = true;
+      el.style.visibility = "visible";
+      el.style.pointerEvents = "none";
+    });
+    return;
+  }
+
   const disabled=tookCharityThisTurn;
   if(minusN) minusN.disabled = disabled || normalDonated===0;
   if(plusN)  plusN.disabled  = disabled || (normalDonated+tempProgress)>=20;
@@ -700,6 +723,7 @@ function bindDonationControls(){
   };
 }
 function updateDonationDynamic(){
+  if(isShared() && !isLocalTurn()) return;
   const activeCard=document.querySelector('.player-card.active')||document;
   const { blocks, breaksPreview } = computeDonationVisuals();
   const blocksContainer=activeCard.querySelector('#normalCardsContainer');
@@ -721,7 +745,8 @@ function updateDonationDynamic(){
       badge.classList.remove('earned'); void badge.offsetWidth; badge.classList.add('earned');
       setTimeout(()=>badge && badge.classList.remove('earned'),800);
     }
-    badgeVal.textContent= tookCharityThisTurn ? ((players[currentPlayerIndex].streaks||0)+(players[currentPlayerIndex].powerCards||0)+powerDonated) : breaksPreview;
+    const shown = players[isShared() ? sheetPlayerIndex() : currentPlayerIndex] || { streaks:0, powerCards:0 };
+    badgeVal.textContent= tookCharityThisTurn ? ((shown.streaks||0)+(shown.powerCards||0)+powerDonated) : breaksPreview;
   }
   updateDonationButtonsState();
   refreshOverviewOnly();
@@ -832,6 +857,7 @@ function initInteractiveTooltips(){
 
 /* ---------- Property Stack Price Logic ---------- */
 function setPropertyStackPrice(val) {
+  if(isShared() && !applyingRemote && !isLocalTurn()) return;
   propertyStackPrice = val;
   updatePSPVisuals();
   if(isShared() && !applyingRemote && window.TaxSession) TaxSession.publishPrice(val);
@@ -853,8 +879,9 @@ function buildPropertyStackPriceControl(){
     return `<div class="psp-box${sel}" data-val="${n}" onclick="setPropertyStackPrice(${n})">${n}</div>`;
   }).join('');
   
+  const locked = isShared() && !isLocalTurn() ? " psp-locked" : "";
   return `
-    <div class="property-stack-price-container">
+    <div class="property-stack-price-container${locked}">
       <div class="psp-label">Property Stack Price</div>
       <div class="psp-options">${boxes}</div>
     </div>
@@ -862,8 +889,64 @@ function buildPropertyStackPriceControl(){
 }
 
 /* ---------- Render cards ---------- */
+function bindOwnSheet(){
+  bindTimerClick();
+  if(isLocalTurn()) attachDebtBarHandler();
+  bindDonationControls();
+  initInteractiveTooltips();
+  updateDonationButtonsState();
+  refreshOverviewOnly();
+  resetDonationTimer();
+  const card = document.querySelector(".own-sheet-row .player-card");
+  if(card) lockElementBox(card.querySelector("#tookCharityBtn"));
+}
+function renderOwnSheet(rebuild){
+  ensureSheetElements();
+  const idx = sheetPlayerIndex();
+  const p = players[idx];
+  if(!p) return;
+  if(isLocalTurn()) resetDonationState();
+  const locked = !isLocalTurn();
+  const section = buildActiveCardSection(p);
+  const mc = document.getElementById("mainGameContainer");
+  if(!mc) return;
+  const row = document.querySelector(".own-sheet-row");
+  if(!rebuild && row && document.getElementById("sessionBar")){
+    const card = row.querySelector(".player-card");
+    if(card){
+      card.dataset.index = String(idx);
+      card.classList.add("active", "is-you");
+      card.classList.toggle("turn-locked", locked);
+      const inner = card.querySelector(".player-card-inner");
+      if(inner) inner.innerHTML = section;
+    }
+    const psp = document.querySelector(".property-stack-price-container");
+    if(psp) psp.classList.toggle("psp-locked", locked);
+    bindOwnSheet();
+    return;
+  }
+  const cardHtml = `
+    <div class="player-card active${locked ? " turn-locked" : ""} is-you" data-index="${idx}">
+      <div class="player-card-inner">${section}</div>
+    </div>`;
+  mc.innerHTML = `
+    ${sessionBarHtml()}
+    <div class="player-cards-scroll-container">
+      <div class="player-cards-row own-sheet-row" id="playerCardsRow">${cardHtml}</div>
+    </div>
+    ${buildPropertyStackPriceControl()}
+    <div style="text-align:center;margin:1.2rem auto 0;">
+      <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
+    </div>`;
+  bindSessionBar();
+  bindOwnSheet();
+}
 function showPlayerCards(){
   ensureSheetElements();
+  if(isShared()){
+    renderOwnSheet(true);
+    return;
+  }
   resetDonationState();
   let html='';
   for(let i=0;i<players.length;i++){
@@ -951,7 +1034,7 @@ function setupCardScrollSync(){
 function refreshOverviewOnly(){
   const bar=document.getElementById('debtSummaryBar');
   if(bar){
-    const { owe, collect } = aggregateTotals(currentPlayerIndex);
+    const { owe, collect } = aggregateTotals(isShared() ? sheetPlayerIndex() : currentPlayerIndex);
     const oweSpan=bar.querySelector('.ds-owe');
     const collectSpan=bar.querySelector('.ds-collect');
     if(oweSpan) oweSpan.textContent=`Owe: ${owe}`;
@@ -2529,6 +2612,7 @@ function patchPlayers(view){
     p.propEntry = doc.properties == null ? null : doc.properties;
     if(doc.name) p.name = doc.name;
     if(doc.id === TaxSession.playerId) return;
+    if(document.querySelector(".own-sheet-row")) return;
     if(sharedScreen === "play" && i === currentPlayerIndex){
       applyingRemote = true;
       normalDonated = p.normalDonated;
@@ -2563,6 +2647,17 @@ function applySharedTurn(view){
   const idx = players.findIndex(p => p.id === view.turn.playerId);
   if(idx < 0) return;
   timeLeft = TaxSession.timeLeft();
+  if(document.querySelector(".own-sheet-row") && sharedScreen === "play"){
+    const changed = idx !== currentPlayerIndex;
+    currentPlayerIndex = idx;
+    if(changed) renderOwnSheet(false);
+    else {
+      updateTimerDisplays();
+      updateSessionBar();
+    }
+    ensureSharedClock();
+    return;
+  }
   const row = document.getElementById("playerCardsRow");
   const active = row ? row.querySelector(".player-card.active") : null;
   const activeIdx = active ? parseInt(active.dataset.index, 10) : currentPlayerIndex;
