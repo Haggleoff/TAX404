@@ -2779,34 +2779,115 @@ function showSharedChooser(){
   if(rejoinBtn) rejoinBtn.onclick = rejoinSharedGame;
   refreshRejoinButton();
 }
+function cleanSharedCodeInput(value){
+  return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+}
 function showSharedNameForm(mode){
-  const joining = mode === "join";
+  if(mode === "join"){
+    showSharedJoinCode("");
+    return;
+  }
   const root = document.getElementById("sharedRoot");
   root.style.display = "block";
   root.innerHTML = `
     <form class="calculatorBox" id="sharedEntryForm" autocomplete="off">
-      <h2 class="lilita">${joining ? "Join a Game" : "Start a Game"}</h2>
-      <p class="setup-lead">${joining ? "Enter the code from the table, then your name. Your phone keeps your sheet." : "Enter your name. Everyone else joins with the code and keeps their own sheet."}</p>
-      ${joining ? '<input type="text" id="sharedCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Game code" aria-label="Game code">' : ""}
+      <h2 class="lilita">Start a Game</h2>
+      <p class="setup-lead">Enter your name. Everyone else joins with the code and keeps their own sheet.</p>
       <input type="text" id="sharedName" maxlength="10" placeholder="Your name" aria-label="Your name" required>
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
-        <button type="submit" class="styled-btn" id="sharedSubmit">${joining ? "Join" : "Create Game"}</button>
+        <button type="submit" class="styled-btn" id="sharedSubmit">Create Game</button>
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
   document.getElementById("sharedFormBack").onclick = showSharedChooser;
   const nameInput = document.getElementById("sharedName");
-  if(nameInput) nameInput.focus();
+  nameInput.focus();
   document.getElementById("sharedEntryForm").onsubmit = async (e)=>{
     e.preventDefault();
     const err = document.getElementById("sharedError");
     const btn = document.getElementById("sharedSubmit");
-    const name = document.getElementById("sharedName").value;
-    const code = joining ? document.getElementById("sharedCode").value : "";
+    const name = nameInput.value;
     if(btn) btn.disabled = true;
-    if(err) err.textContent = joining ? "Looking for that game…" : "Opening a table…";
-    const res = joining ? await TaxSession.join(code, name) : await TaxSession.create(name);
+    if(err) err.textContent = "Opening a table…";
+    const res = await TaxSession.create(name);
+    if(btn) btn.disabled = false;
+    if(!res || !res.ok){
+      if(err) err.textContent = (res && res.error) || "Something went wrong.";
+      return;
+    }
+    if(err) err.textContent = "";
+    if(sharedScreen === "none"){
+      const view = TaxSession.view();
+      sharedPhase = "";
+      onSharedUpdate("snapshot", view);
+    }
+  };
+}
+function showSharedJoinCode(existingCode){
+  const root = document.getElementById("sharedRoot");
+  root.style.display = "block";
+  root.innerHTML = `
+    <form class="calculatorBox" id="sharedEntryForm" autocomplete="off">
+      <h2 class="lilita">Join a Game</h2>
+      <p class="setup-lead">Enter the code from the host's phone.</p>
+      <input type="text" id="sharedCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Game code" aria-label="Game code" required>
+      <p class="shared-error" id="sharedError"></p>
+      <div class="shared-actions">
+        <button type="submit" class="styled-btn" id="sharedSubmit">Continue</button>
+        <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
+      </div>
+    </form>`;
+  document.getElementById("sharedFormBack").onclick = showSharedChooser;
+  const codeInput = document.getElementById("sharedCode");
+  codeInput.value = cleanSharedCodeInput(existingCode);
+  codeInput.addEventListener("input", ()=>{
+    const next = cleanSharedCodeInput(codeInput.value);
+    if(codeInput.value !== next){
+      const pos = codeInput.selectionStart;
+      codeInput.value = next;
+      if(pos != null) codeInput.setSelectionRange(next.length, next.length);
+    }
+  });
+  codeInput.focus();
+  document.getElementById("sharedEntryForm").onsubmit = (e)=>{
+    e.preventDefault();
+    const code = cleanSharedCodeInput(codeInput.value);
+    const err = document.getElementById("sharedError");
+    if(code.length !== 5){
+      if(err) err.textContent = "Enter the 5-character game code.";
+      codeInput.focus();
+      return;
+    }
+    showSharedJoinName(code);
+  };
+}
+function showSharedJoinName(code){
+  const root = document.getElementById("sharedRoot");
+  root.style.display = "block";
+  root.innerHTML = `
+    <form class="calculatorBox" id="sharedEntryForm" autocomplete="off">
+      <h2 class="lilita">Join a Game</h2>
+      <p class="setup-lead">Enter your name. This phone keeps your sheet.</p>
+      <p class="room-code-caption">Code ${escapeHtml(code)}</p>
+      <input type="text" id="sharedName" maxlength="10" placeholder="Your name" aria-label="Your name" required>
+      <p class="shared-error" id="sharedError"></p>
+      <div class="shared-actions">
+        <button type="submit" class="styled-btn" id="sharedSubmit">Join</button>
+        <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
+      </div>
+    </form>`;
+  document.getElementById("sharedFormBack").onclick = ()=> showSharedJoinCode(code);
+  const nameInput = document.getElementById("sharedName");
+  nameInput.focus();
+  document.getElementById("sharedEntryForm").onsubmit = async (e)=>{
+    e.preventDefault();
+    const err = document.getElementById("sharedError");
+    const btn = document.getElementById("sharedSubmit");
+    const name = nameInput.value;
+    if(btn) btn.disabled = true;
+    if(err) err.textContent = "Looking for that game…";
+    const res = await TaxSession.join(code, name);
     if(btn) btn.disabled = false;
     if(!res || !res.ok){
       if(err) err.textContent = (res && res.error) || "Something went wrong.";
