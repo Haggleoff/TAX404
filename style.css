@@ -2147,6 +2147,19 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   color:#e6e6e6;
   font-size:.92rem;
 }
+#sessionTurnLabel.is-yours {
+  color:var(--color-accent);
+  font-family:var(--font-display);
+  letter-spacing:.04em;
+  animation:yourTurnPulse 1.5s ease-in-out infinite;
+}
+@keyframes yourTurnPulse {
+  0%, 100% { opacity:1; }
+  50% { opacity:.4; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #sessionTurnLabel.is-yours { animation:none; }
+}
 .session-link { color:#19a43c; font-size:.78rem; letter-spacing:.3px; }
 .session-link.pending { color:#d4af7f; }
 .session-leave {

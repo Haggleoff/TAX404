@@ -2763,7 +2763,7 @@ function sessionBarHtml(){
     <div class="session-bar" id="sessionBar">
       <div class="session-code">${escapeHtml(TaxSession.code || "")}</div>
       <div class="session-meta">
-        <span id="sessionTurnLabel">${turn}</span>
+        <span id="sessionTurnLabel"${(sharedScreen === "play" || sharedScreen === "booting") && mine ? ' class="is-yours"' : ""}>${turn}</span>
         <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
       </div>
       ${sessionBarSide()}
@@ -2791,6 +2791,7 @@ function updateSessionBar(){
     } else if(sharedScreen === "endgame") turn = "Filing";
     else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
     turnEl.textContent = turn;
+    turnEl.classList.toggle("is-yours", (sharedScreen === "play" || sharedScreen === "booting") && !!mine);
   }
   if(linkEl){
     const live = TaxSession.status === "connected";
