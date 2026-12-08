@@ -1851,13 +1851,18 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .trade-btn.get { background: #1f6b3a; color: #fff; }
 .trade-btn.owe.is-settle { background: #1c3a5e; color: #e3f2ff; }
 .trade-btn.get.is-repay { background: #4e3e26; color: #ffefd6; }
-.trade-scroll.is-fixed {
-  overflow: hidden;
-  scroll-snap-type: none;
-  justify-content: center;
-  pointer-events: none;
+.trade-partner-lock {
+  width: fit-content;
+  margin: 0 auto;
+  padding: .5rem .9rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 12px;
+  background: #2a2a2a;
+  color: #eee;
+  font-family: var(--font-display);
+  letter-spacing: .3px;
+  box-shadow: 0 0 10px #d4af7f55;
 }
-.trade-scroll.is-fixed .trade-player { opacity: 1; }
 .trade-net {
   min-width: 2.4rem;
   text-align: center;

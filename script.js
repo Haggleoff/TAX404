@@ -1139,13 +1139,8 @@ function buildTradeDock(){
       <span>${escapeHtml(cat)}</span>
     </button>`;
   }).join("");
-  const people = others.map(i=>{
-    const on = i === tradeOpponentIndex ? " is-center" : "";
-    return `<button type="button" class="trade-player${on}" data-opponent="${i}">${escapeHtml(players[i].name)}</button>`;
-  }).join("");
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
-  const fixed = others.length === 1 ? " is-fixed" : "";
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
@@ -1154,8 +1149,19 @@ function buildTradeDock(){
         <div class="trade-net" id="tradeNet">${tradeNetText(net)}</div>
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
-      <div class="trade-scroll${fixed}" id="tradePlayerRow">${people}</div>
+      ${tradePartnerRowHtml(others)}
     </div>`;
+}
+function tradePartnerRowHtml(partners){
+  if(partners.length === 1){
+    const i = partners[0];
+    return `<div class="trade-partner-lock" id="tradePlayerRow">${escapeHtml(players[i].name)}</div>`;
+  }
+  const people = partners.map(i=>{
+    const on = i === tradeOpponentIndex ? " is-center" : "";
+    return `<button type="button" class="trade-player${on}" data-opponent="${i}">${escapeHtml(players[i].name)}</button>`;
+  }).join("");
+  return `<div class="trade-scroll" id="tradePlayerRow">${people}</div>`;
 }
 function padTradeRow(row){
   const first = row.firstElementChild;
@@ -1198,6 +1204,12 @@ function watchTradeRow(row, onCenter){
     raf = requestAnimationFrame(detect);
   }, { passive:true });
 }
+function bindPartnerClicks(row){
+  if(!row || !row.classList.contains("trade-scroll")) return;
+  row.querySelectorAll(".trade-player").forEach(el=>{
+    el.onclick = ()=> scrollTradeTo(row, el, true);
+  });
+}
 function renderTradePartnerRow(){
   const row = document.getElementById("tradePlayerRow");
   if(!row) return;
@@ -1206,27 +1218,29 @@ function renderTradePartnerRow(){
   const partners = tradePartnerIndexes(me);
   if(!partners.length) return;
   if(!partners.includes(tradeOpponentIndex)) tradeOpponentIndex = partners[0];
-  const shown = [...row.querySelectorAll(".trade-player")].map(el => el.dataset.opponent).join(",");
-  const next = partners.map(String).join(",");
-  row.classList.toggle("is-fixed", partners.length === 1);
-  if(shown === next){
-    row.querySelectorAll(".trade-player").forEach(el=>{
-      el.classList.toggle("is-center", parseInt(el.dataset.opponent, 10) === tradeOpponentIndex);
-    });
-    return;
-  }
-  row.innerHTML = partners.map(i=>{
-    const on = i === tradeOpponentIndex ? " is-center" : "";
-    return `<button type="button" class="trade-player${on}" data-opponent="${i}">${escapeHtml(players[i].name)}</button>`;
-  }).join("");
-  row.querySelectorAll(".trade-player").forEach(el=>{
-    el.onclick = ()=> scrollTradeTo(row, el, true);
-  });
+  const sig = partners.length === 1
+    ? "lock:" + players[partners[0]].name
+    : "scroll:" + partners.map(i => (i === tradeOpponentIndex ? "*" : "") + i).join(",");
+  const lockName = partners.length === 1 ? players[partners[0]].name : "";
+  const lockClean = partners.length === 1
+    && row.classList.contains("trade-partner-lock")
+    && row.childElementCount === 0
+    && row.textContent.trim() === lockName;
+  const scrollClean = partners.length > 1
+    && row.classList.contains("trade-scroll")
+    && [...row.querySelectorAll(".trade-player")].map(el => el.dataset.opponent).join(",") === partners.map(String).join(",");
+  if((lockClean || scrollClean) && row.dataset.sig === sig) return;
+  row.outerHTML = tradePartnerRowHtml(partners);
+  const next = document.getElementById("tradePlayerRow");
+  if(!next) return;
+  next.dataset.sig = sig;
+  bindPartnerClicks(next);
+  if(!next.classList.contains("trade-scroll")) return;
   requestAnimationFrame(()=>{
-    padTradeRow(row);
-    const oppEl = row.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
-    scrollTradeTo(row, oppEl, false);
-    if(oppEl) markTradeCenter(row, oppEl);
+    padTradeRow(next);
+    const oppEl = next.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
+    scrollTradeTo(next, oppEl, false);
+    if(oppEl) markTradeCenter(next, oppEl);
   });
 }
 function refreshTradeDockLabels(){
@@ -1285,26 +1299,26 @@ function bindTradeDock(){
     refreshTradeDockLabels();
   };
   watchTradeRow(charRow, syncChar);
-  watchTradeRow(playerRow, syncPlayer);
+  if(playerRow.classList.contains("trade-scroll")) watchTradeRow(playerRow, syncPlayer);
   charRow.querySelectorAll(".trade-char").forEach(el=>{
     el.onclick = ()=> scrollTradeTo(charRow, el, true);
   });
-  playerRow.querySelectorAll(".trade-player").forEach(el=>{
-    el.onclick = ()=> scrollTradeTo(playerRow, el, true);
-  });
+  bindPartnerClicks(playerRow);
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
   if(owe) owe.onclick = ()=> applyCenteredTrade("owe");
   if(get) get.onclick = ()=> applyCenteredTrade("get");
   requestAnimationFrame(()=>{
     padTradeRow(charRow);
-    padTradeRow(playerRow);
+    if(playerRow.classList.contains("trade-scroll")){
+      padTradeRow(playerRow);
+      const oppEl = playerRow.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
+      scrollTradeTo(playerRow, oppEl, false);
+      if(oppEl) markTradeCenter(playerRow, oppEl);
+    }
     const catEl = [...charRow.querySelectorAll(".trade-char")].find(el => el.dataset.cat === tradeCat);
-    const oppEl = playerRow.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
     scrollTradeTo(charRow, catEl, false);
-    scrollTradeTo(playerRow, oppEl, false);
     if(catEl) markTradeCenter(charRow, catEl);
-    if(oppEl) markTradeCenter(playerRow, oppEl);
     refreshTradeDockLabels();
   });
 }
@@ -1326,16 +1340,17 @@ function closeOutstanding(){
 function renderOutstandingList(){
   const sheet = document.getElementById("outstandingSheet");
   if(!sheet) return;
+  syncTurnIndex();
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const partners = tradePartnerIndexes(me);
   const rows = [];
   for(let i = 0; i < players.length; i++){
-    if(i === me) continue;
+    if(!partners.includes(i)) continue;
     debtCategories.forEach(cat=>{
       const net = getNetDebtValue(me, i, cat);
       if(net) rows.push({ i, cat, net });
     });
   }
-  const partners = tradePartnerIndexes(me);
   const body = rows.length ? rows.map(r=>{
     const label = r.net > 0 ? "Settle" : "Repay";
     const kind = r.net > 0 ? "owe" : "get";
