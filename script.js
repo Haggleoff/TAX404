@@ -3495,9 +3495,9 @@ function updateLobbyList(view){
       : "";
     const remove = isHost && !host
       ? `<button type="button" class="lobby-remove" data-id="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}"><span aria-hidden="true">×</span></button>`
-      : "";
-    const moves = (up || remove) ? `<span class="lobby-moves">${up}${remove}</span>` : "";
-    return `<div class="lobby-player${you ? " is-you" : ""}"><span class="lobby-order">${i + 1}</span><span class="presence-dot${p.online ? " on" : ""}"></span><span class="lobby-name">${escapeHtml(p.name)}${escapeHtml(tag)}</span>${moves}</div>`;
+      : (isHost && view.players.length > 1 ? `<span class="lobby-remove-slot" aria-hidden="true"></span>` : "");
+    const moves = up ? `<span class="lobby-moves">${up}</span>` : "";
+    return `<div class="lobby-player${you ? " is-you" : ""}">${remove}<span class="lobby-order">${i + 1}</span><span class="presence-dot${p.online ? " on" : ""}"></span><span class="lobby-name">${escapeHtml(p.name)}${escapeHtml(tag)}</span>${moves}</div>`;
   }).join("");
   const orderLabel = document.getElementById("lobbyOrderLabel");
   if(orderLabel){

@@ -2335,6 +2335,10 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   font-family:var(--font-display);
   letter-spacing:.3px;
 }
+.lobby-player:has(.lobby-remove),
+.lobby-player:has(.lobby-remove-slot) {
+  padding-left:.4rem;
+}
 .lobby-player.is-you { border-color:#d4af7f; }
 .lobby-order {
   flex:0 0 auto;
@@ -2419,6 +2423,11 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   font-size:1.35rem;
 }
 .calculatorBox button.lobby-remove span { pointer-events:none; }
+.lobby-remove-slot {
+  width:2.35rem;
+  height:2.35rem;
+  flex:0 0 auto;
+}
 .calculatorBox button.lobby-remove:active {
   background:#7a3333;
   transform:translateY(1px);
