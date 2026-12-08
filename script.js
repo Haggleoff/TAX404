@@ -3079,14 +3079,13 @@ window.dismissDisclaimer=function(){
 
 /* ---------- Shared session UI ---------- */
 function sessionBarHtml(){
-  if(!isShared()) return "";
+  if(!isShared() || sharedScreen === "endgame") return "";
   const cur = players[currentPlayerIndex];
   const mine = cur && cur.id === TaxSession.playerId;
   let turn = "In sync";
   if(sharedScreen === "play" || sharedScreen === "booting"){
     turn = mine ? "Your turn" : (cur ? escapeHtml(cur.name) + "'s turn" : "In sync");
-  } else if(sharedScreen === "endgame") turn = "Filing";
-  else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
+  } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
   const live = TaxSession.status === "connected";
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
   return `
@@ -3103,7 +3102,6 @@ function sessionBarSide(){
     const locked = isLocalTurn() ? "" : " turn-locked";
     return `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
   }
-  if(sharedScreen === "endgame") return "";
   return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
 }
 function updateSessionBar(){
@@ -3118,8 +3116,7 @@ function updateSessionBar(){
     let turn = "In sync";
     if(sharedScreen === "play" || sharedScreen === "booting"){
       turn = mine ? "Your turn" : (cur ? cur.name + "'s turn" : "In sync");
-    } else if(sharedScreen === "endgame") turn = "Filing";
-    else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
+    } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
     turnEl.textContent = turn;
     turnEl.classList.toggle("is-yours", (sharedScreen === "play" || sharedScreen === "booting") && !!mine);
   }
