@@ -1341,9 +1341,8 @@ function renderOutstandingList(){
       if(net < 0) owed.push(row);
       else owedToMe.push(row);
     });
-    const name = escapeHtml(players[i].name);
-    if(owed.length) groups.push({ heading: "I owe " + name, rows: owed });
-    if(owedToMe.length) groups.push({ heading: name + " owes me", rows: owedToMe });
+    if(!owed.length && !owedToMe.length) continue;
+    groups.push({ name: escapeHtml(players[i].name), owed, owedToMe });
   }
   const owe = aggregateTotals(me).owe;
   const rowHtml = (r)=>{
@@ -1362,10 +1361,14 @@ function renderOutstandingList(){
       ${button}
     </div>`;
   };
+  const direction = (label, rows)=> rows.length
+    ? `<p class="outstanding-direction">${label}</p>${rows.map(rowHtml).join("")}`
+    : "";
   const body = groups.length ? groups.map(g=>`
     <section class="outstanding-player">
-      <h4 class="outstanding-player-name">${g.heading}</h4>
-      ${g.rows.map(rowHtml).join("")}
+      <h4 class="outstanding-player-name">${g.name}</h4>
+      ${direction("I owe", g.owed)}
+      ${direction("Owes me", g.owedToMe)}
     </section>`).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
   sheet.innerHTML = `
     <div class="outstanding-head">
