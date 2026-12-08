@@ -924,7 +924,8 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   letter-spacing:.3px;
   transition:opacity .4s ease;
 }
-.settle-line span:last-child { color:var(--color-accent); }
+.settle-line span.is-owe { color:#f0a0a0; }
+.settle-line span.is-get { color:#8ee0a8; }
 .settle-card.is-netted .settle-line {
   opacity:.38;
   text-decoration:line-through;

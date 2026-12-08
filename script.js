@@ -2128,7 +2128,6 @@ function collectOutstandingDebtors(){
 }
 
 let settleNetTimer = null;
-function moneyText(n){ return "$" + n; }
 function signedMoney(n){
   if(n > 0) return "+$" + n;
   if(n < 0) return "-$" + Math.abs(n);
@@ -2167,8 +2166,8 @@ function showOutstandingDebtsPopup(){
       <section class="settle-card">
         <h4 class="settle-name">${escapeHtml(r.name)}</h4>
         <div class="settle-lines">
-          <div class="settle-line"><span>I owe</span><span>${moneyText(r.owe)}</span></div>
-          <div class="settle-line"><span>To receive</span><span>${moneyText(r.get)}</span></div>
+          <div class="settle-line"><span>I owe</span><span class="is-owe">${signedMoney(-r.owe)}</span></div>
+          <div class="settle-line"><span>To receive</span><span class="is-get">${signedMoney(r.get)}</span></div>
         </div>
         <div class="settle-net ${netClass}" aria-live="polite">${netText}</div>
       </section>`;
