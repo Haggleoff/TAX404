@@ -1070,10 +1070,9 @@ let tradeCat = "Haggie";
 let tradeOpponentIndex = 0;
 
 function tradeActionLabels(net){
-  const n = Math.abs(net);
   return {
-    owe: net > 0 ? "Settle " + n : "Owe",
-    get: net < 0 ? "Repay " + n : "Get"
+    owe: net > 0 ? "Settle" : "Owe",
+    get: net < 0 ? "Repay" : "Get"
   };
 }
 function tradeNetText(net){
@@ -1249,15 +1248,17 @@ function renderOutstandingList(){
     });
   }
   const body = rows.length ? rows.map(r=>{
-    const label = r.net > 0 ? "Settle " + r.net : "Repay " + (-r.net);
+    const label = r.net > 0 ? "Settle" : "Repay";
     const kind = r.net > 0 ? "owe" : "get";
     const action = r.net > 0 ? "owe" : "get";
+    const count = Math.abs(r.net);
     return `<div class="outstanding-row">
       <img src="${getImageName(r.cat)}" alt="">
       <div class="outstanding-copy">
         <strong>${escapeHtml(r.cat)}</strong>
         <span>with ${escapeHtml(players[r.i].name)}</span>
       </div>
+      <span class="outstanding-count">${count}</span>
       <button type="button" class="trade-btn ${kind}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>
     </div>`;
   }).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
