@@ -1617,4 +1617,132 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   .qp-clear-btn { transition:none; }
 }
 
+/* Shared sessions: one sheet per phone, kept in sync by a game code */
+.setup-lead {
+  margin:0;
+  color:#d7d7d7;
+  font-size:1rem;
+  line-height:1.45;
+  text-align:center;
+}
+.mode-actions,
+.shared-actions {
+  display:flex;
+  flex-direction:column;
+  gap:0.7rem;
+}
+.mode-actions .styled-btn,
+.shared-actions .styled-btn { width:100%; }
+.shared-error {
+  min-height:1.2rem;
+  margin:0;
+  color:#f0b4b4;
+  text-align:center;
+  font-size:.95rem;
+}
+.room-code {
+  margin:0.2rem auto 0;
+  font-family:var(--font-display);
+  font-size:2.6rem;
+  letter-spacing:.28em;
+  text-indent:.28em;
+  color:var(--color-accent);
+  text-align:center;
+  user-select:text;
+}
+.room-code-caption {
+  margin:0;
+  text-align:center;
+  color:#cfcfcf;
+  font-size:.95rem;
+}
+.lobby-players {
+  display:flex;
+  flex-direction:column;
+  gap:.45rem;
+  margin:0;
+}
+.lobby-player {
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  background:#2a2a2a;
+  border:2px solid #3a3a3a;
+  border-radius:12px;
+  padding:.55rem .75rem;
+  font-family:var(--font-display);
+  letter-spacing:.3px;
+}
+.lobby-player.is-you { border-color:#d4af7f; }
+.presence-dot {
+  width:.7rem;
+  height:.7rem;
+  border-radius:50%;
+  background:#6a6a6a;
+  flex:0 0 auto;
+}
+.presence-dot.on { background:#19a43c; box-shadow:0 0 8px #19a43c88; }
+.session-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  width:min(760px, 94vw);
+  margin:.2rem auto .4rem;
+  padding:.45rem .6rem .45rem .85rem;
+  background:#202020;
+  border:2px solid #3a3a3a;
+  border-radius:14px;
+}
+.session-code {
+  font-family:var(--font-display);
+  color:var(--color-accent);
+  letter-spacing:.18em;
+  font-size:1.15rem;
+}
+.session-meta {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.05rem;
+  min-width:0;
+  text-align:center;
+  color:#e6e6e6;
+  font-size:.92rem;
+}
+.session-link { color:#19a43c; font-size:.78rem; letter-spacing:.3px; }
+.session-link.pending { color:#d4af7f; }
+.session-leave {
+  padding:.45rem .7rem !important;
+  font-size:.85rem !important;
+}
+.you-pill {
+  display:inline-block;
+  margin-left:.35rem;
+  padding:.02rem .42rem .04rem;
+  border-radius:999px;
+  background:var(--color-accent);
+  color:#232323;
+  font-family:var(--font-display);
+  font-size:.68rem;
+  letter-spacing:.4px;
+  vertical-align:middle;
+}
+.player-card.is-you:not(.active) { border-color:#d4af7f99; }
+.player-card.turn-locked .btn-round,
+.player-card.turn-locked .donation-btn { opacity:.4; }
+.player-card.turn-locked .btn-round,
+.player-card.turn-locked .donation-btn,
+.player-card.turn-locked #debtSummaryBar,
+.player-card.turn-locked .turn-player-timer { pointer-events:none; }
+.endgame-card.is-you { border-color:#d4af7f !important; }
+.endgame-card input[readonly] {
+  opacity:.8;
+  cursor:default;
+}
+@media (max-width:480px){
+  .room-code { font-size:2.15rem; letter-spacing:.22em; text-indent:.22em; }
+  .session-bar { width:min(760px, 96vw); }
+}
+
 /* (End of file) */
