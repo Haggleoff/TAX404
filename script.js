@@ -2452,7 +2452,20 @@ function resolvePlayerIndex(p){
 }
 
 /* ---------- Load Endgame Input Screen ---------- */
+function restoreSharedTable(view){
+  if(!isShared()) return;
+  const current = view || TaxSession.view();
+  const seated = players.some(p => p && p.id === TaxSession.playerId);
+  if(current && current.players && current.players.length && !seated) hydrateFromView(current);
+  const root = document.getElementById("sharedRoot");
+  if(root) root.style.display = "none";
+  const mode = document.getElementById("modeBox");
+  const setup = document.getElementById("playerSetupBox");
+  if(mode) mode.style.display = "none";
+  if(setup) setup.style.display = "none";
+}
 function loadEndgame(){
+  if(isShared()) restoreSharedTable();
   if(isShared() && sharedScreen==="endgame" && document.getElementById("coins_0")){
     patchEndgameInputs();
     return;
@@ -3210,8 +3223,11 @@ function patchPlayers(view){
     p.normalDonated = doc.normalDonated || 0;
     p.powerDonated = doc.powerDonated || 0;
     p.tookCharity = !!doc.tookCharity;
-    p.coinEntry = doc.coins == null ? null : doc.coins;
-    p.propEntry = doc.properties == null ? null : doc.properties;
+    const filingLocally = doc.id === TaxSession.playerId && playerPublishTimer;
+    if(!filingLocally){
+      p.coinEntry = doc.coins == null ? null : doc.coins;
+      p.propEntry = doc.properties == null ? null : doc.properties;
+    }
     if(doc.name) p.name = doc.name;
     if(doc.id === TaxSession.playerId) return;
     if(document.querySelector(".own-sheet-row")) return;
