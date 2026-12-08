@@ -31,37 +31,7 @@
       <p id="headerTagline">Mediocre tax software courtesy of Haggleoff</p>
     </div>
 
-    <!-- How to play -->
-    <div id="modeBox" style="display:none;">
-      <div class="calculatorBox">
-        <h2 class="lilita">Who's keeping score?</h2>
-        <p class="setup-lead">One phone can track the whole table, or every player can keep their own sheet. A game code keeps those phones in sync.</p>
-        <div class="mode-actions">
-          <button type="button" id="modeSharedBtn" class="styled-btn">Shared Game</button>
-          <button type="button" id="modeSoloBtn" class="btn-neutral styled-btn">One Device</button>
-          <button type="button" id="modeRejoinBtn" class="btn-neutral styled-btn" style="display:none;">Rejoin</button>
-        </div>
-      </div>
-    </div>
-
     <div id="sharedRoot" style="display:none;"></div>
-
-    <!-- Setup -->
-    <div id="playerSetupBox" style="display:none;">
-      <form id="playerForm" class="calculatorBox" autocomplete="off">
-        <h2 class="lilita" style="color:var(--color-accent); margin-top:0;">Enter Player Names</h2>
-        <p class="setup-lead">One person enters every name and tracks the whole table on this phone.</p>
-        <div id="playerInputFields">
-          <input type="text" name="playerName" maxlength="10" placeholder="Player 1 (required)" required />
-          <input type="text" name="playerName" maxlength="10" placeholder="Player 2 (required)" required />
-        </div>
-        <div class="setup-actions" id="playerSetupActions">
-          <button type="button" id="addPlayerBtn" class="btn-neutral styled-btn setup-btn" onclick="addPlayerField()">+ Add Player</button>
-          <button type="submit" class="styled-btn setup-btn">Start Game</button>
-          <button type="button" id="soloBackBtn" class="btn-neutral styled-btn setup-btn">Back</button>
-        </div>
-      </form>
-    </div>
 
     <!-- Main game -->
     <div id="mainGameContainer"></div>

@@ -325,6 +325,7 @@
       seats: [],
       seatsRev: 0,
       hostId: null,
+      ready: { v: false, rev: 0 },
       round: 0,
       players: new Map(),
       debts: new Map()
@@ -404,6 +405,7 @@
         seats: state.seats,
         seatsRev: state.seatsRev,
         hostId: state.hostId,
+        ready: state.ready,
         round: state.round,
         players: Array.from(state.players.values()),
         debts: Array.from(state.debts.values())
@@ -427,6 +429,8 @@
       return {
         code: api.code,
         playerId: api.playerId,
+        hostId: state.hostId,
+        ready: !!(state.ready && state.ready.v),
         status: api.status,
         phase: state.phase.v,
         price: state.price.v,
@@ -471,6 +475,7 @@
         state.seatsRev = msg.seatsRev || 0;
       }
       if (msg.hostId && !state.hostId) state.hostId = msg.hostId;
+      if (msg.ready && (msg.ready.rev || 0) > ((state.ready && state.ready.rev) || 0)) state.ready = msg.ready;
       if ((msg.round || 0) > state.round) state.round = msg.round;
       (msg.players || []).forEach(mergePlayer);
       (msg.debts || []).forEach(mergeDebt);
@@ -561,6 +566,13 @@
         }
         return;
       }
+      if (msg.type === "ready") {
+        if (msg.ready && (msg.ready.rev || 0) > ((state.ready && state.ready.rev) || 0)) {
+          state.ready = msg.ready;
+          emit("ready");
+        }
+        return;
+      }
       if (msg.type === "start") {
         if ((msg.seatsRev || 0) >= (state.seatsRev || 0)) {
           state.seats = msg.seats || [];
@@ -569,6 +581,7 @@
         if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) state.phase = msg.phase;
         if (msg.turn && (!state.turn || (msg.turn.rev || 0) > (state.turn.rev || 0))) state.turn = msg.turn;
         if (msg.price && (msg.price.rev || 0) > (state.price.rev || 0)) state.price = msg.price;
+        if (msg.ready && (msg.ready.rev || 0) > ((state.ready && state.ready.rev) || 0)) state.ready = msg.ready;
         emit("start");
         return;
       }
@@ -764,6 +777,14 @@
       emit("price");
     };
 
+    api.publishReady = function () {
+      if (api.playerId !== state.hostId) return { ok: false, error: "Only the host can continue." };
+      state.ready = { v: true, rev: ((state.ready && state.ready.rev) || 0) + 1 };
+      send({ type: "ready", ready: state.ready });
+      emit("ready");
+      return { ok: true };
+    };
+
     api.publishPhase = function (phaseName) {
       state.phase = { v: phaseName, rev: (state.phase.rev || 0) + 1 };
       send({ type: "phase", phase: state.phase });
@@ -798,6 +819,7 @@
     };
 
     api.startGame = function () {
+      if (api.playerId !== state.hostId) return { ok: false, error: "Only the host can start the game." };
       const list = Array.from(state.players.values())
         .filter(function (p) { return p && !p.left; })
         .sort(function (a, b) {
@@ -808,6 +830,7 @@
       state.seats = list.map(function (p) { return p.id; });
       state.seatsRev = (state.seatsRev || 0) + 1;
       state.phase = { v: "playing", rev: (state.phase.rev || 0) + 1 };
+      state.ready = { v: false, rev: ((state.ready && state.ready.rev) || 0) + 1 };
       state.turn = {
         playerId: list[0].id,
         startedAt: Date.now(),
@@ -822,7 +845,8 @@
         seatsRev: state.seatsRev,
         phase: state.phase,
         turn: state.turn,
-        price: state.price
+        price: state.price,
+        ready: state.ready
       });
       emit("start");
       return { ok: true };

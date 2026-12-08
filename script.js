@@ -2347,14 +2347,9 @@ function escapeHtml(str){
 /* ---------- Global helper ---------- */
 window.dismissDisclaimer=function(){
   document.getElementById('disclaimerOverlay').style.display='none';
-  document.getElementById('modeBox').style.display='block';
-
-  // Ensure elements are populated correctly for the static HTML
   ensurePopupElements();
   ensureSheetElements();
-
-  updateAddPlayerButtonAppearance();
-  refreshRejoinButton();
+  showSharedChooser();
 };
 
 /* ---------- Shared session UI ---------- */
@@ -2564,15 +2559,20 @@ function applySharedDebts(view){
   }
 }
 function applySharedTurn(view){
-  if(!view.turn) return;
+  if(!view || !view.turn) return;
   const idx = players.findIndex(p => p.id === view.turn.playerId);
   if(idx < 0) return;
   timeLeft = TaxSession.timeLeft();
-  if(sharedScreen === "play" && idx !== currentPlayerIndex){
+  const row = document.getElementById("playerCardsRow");
+  const active = row ? row.querySelector(".player-card.active") : null;
+  const activeIdx = active ? parseInt(active.dataset.index, 10) : currentPlayerIndex;
+  if(sharedScreen === "play" && row && activeIdx !== idx){
+    currentPlayerIndex = activeIdx;
     applyingRemote = true;
     try { switchToIndex(idx, true); }
     finally { applyingRemote = false; }
   } else {
+    currentPlayerIndex = idx;
     updateTimerDisplays();
     updateSessionBar();
   }
@@ -2599,47 +2599,87 @@ function commitSharedTurnForPhaseChange(){
   }
   publishLocalPlayer();
 }
+function beginSharedPlay(){
+  if(sharedScreen === "play" && document.getElementById("playerCardsRow")) return;
+  const view = window.TaxSession ? TaxSession.view() : null;
+  if(view && view.turn){
+    const idx = players.findIndex(p => p.id === view.turn.playerId);
+    if(idx >= 0) currentPlayerIndex = idx;
+  }
+  closeModalSurfaces();
+  sharedScreen = "play";
+  showPlayerCards();
+  ensureSharedClock();
+}
+function confirmTableSetup(){
+  const res = TaxSession.publishReady();
+  if(!res || !res.ok) return;
+  beginSharedPlay();
+}
+function showTableSetupPopup(){
+  const me = players.find(p => p.id === TaxSession.playerId);
+  const isHost = TaxSession.view().hostId === TaxSession.playerId;
+  const msg = `<span style="font-family:'Roboto';color:#f1f1f1;font-size:1rem;">This phone keeps ${escapeHtml(me ? me.name + "'s" : "your")} sheet. The rest of the table updates on its own.</span><br><br>
+    <span style="font-family:'Roboto';color:#f1f1f1;font-size:1rem;">After each player is dealt 1 free property during the game setup, place at the center of the table </span>
+    <span style="color:#d4af7f;font-size:1rem;">Property Stack size: ${players.length + 1}</span>` +
+    (isHost ? `<br><br><span style="font-family:'Roboto';color:#d7d7d7;font-size:.95rem;">Tap OK when the stack is on the table. That continues the game for everyone.</span>` : "");
+  if(isHost){
+    customPopup(msg, confirmTableSetup, true, "OK", "No", true);
+    return;
+  }
+  customPopup(msg, function(){}, true, "OK", "No", true);
+  const yes = document.getElementById("customPopupYes");
+  const no = document.getElementById("customPopupNo");
+  if(yes) yes.style.display = "none";
+  if(no) no.style.display = "none";
+  const box = document.getElementById("customPopupButtons");
+  if(box && !document.getElementById("tableWaitNote")){
+    const note = document.createElement("p");
+    note.id = "tableWaitNote";
+    note.className = "room-code-caption";
+    note.textContent = "Waiting for the host to continue.";
+    box.appendChild(note);
+  }
+}
 function bootSharedGame(view){
   hydrateFromView(view);
-  sharedScreen = "booting";
   const root = document.getElementById("sharedRoot");
-  const mode = document.getElementById("modeBox");
-  const setup = document.getElementById("playerSetupBox");
   if(root) root.style.display = "none";
-  if(mode) mode.style.display = "none";
-  if(setup) setup.style.display = "none";
-  const start = ()=>{
-    sharedScreen = "play";
-    showPlayerCards();
-    ensureSharedClock();
-  };
-  const me = players.find(p => p.id === TaxSession.playerId);
-  let seen = false;
-  try { seen = sessionStorage.getItem("tax404.intro." + TaxSession.code) === "1"; } catch(e) { /* ignore */ }
-  if(seen){ start(); return; }
-  const msg = `<span style="font-family:'Roboto';color:#f1f1f1;font-size:1rem;">This phone keeps ${escapeHtml(me ? me.name : "your")} sheet. The rest of the table updates on its own.</span><br><br>
-    <span style="font-family:'Roboto';color:#f1f1f1;font-size:1rem;">After each player is dealt 1 free property during the game setup, place at the center of the table </span>
-    <span style="color:#d4af7f;font-size:1rem;">Property Stack size: ${players.length + 1}</span>`;
-  customPopup(msg, ()=>{
-    try { sessionStorage.setItem("tax404.intro." + TaxSession.code, "1"); } catch(e) { /* ignore */ }
-    start();
-  }, true, "Yes", "No", true);
+  if(view.ready){
+    beginSharedPlay();
+    return;
+  }
+  sharedScreen = "booting";
+  showTableSetupPopup();
 }
 function updateLobbyList(view){
   const list = document.getElementById("lobbyPlayers");
   if(!list) return;
+  const isHost = view.hostId === view.playerId;
   list.innerHTML = view.players.map(p=>{
     const you = p.id === view.playerId;
-    return `<div class="lobby-player${you ? " is-you" : ""}"><span class="presence-dot${p.online ? " on" : ""}"></span><span>${escapeHtml(p.name)}${you ? " (you)" : ""}</span></div>`;
+    const host = p.id === view.hostId;
+    const tags = [];
+    if(you) tags.push("you");
+    if(host) tags.push("host");
+    const tag = tags.length ? " (" + tags.join(", ") + ")" : "";
+    return `<div class="lobby-player${you ? " is-you" : ""}"><span class="presence-dot${p.online ? " on" : ""}"></span><span>${escapeHtml(p.name)}${escapeHtml(tag)}</span></div>`;
   }).join("");
   const hint = document.getElementById("lobbyHint");
   const start = document.getElementById("startSharedBtn");
-  if(hint){
-    hint.textContent = view.players.length < 2
-      ? "Waiting for the rest of the table…"
-      : view.players.length + " players ready.";
+  if(start){
+    start.style.display = isHost ? "" : "none";
+    start.disabled = view.players.length < 2;
   }
-  if(start) start.disabled = view.players.length < 2;
+  if(hint){
+    if(!isHost){
+      hint.textContent = "Waiting for the host to start.";
+    } else if(view.players.length < 2){
+      hint.textContent = "Waiting for the rest of the table…";
+    } else {
+      hint.textContent = view.players.length + " players ready.";
+    }
+  }
 }
 function showSharedLobby(view){
   sharedScreen = "lobby";
@@ -2712,37 +2752,32 @@ function finishLeaveShared(){
     if(root){ root.style.display = "none"; root.innerHTML = ""; delete root.dataset.code; }
     const main = document.getElementById("mainGameContainer");
     if(main) main.innerHTML = "";
-    const setup = document.getElementById("playerSetupBox");
-    if(setup) setup.style.display = "none";
-    const mode = document.getElementById("modeBox");
-    if(mode) mode.style.display = "block";
     closeModalSurfaces();
-    refreshRejoinButton();
+    showSharedChooser();
   };
   Promise.resolve(TaxSession.leave()).then(finish, finish);
 }
 function showSharedChooser(){
   const root = document.getElementById("sharedRoot");
-  document.getElementById("modeBox").style.display = "none";
-  document.getElementById("playerSetupBox").style.display = "none";
+  if(!root) return;
+  const main = document.getElementById("mainGameContainer");
+  if(main && sharedScreen !== "play" && sharedScreen !== "endgame" && sharedScreen !== "results") main.innerHTML = "";
   root.style.display = "block";
   root.innerHTML = `
     <div class="calculatorBox">
-      <h2 class="lilita">Shared Game</h2>
-      <p class="setup-lead">Start a table and read the code out loud, or enter a code to take your own seat.</p>
+      <h2 class="lilita">Join the table</h2>
+      <p class="setup-lead">Start a game and read the code out loud, or enter a code to take your own seat.</p>
       <div class="shared-actions">
         <button type="button" id="sharedCreatePick" class="styled-btn">Start a Game</button>
         <button type="button" id="sharedJoinPick" class="btn-neutral styled-btn">Join with a Code</button>
-        <button type="button" id="sharedBackPick" class="btn-neutral styled-btn">Back</button>
+        <button type="button" id="sharedRejoinBtn" class="btn-neutral styled-btn" style="display:none;">Rejoin</button>
       </div>
     </div>`;
   document.getElementById("sharedCreatePick").onclick = ()=> showSharedNameForm("create");
   document.getElementById("sharedJoinPick").onclick = ()=> showSharedNameForm("join");
-  document.getElementById("sharedBackPick").onclick = ()=>{
-    root.style.display = "none";
-    document.getElementById("modeBox").style.display = "block";
-    refreshRejoinButton();
-  };
+  const rejoinBtn = document.getElementById("sharedRejoinBtn");
+  if(rejoinBtn) rejoinBtn.onclick = rejoinSharedGame;
+  refreshRejoinButton();
 }
 function showSharedNameForm(mode){
   const joining = mode === "join";
@@ -2794,12 +2829,14 @@ function handleSharedPhase(view){
   }
   if(phase === "playing"){
     if(sharedScreen === "play"){
-      closeModalSurfaces();
       applySharedTurn(view);
       applySharedPrice(view.price);
       return;
     }
-    if(sharedScreen === "booting") return;
+    if(sharedScreen === "booting"){
+      if(view.ready) beginSharedPlay();
+      return;
+    }
     bootSharedGame(view);
     return;
   }
@@ -2845,10 +2882,22 @@ function onSharedUpdate(reason, view){
     else updateLobbyList(view);
     return;
   }
-  if(view.phase === "playing" && (sharedScreen === "play" || sharedScreen === "booting")){
+  if(view.phase === "playing" && sharedScreen === "booting"){
     if(reason === "player" || reason === "snapshot") patchPlayers(view);
     if(reason === "debt" || reason === "snapshot") applySharedDebts(view);
-    if((reason === "turn" || reason === "snapshot" || reason === "start") && sharedScreen === "play") applySharedTurn(view);
+    if(reason === "price" || reason === "snapshot") applySharedPrice(view.price);
+    if(view.turn){
+      const idx = players.findIndex(p => p.id === view.turn.playerId);
+      if(idx >= 0) currentPlayerIndex = idx;
+      timeLeft = TaxSession.timeLeft();
+    }
+    if(view.ready) beginSharedPlay();
+    return;
+  }
+  if(view.phase === "playing" && sharedScreen === "play"){
+    if(reason === "player" || reason === "snapshot") patchPlayers(view);
+    if(reason === "debt" || reason === "snapshot") applySharedDebts(view);
+    if(reason === "turn" || reason === "snapshot" || reason === "start" || reason === "ready") applySharedTurn(view);
     if(reason === "price" || reason === "snapshot") applySharedPrice(view.price);
     updateSessionBar();
     return;
@@ -2856,7 +2905,7 @@ function onSharedUpdate(reason, view){
   if(view.phase === "endgame" && (reason === "player" || reason === "snapshot")) patchPlayers(view);
 }
 function refreshRejoinButton(){
-  const btn = document.getElementById("modeRejoinBtn");
+  const btn = document.getElementById("sharedRejoinBtn");
   if(!btn || !window.TaxSession) return;
   const seat = TaxSession.savedSeat();
   if(seat){
@@ -2866,33 +2915,18 @@ function refreshRejoinButton(){
     btn.style.display = "none";
   }
 }
-function initSharedEntry(){
-  const sharedBtn = document.getElementById("modeSharedBtn");
-  const soloBtn = document.getElementById("modeSoloBtn");
-  const rejoinBtn = document.getElementById("modeRejoinBtn");
-  const backBtn = document.getElementById("soloBackBtn");
-  if(sharedBtn) sharedBtn.onclick = showSharedChooser;
-  if(soloBtn) soloBtn.onclick = ()=>{
-    document.getElementById("modeBox").style.display = "none";
-    document.getElementById("sharedRoot").style.display = "none";
-    document.getElementById("playerSetupBox").style.display = "block";
-  };
-  if(backBtn) backBtn.onclick = ()=>{
-    document.getElementById("playerSetupBox").style.display = "none";
-    document.getElementById("modeBox").style.display = "block";
+async function rejoinSharedGame(){
+  const btn = document.getElementById("sharedRejoinBtn");
+  if(btn) btn.disabled = true;
+  const res = await TaxSession.rejoin();
+  if(btn) btn.disabled = false;
+  if(!res || !res.ok){
+    customPopup((res && res.error) || "Couldn't rejoin that game.");
     refreshRejoinButton();
-  };
-  if(rejoinBtn) rejoinBtn.onclick = async ()=>{
-    rejoinBtn.disabled = true;
-    const res = await TaxSession.rejoin();
-    rejoinBtn.disabled = false;
-    if(!res || !res.ok){
-      customPopup((res && res.error) || "Couldn't rejoin that game.");
-      refreshRejoinButton();
-    }
-  };
+  }
+}
+function initSharedEntry(){
   if(window.TaxSession) TaxSession.onUpdate = onSharedUpdate;
-  refreshRejoinButton();
 }
 initSharedEntry();
 
