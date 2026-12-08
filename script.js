@@ -3068,6 +3068,12 @@ window.dismissDisclaimer=function(){
   document.getElementById('disclaimerOverlay').style.display='none';
   ensurePopupElements();
   ensureSheetElements();
+  const invite = pendingInviteCode();
+  if(invite){
+    inviteRouted = true;
+    showSharedJoinName(invite, true);
+    return;
+  }
   showSharedChooser();
 };
 
@@ -3468,10 +3474,11 @@ function showSharedLobby(view){
     root.innerHTML = `
       <div class="calculatorBox">
         <h2 class="lilita">Game code</h2>
-        <p class="room-code-caption">Everyone else enters this code on their phone.</p>
+        <p class="room-code-caption">Everyone else enters this code, or opens your invite link.</p>
         <div class="room-code" id="lobbyCode">${escapeHtml(view.code)}</div>
-        <div class="shared-actions">
+        <div class="shared-actions is-pair">
           <button type="button" id="copyCodeBtn" class="btn-neutral styled-btn">Copy Code</button>
+          <button type="button" id="inviteBtn" class="btn-neutral styled-btn">Invite</button>
         </div>
         <p class="room-code-caption" id="lobbyOrderLabel">Order of play</p>
         <div class="lobby-players" id="lobbyPlayers"></div>
@@ -3492,6 +3499,7 @@ function showSharedLobby(view){
         if(btn) btn.textContent = view.code;
       }
     };
+    document.getElementById("inviteBtn").onclick = ()=> shareInviteLink(view.code);
     document.getElementById("startSharedBtn").onclick = ()=>{
       const res = TaxSession.startGame();
       const err = document.getElementById("lobbyError");
@@ -3557,6 +3565,57 @@ function showSharedChooser(){
 }
 function cleanSharedCodeInput(value){
   return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+}
+let inviteRouted = false;
+function inviteCodeFromLocation(){
+  try {
+    const raw = new URL(location.href).searchParams.get("join") || "";
+    const code = cleanSharedCodeInput(raw);
+    return code.length === 5 ? code : "";
+  } catch(e) {
+    return "";
+  }
+}
+function pendingInviteCode(){
+  if(inviteRouted) return "";
+  return inviteCodeFromLocation();
+}
+function inviteLink(code){
+  const url = new URL(location.href);
+  url.hash = "";
+  url.search = "";
+  url.searchParams.set("join", code);
+  return url.toString();
+}
+function clearInviteParam(){
+  try {
+    const url = new URL(location.href);
+    if(!url.searchParams.has("join")) return;
+    url.searchParams.delete("join");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  } catch(e) { /* the page can keep working without rewriting the address */ }
+}
+async function shareInviteLink(code){
+  const btn = document.getElementById("inviteBtn");
+  const link = inviteLink(code);
+  if(navigator.share){
+    const data = { title: "Join my TAX404 game", text: "Join my TAX404 game", url: link };
+    const withUrl = navigator.canShare ? navigator.canShare(data) : false;
+    try {
+      await navigator.share(withUrl ? data : { title: data.title, text: "Join my TAX404 game: " + link });
+      return;
+    } catch(e) {
+      if(e && e.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    if(btn) btn.textContent = "Copied";
+    setTimeout(()=>{ if(btn) btn.textContent = "Invite"; }, 1200);
+  } catch(e) {
+    const err = document.getElementById("lobbyError");
+    if(err) err.textContent = link;
+  }
 }
 function showSharedNameForm(mode){
   if(mode === "join"){
@@ -3708,13 +3767,16 @@ function showSharedJoinCode(existingCode){
     showSharedJoinName(code);
   };
 }
-function showSharedJoinName(code){
+function showSharedJoinName(code, fromInvite){
   const root = document.getElementById("sharedRoot");
   root.style.display = "block";
+  const lead = fromInvite
+    ? "This link already has the game code. Enter your name and you're in."
+    : "Enter your name. This phone keeps your sheet.";
   root.innerHTML = `
     <form class="calculatorBox" id="sharedEntryForm" autocomplete="off">
       <h2 class="lilita">Join a Game</h2>
-      <p class="setup-lead">Enter your name. This phone keeps your sheet.</p>
+      <p class="setup-lead">${lead}</p>
       <p class="room-code-caption">Code ${escapeHtml(code)}</p>
       <input type="text" id="sharedName" maxlength="10" placeholder="Your name" aria-label="Your name" required>
       <p class="shared-error" id="sharedError"></p>
@@ -3723,7 +3785,13 @@ function showSharedJoinName(code){
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
-  document.getElementById("sharedFormBack").onclick = ()=> showSharedJoinCode(code);
+  document.getElementById("sharedFormBack").onclick = ()=>{
+    if(fromInvite){
+      showSharedChooser();
+      return;
+    }
+    showSharedJoinCode(code);
+  };
   const nameInput = document.getElementById("sharedName");
   const submit = document.getElementById("sharedSubmit");
   function syncJoin(){
@@ -3813,6 +3881,7 @@ function handleSharedPhase(view){
 }
 function onSharedUpdate(reason, view){
   if(!view) return;
+  if(view.code && view.playerId) clearInviteParam();
   if(reason === "notice"){
     const n = view.notice;
     const text = tableNoticeText(n);
