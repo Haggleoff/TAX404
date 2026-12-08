@@ -508,6 +508,7 @@ function buildActiveCardSection(p){
     : "";
   return `
     <div class="donation-section">
+      ${buildPropertyStackPriceControl()}
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
       <div class="donation-cluster">
@@ -939,7 +940,6 @@ function renderOwnSheet(rebuild){
     <div class="player-cards-scroll-container">
       <div class="player-cards-row own-sheet-row" id="playerCardsRow">${cardHtml}</div>
     </div>
-    ${buildPropertyStackPriceControl()}
     <div style="text-align:center;margin:1.2rem auto 0;">
       <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
     </div>`;
@@ -967,13 +967,11 @@ function showPlayerCards(){
   }
   const mc=document.getElementById('mainGameContainer');
   if(mc){
-    const pspControl = buildPropertyStackPriceControl();
     mc.innerHTML=`
       ${sessionBarHtml()}
       <div class="player-cards-scroll-container">
         <div class="player-cards-row" id="playerCardsRow">${html}</div>
       </div>
-      ${pspControl}
       <div style="text-align:center;margin:1.2rem auto 0;">
         <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
       </div>`;
