@@ -428,7 +428,16 @@ function computeDonationVisuals(){
   const gold=prevLeft, gray=Math.max(0,blocksToShow-gold);
   const streaksThisTurn=Math.floor((prev+donated)/5);
   const breaksPreview=(p.streaks||0)+(p.powerCards||0)+power+streaksThisTurn;
-  return { blocks: breakRingHtml(gold, gray), breaksPreview, gold, gray };
+  return { blocks: streakBlocksHtml(gold, gray), ring: breakRingHtml(gold, gray), breaksPreview, gold, gray };
+}
+function streakBlocksHtml(gold, gray){
+  let blocks="";
+  for(let i=0;i<5;i++){
+    if(i<gold) blocks += '<div class="donate-block progress-prev"></div>';
+    else if(i<gold+gray) blocks += '<div class="donate-block progress-new"></div>';
+    else blocks += '<div class="donate-block-empty"></div>';
+  }
+  return blocks;
 }
 function dialTextArc(cx, cy, r, deg0, deg1){
   const rad = Math.PI / 180;
@@ -488,7 +497,7 @@ function buildBreakChip(value, ringHtml, interactive){
           <path id="tbArcBot${uid}" d="${dialTextArc(100, 128, 102.5, 150, 30)}"/>
         </defs>
         <text class="tb-arc-text"><textPath href="#tbArcTop${uid}" startOffset="50%" text-anchor="middle">TAX BREAKS</textPath></text>
-        <g id="normalCardsContainer" class="tb-ring">${ringHtml}</g>
+        <g id="taxBreakRing" class="tb-ring">${ringHtml}</g>
         <circle class="tb-core" cx="100" cy="128" r="52"></circle>
         <g class="tb-num-wrap">
           <text class="tb-num tb-value" id="taxBreaksValue" x="100" y="128">${value}</text>
@@ -543,7 +552,8 @@ function buildInactiveCardSection(p, index){
   `;
 }
 function buildActiveCardSection(p){
-  const { blocks, breaksPreview } = computeDonationVisuals();
+  const { blocks, ring, breaksPreview } = computeDonationVisuals();
+  const powerShown = canControlTurn() ? powerDonated : 0;
   const endTurn = (isShared() && isLocalTurn())
     ? `<div class="donation-actions" style="margin-top:.15rem;"><button type="button" id="endTurnBtn" class="donation-btn" data-variant="secondary">End Turn</button></div>`
     : "";
@@ -553,19 +563,32 @@ function buildActiveCardSection(p){
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
       <div class="break-row">
-        ${buildBreakChip(breaksPreview, blocks, canControlTurn())}
-        <div class="break-controls">
-          <div class="break-control">
-            <button type="button" id="minusNormal" class="btn-round alt" aria-label="Remove a normal card">-</button>
-            <span>Normal</span>
-            <button type="button" id="plusNormal" class="btn-round" aria-label="Donate a normal card">+</button>
+        ${buildBreakChip(breaksPreview, ring, canControlTurn())}
+      </div>
+      <div class="donate-label-inline">
+        Normal Cards Donated
+        <span class="info-icon has-tooltip" id="normalCardsInfo"
+              data-interactive="1" tabindex="0" role="button"
+              aria-haspopup="dialog" aria-expanded="false"
+              aria-label="Normal Cards Donation Info">
+          ⓘ
+          <div class="tb-tooltip" role="tooltip" aria-hidden="true">
+            Each streak (5 cards) = 1 Tax Break
           </div>
-          <div class="break-control">
-            <button type="button" id="minusPower" class="btn-round alt" aria-label="Remove a power card">-</button>
-            <span>Power</span>
-            <button type="button" id="plusPower" class="btn-round" aria-label="Donate a power card">+</button>
-          </div>
+        </span>
+      </div>
+      <div class="donate-row buttons-row">
+        <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
+        <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
+        <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
+      </div>
+      <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
+      <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
+        <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
+        <div class="power-circle-container">
+          <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
         </div>
+        <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
       </div>
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
@@ -739,9 +762,12 @@ function bindDonationControls(){
       if(container){
         const prevBlocks = container.querySelectorAll('.progress-prev');
         prevBlocks.forEach(b=>b.classList.add('poof-out'));
+        const ring = activeCard.querySelector('#taxBreakRing');
+        if(ring) ring.querySelectorAll('.progress-prev').forEach(seg=>seg.classList.add('poof-out'));
         setTimeout(()=>{
           if(tookCharityThisTurn){
-            container.innerHTML = breakRingHtml(0, 0);
+            container.innerHTML = '<div class="donate-block-empty"></div>'.repeat(5);
+            if(ring) ring.innerHTML = breakRingHtml(0, 0);
           }
         },460);
       }
@@ -756,13 +782,15 @@ function bindDonationControls(){
 function updateDonationDynamic(){
   if(isShared() && !isLocalTurn()) return;
   const activeCard=document.querySelector('.player-card.active')||document;
-  const { blocks, breaksPreview } = computeDonationVisuals();
+  const { blocks, ring, breaksPreview } = computeDonationVisuals();
   const blocksContainer=activeCard.querySelector('#normalCardsContainer');
+  const ringEl=activeCard.querySelector('#taxBreakRing');
   if(blocksContainer && !tookCharityThisTurn){
     blocksContainer.innerHTML=blocks;
   } else if(blocksContainer && tookCharityThisTurn){
-    blocksContainer.innerHTML=breakRingHtml(0, 0);
+    blocksContainer.innerHTML='<div class="donate-block-empty"></div>'.repeat(5);
   }
+  if(ringEl) ringEl.innerHTML = tookCharityThisTurn ? breakRingHtml(0, 0) : ring;
   const powerCircle=activeCard.querySelector('#powerCircle');
   if(powerCircle){
     powerCircle.textContent=powerDonated;

@@ -742,6 +742,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   box-shadow:inset 0 0 0 2px #b38a54aa,0 2px 5px #0005;
 }
 .donate-block { background:var(--color-accent); }
+.donate-block.progress-new { background:#d9d9d9; box-shadow:inset 0 0 0 2px #aaa; }
 .donate-block-empty { background:#3a3329; opacity:0.25; box-shadow:none; }
 
 /* Poof animation for losing in-progress streak when Charity selected */
