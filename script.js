@@ -1208,8 +1208,26 @@ function watchTradeRow(row, onCenter){
 function bindPartnerClicks(row){
   if(!row || !row.classList.contains("trade-scroll")) return;
   row.querySelectorAll(".trade-player").forEach(el=>{
-    el.onclick = ()=> scrollTradeTo(row, el, true);
+    el.onclick = ()=>{
+      onTradePlayerCenter(el);
+      scrollTradeTo(row, el, false);
+    };
   });
+}
+function onTradePlayerCenter(el){
+  const row = document.getElementById("tradePlayerRow");
+  const idx = parseInt(el.dataset.opponent, 10);
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  if(!tradePartnerIndexes(me).includes(idx)) return;
+  if(idx === tradeOpponentIndex && el.classList.contains("is-center")) return;
+  tradeOpponentIndex = idx;
+  if(row) markTradeCenter(row, el);
+  refreshTradeDockLabels();
+}
+function watchTradePlayers(row){
+  if(!row || !row.classList.contains("trade-scroll") || row.dataset.watched === "1") return;
+  row.dataset.watched = "1";
+  watchTradeRow(row, onTradePlayerCenter);
 }
 function renderTradePartnerRow(){
   const row = document.getElementById("tradePlayerRow");
@@ -1230,12 +1248,24 @@ function renderTradePartnerRow(){
   const scrollClean = partners.length > 1
     && row.classList.contains("trade-scroll")
     && [...row.querySelectorAll(".trade-player")].map(el => el.dataset.opponent).join(",") === partners.map(String).join(",");
-  if((lockClean || scrollClean) && row.dataset.sig === sig) return;
+  if(lockClean){
+    row.dataset.sig = sig;
+    return;
+  }
+  if(scrollClean){
+    row.querySelectorAll(".trade-player").forEach(el=>{
+      el.classList.toggle("is-center", parseInt(el.dataset.opponent, 10) === tradeOpponentIndex);
+    });
+    row.dataset.sig = sig;
+    watchTradePlayers(row);
+    return;
+  }
   row.outerHTML = tradePartnerRowHtml(partners);
   const next = document.getElementById("tradePlayerRow");
   if(!next) return;
   next.dataset.sig = sig;
   bindPartnerClicks(next);
+  watchTradePlayers(next);
   if(!next.classList.contains("trade-scroll")) return;
   requestAnimationFrame(()=>{
     padTradeRow(next);
@@ -1290,17 +1320,8 @@ function bindTradeDock(){
     markTradeCenter(charRow, el);
     refreshTradeDockLabels();
   };
-  const syncPlayer = (el)=>{
-    const idx = parseInt(el.dataset.opponent, 10);
-    const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
-    if(!tradePartnerIndexes(me).includes(idx)) return;
-    if(idx === tradeOpponentIndex && el.classList.contains("is-center")) return;
-    tradeOpponentIndex = idx;
-    markTradeCenter(playerRow, el);
-    refreshTradeDockLabels();
-  };
   watchTradeRow(charRow, syncChar);
-  if(playerRow.classList.contains("trade-scroll")) watchTradeRow(playerRow, syncPlayer);
+  watchTradePlayers(playerRow);
   charRow.querySelectorAll(".trade-char").forEach(el=>{
     el.onclick = ()=> scrollTradeTo(charRow, el, true);
   });
