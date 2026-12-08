@@ -1619,22 +1619,66 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   filter: none;
   cursor: default;
 }
+#mainGameContainer:has(.own-sheet-row) {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 0 .7rem 1rem;
+}
+#mainGameContainer:has(.own-sheet-row) .session-bar,
+#mainGameContainer:has(.own-sheet-row) .property-stack-price-container,
+#mainGameContainer:has(.own-sheet-row) #endgameTaxesBtn {
+  width: 100%;
+  max-width: none;
+}
+#mainGameContainer:has(.own-sheet-row) .player-cards-scroll-container {
+  margin-top: .15rem;
+}
 .player-cards-row.own-sheet-row {
   overflow: visible;
   scroll-snap-type: none;
-  justify-content: center;
+  justify-content: stretch;
   width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  max-width: none;
+  margin: 0;
+  padding: 0 !important;
 }
-.own-sheet-row .player-card { cursor: default; }
+.own-sheet-row .player-card,
+.own-sheet-row .player-card.active,
 .own-sheet-row .player-card.turn-locked {
-  border-color: #3e3e3e;
-  box-shadow: var(--shadow-md), 0 0 6px #00000030;
-  background: var(--color-panel);
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   transform: none;
+  cursor: default;
+}
+.own-sheet-row .donate-row { width: 100%; }
+.own-sheet-row .normal-cards-container,
+.own-sheet-row .power-circle-container {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.own-sheet-row .donation-actions { width: 100%; }
+.own-sheet-row .donation-btn {
+  flex: 1 1 auto;
+  max-width: none;
+  width: 100%;
+}
+#mainGameContainer:has(.own-sheet-row) .psp-options {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: .35rem;
+  width: 100%;
+}
+#mainGameContainer:has(.own-sheet-row) .psp-box {
+  width: 100%;
+  height: 42px;
 }
 .trade-dock {
   width: 100%;
