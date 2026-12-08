@@ -3475,9 +3475,11 @@ function showSharedLobby(view){
       <div class="calculatorBox">
         <h2 class="lilita">Game code</h2>
         <p class="room-code-caption">Everyone else enters this code, or opens your invite link.</p>
-        <div class="room-code" id="lobbyCode">${escapeHtml(view.code)}</div>
-        <div class="shared-actions is-pair">
+        <div class="room-code-row">
+          <div class="room-code" id="lobbyCode">${escapeHtml(view.code)}</div>
           <button type="button" id="copyCodeBtn" class="btn-neutral styled-btn">Copy Code</button>
+        </div>
+        <div class="shared-actions">
           <button type="button" id="inviteBtn" class="btn-neutral styled-btn">Invite</button>
         </div>
         <p class="room-code-caption" id="lobbyOrderLabel">Order of play</p>
