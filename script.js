@@ -1346,7 +1346,7 @@ function renderOutstandingList(){
   const partners = tradePartnerIndexes(me);
   const groups = [];
   for(let i = 0; i < players.length; i++){
-    if(!partners.includes(i)) continue;
+    if(i === me) continue;
     const owed = [];
     const owedToMe = [];
     debtCategories.forEach(cat=>{
@@ -1354,7 +1354,7 @@ function renderOutstandingList(){
       if(!net) return;
       const row = { i, cat, net };
       if(net < 0) owed.push(row);
-      else owedToMe.push(row);
+      else if(partners.includes(i)) owedToMe.push(row);
     });
     if(!owed.length && !owedToMe.length) continue;
     groups.push({ name: escapeHtml(players[i].name), owed, owedToMe });
@@ -2941,6 +2941,8 @@ function ensureSharedClock(){
 function sharedEndTurn(){
   if(!isShared() || !isLocalTurn()) return;
   pendingBankruptcy = null;
+  const outstanding = document.getElementById("outstandingOverlay");
+  if(outstanding && outstanding.style.display === "flex") renderOutstandingList();
   syncTurnIndex();
   commitActivePlayerTurn();
   const me = players[currentPlayerIndex];
@@ -3093,6 +3095,8 @@ function applySharedTurn(view){
       updateTimerDisplays();
       updateSessionBar();
     }
+    const outstanding = document.getElementById("outstandingOverlay");
+    if(outstanding && outstanding.style.display === "flex") renderOutstandingList();
     ensureSharedClock();
     return;
   }
