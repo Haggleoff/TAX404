@@ -1940,9 +1940,9 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .bankruptcy-btn {
   width: 100%;
   margin-top: .8rem;
-  background: #5a2525;
-  color: #f5dede;
-  border: 2px solid #862d2d;
+  background: #4c2a86;
+  color: #f4e9ff;
+  border: 2px solid #8d5cc4;
   border-radius: 14px;
   padding: .7rem .8rem;
   font-family: var(--font-display);
@@ -1951,11 +1951,11 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   cursor: pointer;
 }
 .bankruptcy-btn:hover,
-.bankruptcy-btn:active { background: #7a3333; }
+.bankruptcy-btn:active { background: #5d369e; }
 .bankruptcy-btn:disabled {
   opacity: .4;
   cursor: default;
-  background: #5a2525;
+  background: #4c2a86;
 }
 .table-notice {
   position: fixed;
@@ -1965,9 +1965,9 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   width: min(420px, calc(100vw - 1.2rem));
   padding: .75rem .9rem;
   text-align: center;
-  background: #1c1c1c;
-  color: #f6e197;
-  border: 2px solid var(--color-accent);
+  background: #4c2a86;
+  color: #f4e9ff;
+  border: 2px solid #c9a6f0;
   border-radius: 14px;
   font-family: var(--font-display);
   letter-spacing: .03em;
