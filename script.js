@@ -2233,6 +2233,7 @@ function collectOutstandingDebtors(){
 }
 
 let settleNetTimer = null;
+let filingSent = false;
 function signedMoney(n){
   if(n > 0) return "+$" + n;
   if(n < 0) return "-$" + Math.abs(n);
@@ -2268,43 +2269,88 @@ function showOutstandingDebtsPopup(){
         ? `<strong>${signedMoney(r.net)}</strong>`
         : `<strong>Settled $0</strong>`;
     return `
-      <section class="settle-card">
+      <button type="button" class="settle-card" aria-pressed="false">
         <h4 class="settle-name">${escapeHtml(r.name)}</h4>
         <div class="settle-lines">
           <div class="settle-line"><span>I owe</span><span class="is-owe">${signedMoney(-r.owe)}</span></div>
           <div class="settle-line"><span>To receive</span><span class="is-get">${signedMoney(r.get)}</span></div>
         </div>
         <div class="settle-net ${netClass}" aria-live="polite">${netText}</div>
-      </section>`;
+        <div class="settle-paid">Paid</div>
+      </button>`;
   }).join("");
   const body = cards || '<p class="settle-empty">You have nothing to settle.</p>';
 
+  filingSent = false;
   msg.innerHTML = `
     <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Outstanding trades</h2>
-    <p style="font-size:1rem; line-height:1.3; margin:0 0 .75rem;">What you owe each player and what they owe you. These net out.</p>
+    <p style="font-size:1rem; line-height:1.3; margin:0 0 .75rem;">What you owe each player and what they owe you. These net out. Tap each card once that trade is paid.</p>
     <div class="outstanding-wrapper">${body}</div>`;
   btns.innerHTML = `
-    <button type="button" id="outstandingProceedBtn" class="styled-btn">Proceed to Filing</button>
-    <button type="button" id="outstandingCancelBtn" class="btn-neutral styled-btn">Cancel</button>`;
+    <button type="button" id="outstandingProceedBtn" class="styled-btn" disabled>Proceed to Filing</button>`;
   overlay.style.display='flex';
 
   const proceed = document.getElementById('outstandingProceedBtn');
-  const cancel  = document.getElementById('outstandingCancelBtn');
+  const cardEls = [...msg.querySelectorAll(".settle-card")];
+  function refreshProceed(){
+    if(filingSent){
+      proceed.disabled = true;
+      proceed.textContent = "Waiting for players...";
+      proceed.classList.add("is-waiting");
+      return;
+    }
+    proceed.classList.remove("is-waiting");
+    proceed.textContent = "Proceed to Filing";
+    proceed.disabled = cardEls.some(card => !card.classList.contains("is-paid"));
+  }
+  cardEls.forEach(card => {
+    card.addEventListener("click", () => {
+      if(card.classList.contains("is-paid")) return;
+      card.classList.add("is-paid");
+      card.setAttribute("aria-pressed", "true");
+      refreshProceed();
+    });
+  });
+  refreshProceed();
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(settleNetTimer) clearTimeout(settleNetTimer);
-  const reveal = ()=> msg.querySelectorAll(".settle-card").forEach(card=> card.classList.add("is-netted"));
+  const reveal = ()=> cardEls.forEach(card=> card.classList.add("is-netted"));
   if(reduce) reveal();
   else settleNetTimer = setTimeout(reveal, 1100);
   proceed.onclick = ()=>{
+    if(proceed.disabled || cardEls.some(card => !card.classList.contains("is-paid"))) return;
     if(settleNetTimer) clearTimeout(settleNetTimer);
-    if(isShared()) TaxSession.publishPhase("endgame");
-    else { overlay.style.display='none'; loadEndgame(); }
+    if(!isShared()){
+      overlay.style.display='none';
+      loadEndgame();
+      return;
+    }
+    filingSent = true;
+    refreshProceed();
+    TaxSession.voteFiling();
   };
-  cancel.onclick  = ()=>{
-    if(settleNetTimer) clearTimeout(settleNetTimer);
-    if(isShared()) TaxSession.publishPhase("playing");
-    else overlay.style.display='none';
-  };
+}
+function syncFiling(view){
+  if(!view || view.phase !== "settle") return;
+  const filing = view.filing;
+  if(filing && filing.closed) return;
+  const votes = (filing && filing.votes) || {};
+  const ids = (view.players || []).map(p => p && p.id).filter(Boolean);
+  if(filingSent && !votes[TaxSession.playerId]){
+    TaxSession.voteFiling();
+    return;
+  }
+  if(ids.length && ids.every(id => votes[id])){
+    TaxSession.publishPhase("endgame");
+    return;
+  }
+  const proceed = document.getElementById("outstandingProceedBtn");
+  if(proceed && votes[TaxSession.playerId]){
+    filingSent = true;
+    proceed.disabled = true;
+    proceed.textContent = "Waiting for players...";
+    proceed.classList.add("is-waiting");
+  }
 }
 
 /* ---------- Endgame Input Cap Helpers ---------- */
@@ -3730,6 +3776,10 @@ function onSharedUpdate(reason, view){
   if(view.phase !== sharedPhase){
     sharedPhase = view.phase;
     handleSharedPhase(view);
+    return;
+  }
+  if(view.phase === "settle" && (reason === "filing" || reason === "snapshot")){
+    syncFiling(view);
     return;
   }
   if(view.phase === "lobby"){

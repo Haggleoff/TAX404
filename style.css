@@ -908,13 +908,38 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   content:"✓"; position:absolute; top:50%; left:50%; transform:translate(-50%, -58%);
   font-size:14px; color:#232323; font-weight:bold;
 }
-.settle-card {
+.settle-card,
+.popupBox button.settle-card {
+  display:block;
+  width:100%;
   background:#2a2a2a;
   border:2px solid #3a3a3a;
   border-radius:14px;
   padding:.7rem .8rem .75rem;
-  margin-bottom:.7rem;
+  margin:0 0 .7rem;
+  color:#f1f1f1;
+  text-align:left;
+  cursor:pointer;
+  box-shadow:none;
+  font-size:1rem;
 }
+.popupBox button.settle-card:active,
+button.settle-card:active { background:#2a2a2a; transform:none; }
+.settle-card.is-paid,
+.popupBox button.settle-card.is-paid {
+  border-color:#8ee0a8;
+  box-shadow:0 0 0 2px #8ee0a833;
+  cursor:default;
+}
+.settle-paid {
+  display:none;
+  margin-top:.35rem;
+  text-align:center;
+  color:#8ee0a8;
+  font-family:var(--font-display);
+  letter-spacing:.4px;
+}
+.settle-card.is-paid .settle-paid { display:block; }
 .settle-name {
   margin:0 0 .4rem;
   color:#f1f1f1;
@@ -1349,6 +1374,14 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   text-shadow:none;
 }
 #outstandingProceedBtn:disabled:focus { outline:none; }
+#outstandingProceedBtn.is-waiting:disabled {
+  background:#313131 !important;
+  color:#f1f1f1 !important;
+  border:2px solid #3a3a3a;
+  opacity:1;
+  filter:none;
+  cursor:default;
+}
 
 /* ---------- Outstanding Debt QuickPad ---------- */
 #quickPadOverlay {

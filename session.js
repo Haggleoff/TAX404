@@ -331,7 +331,8 @@
       players: new Map(),
       debts: new Map(),
       notice: null,
-      endgame: null
+      endgame: null,
+      filing: null
     };
   }
 
@@ -412,7 +413,8 @@
         round: state.round,
         players: Array.from(state.players.values()),
         debts: Array.from(state.debts.values()),
-        endgame: copyGate(state.endgame)
+        endgame: copyGate(state.endgame),
+        filing: copyFiling(state.filing)
       };
     }
 
@@ -484,7 +486,8 @@
         debts: Array.from(state.debts.values()).map(function (d) { return Object.assign({}, d); }),
         round: state.round,
         notice: state.notice ? Object.assign({}, state.notice) : null,
-        endgame: copyGate(state.endgame)
+        endgame: copyGate(state.endgame),
+        filing: copyFiling(state.filing)
       };
     }
 
@@ -526,6 +529,7 @@
       (msg.players || []).forEach(mergePlayer);
       (msg.debts || []).forEach(mergeDebt);
       if (msg.endgame) mergeEndgame(msg.endgame);
+      if (msg.filing) mergeFiling(msg.filing);
       syncLobbySeats();
     }
 
@@ -571,6 +575,42 @@
         rev: Math.max(cur.rev || 0, next.rev || 0),
         closed: !!(cur.closed || next.closed)
       };
+      return true;
+    }
+
+    function copyFiling(f) {
+      if (!f) return null;
+      const votes = {};
+      const src = f.votes || {};
+      Object.keys(src).forEach(function (id) {
+        if (src[id]) votes[id] = true;
+      });
+      return { votes: votes, rev: f.rev || 0, closed: !!f.closed };
+    }
+
+    function mergeFiling(incoming) {
+      const next = copyFiling(incoming);
+      if (!next) return false;
+      const cur = state.filing;
+      if (!cur) {
+        state.filing = next;
+        return true;
+      }
+      state.filing = {
+        votes: Object.assign({}, cur.votes, next.votes),
+        rev: Math.max(cur.rev || 0, next.rev || 0),
+        closed: !!(cur.closed || next.closed)
+      };
+      return true;
+    }
+
+    function closeFiling() {
+      if (!state.filing || state.filing.closed) return false;
+      const next = copyFiling(state.filing);
+      next.closed = true;
+      next.rev = (state.filing.rev || 0) + 1;
+      state.filing = next;
+      send({ type: "filing", filing: copyFiling(next) });
       return true;
     }
 
@@ -658,7 +698,9 @@
       }
       if (msg.type === "phase") {
         if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) {
+          const prevPhase = state.phase && state.phase.v;
           state.phase = msg.phase;
+          if (msg.phase.v === "settle" && prevPhase !== "settle") state.filing = null;
           emit("phase");
         }
         return;
@@ -666,6 +708,11 @@
       if (msg.type === "endgame") {
         if (state.phase && state.phase.v !== "playing") return;
         if (mergeEndgame(msg.gate)) emit("endgame");
+        return;
+      }
+      if (msg.type === "filing") {
+        if (state.phase && state.phase.v !== "settle") return;
+        if (mergeFiling(msg.filing)) emit("filing");
         return;
       }
       if (msg.type === "price") {
@@ -739,6 +786,7 @@
           p.properties = null;
         });
         state.endgame = null;
+        state.filing = null;
         zeroSelf();
         emit("phase");
       }
@@ -927,9 +975,26 @@
 
     api.publishPhase = function (phaseName) {
       closeEndgame();
+      if (phaseName === "settle") state.filing = null;
+      else closeFiling();
       state.phase = { v: phaseName, rev: (state.phase.rev || 0) + 1 };
       send({ type: "phase", phase: state.phase });
       emit("phase");
+    };
+
+    api.voteFiling = function () {
+      if (!state.phase || state.phase.v !== "settle") return null;
+      if (state.filing && state.filing.closed) return null;
+      const cur = state.filing || { votes: {}, rev: 0, closed: false };
+      if (cur.votes[api.playerId]) return copyFiling(cur);
+      const next = copyFiling(cur);
+      next.votes[api.playerId] = true;
+      next.rev = (cur.rev || 0) + 1;
+      next.closed = false;
+      state.filing = next;
+      send({ type: "filing", filing: copyFiling(next) });
+      emit("filing");
+      return copyFiling(next);
     };
 
     api.voteEndgame = function () {
@@ -1014,6 +1079,7 @@
       state.seats = list.map(function (p) { return p.id; });
       state.seatsRev = (state.seatsRev || 0) + 1;
       state.endgame = null;
+      state.filing = null;
       state.phase = { v: "playing", rev: (state.phase.rev || 0) + 1 };
       state.ready = { v: false, rev: ((state.ready && state.ready.rev) || 0) + 1 };
       state.turn = {
@@ -1056,6 +1122,7 @@
       });
       state.turn = null;
       state.endgame = null;
+      state.filing = null;
       state.phase = { v: "lobby", rev: (state.phase.rev || 0) + 1 };
       state.players.forEach(function (p) { if (p && !p.left) zeroStats(p, p.id === api.playerId); });
       state.seats = playOrder().map(function (p) { return p.id; });
