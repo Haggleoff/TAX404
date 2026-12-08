@@ -414,13 +414,27 @@ function computeDonationVisuals(){
   const breaksPreview=(p.streaks||0)+(p.powerCards||0)+power+streaksThisTurn;
   return { blocks: breakRingHtml(gold, gray), breaksPreview, gold, gray };
 }
+function breakSegmentPath(i){
+  const cx = 100, cy = 118, r = 62;
+  const slot = Math.PI * 2 / 5;
+  const cap = 14 / r;
+  const visualGap = 0.16;
+  const sweep = slot - visualGap - cap * 2;
+  const a0 = -Math.PI / 2 + i * slot + visualGap / 2 + cap;
+  const a1 = a0 + sweep;
+  const x0 = cx + r * Math.cos(a0);
+  const y0 = cy + r * Math.sin(a0);
+  const x1 = cx + r * Math.cos(a1);
+  const y1 = cy + r * Math.sin(a1);
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
 function breakRingHtml(gold, gray){
   let html="";
   for(let i=0;i<5;i++){
     let kind="is-empty";
     if(i<gold) kind="is-prev progress-prev";
     else if(i<gold+gray) kind="is-now progress-new";
-    html += `<div class="tb-seg ${kind}" style="--i:${i}"></div>`;
+    html += `<path class="tb-seg ${kind}" d="${breakSegmentPath(i)}"></path>`;
   }
   return html;
 }
@@ -431,21 +445,20 @@ function buildBreakChip(value, ringHtml, interactive){
     : "";
   return `
     <div class="tb-chip${interactive ? " has-tooltip" : ""}" id="taxBreaksBadge" ${interactiveAttrs} aria-label="Tax breaks earned">
-      <svg class="tb-arc" viewBox="0 0 220 46" aria-hidden="true">
-        <defs><path id="tbArcTop${uid}" d="M16,40 C70,4 150,4 204,40"/></defs>
+      <svg class="tb-dial" viewBox="0 0 200 260" aria-hidden="true">
+        <defs>
+          <path id="tbArcTop${uid}" d="M24,34 Q100,2 176,34"/>
+          <path id="tbArcBot${uid}" d="M46,224 Q100,256 154,224"/>
+        </defs>
         <text class="tb-arc-text"><textPath href="#tbArcTop${uid}" startOffset="50%" text-anchor="middle">TAX BREAKS</textPath></text>
-      </svg>
-      <div class="tb-ring-wrap">
-        <div class="tb-ring" id="normalCardsContainer">${ringHtml}</div>
-        <div class="tb-core tb-value" id="taxBreaksValue">${value}</div>
-      </div>
-      <svg class="tb-arc tb-arc-bottom" viewBox="0 0 220 46" aria-hidden="true">
-        <defs><path id="tbArcBot${uid}" d="M28,8 C74,42 146,42 192,8"/></defs>
+        <g id="normalCardsContainer" class="tb-ring">${ringHtml}</g>
+        <circle class="tb-core" cx="100" cy="118" r="34"></circle>
+        <text class="tb-num tb-value" id="taxBreaksValue" x="100" y="122">${value}</text>
         <text class="tb-arc-text"><textPath href="#tbArcBot${uid}" startOffset="50%" text-anchor="middle">EARNED</textPath></text>
       </svg>
       ${ interactive ? `<div class="tb-tooltip" role="tooltip" id="taxBreaksTooltip" aria-hidden="true">
-               Five cards fill the ring and earn 1 tax break.<br>
-               Each Haggie counts as 1.
+               Five normal cards fill the ring and earn 1 tax break.<br>
+               Each power card counts as 1.
              </div>` : "" }
     </div>`;
 }
@@ -500,17 +513,19 @@ function buildActiveCardSection(p){
       ${buildPropertyStackPriceControl()}
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
-      ${buildBreakChip(breaksPreview, blocks, canControlTurn())}
-      <div class="break-controls">
-        <div class="break-control">
-          <button type="button" id="minusNormal" class="btn-round alt" aria-label="Remove a normal card">-</button>
-          <span>Cards</span>
-          <button type="button" id="plusNormal" class="btn-round" aria-label="Donate a normal card">+</button>
-        </div>
-        <div class="break-control">
-          <button type="button" id="minusPower" class="btn-round alt" aria-label="Remove a Haggie">-</button>
-          <span>Haggies</span>
-          <button type="button" id="plusPower" class="btn-round" aria-label="Donate a Haggie">+</button>
+      <div class="break-row">
+        ${buildBreakChip(breaksPreview, blocks, canControlTurn())}
+        <div class="break-controls">
+          <div class="break-control">
+            <button type="button" id="minusNormal" class="btn-round alt" aria-label="Remove a normal card">-</button>
+            <span>Normal</span>
+            <button type="button" id="plusNormal" class="btn-round" aria-label="Donate a normal card">+</button>
+          </div>
+          <div class="break-control">
+            <button type="button" id="minusPower" class="btn-round alt" aria-label="Remove a power card">-</button>
+            <span>Power</span>
+            <button type="button" id="plusPower" class="btn-round" aria-label="Donate a power card">+</button>
+          </div>
         </div>
       </div>
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
