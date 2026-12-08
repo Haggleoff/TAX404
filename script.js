@@ -1361,14 +1361,10 @@ function renderOutstandingList(){
       ${button}
     </div>`;
   };
-  const direction = (label, rows)=> rows.length
-    ? `<p class="outstanding-direction">${label}</p>${rows.map(rowHtml).join("")}`
-    : "";
   const body = groups.length ? groups.map(g=>`
     <section class="outstanding-player">
       <h4 class="outstanding-player-name">${g.name}</h4>
-      ${direction("I owe", g.owed)}
-      ${direction("Owes me", g.owedToMe)}
+      ${g.owed.concat(g.owedToMe).map(rowHtml).join("")}
     </section>`).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
   sheet.innerHTML = `
     <div class="outstanding-head">
