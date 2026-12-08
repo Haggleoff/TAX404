@@ -223,6 +223,16 @@ button,
 
 .btn-neutral { background:#313131; color:var(--color-fg); border:2px solid var(--color-border); }
 .btn-neutral:active { background:#3c3c3c; }
+.calculatorBox button#sharedFormBack {
+  background:#313131;
+  color:var(--color-fg);
+  border:2px solid #3a3a3a;
+  box-shadow:none;
+}
+.calculatorBox button#sharedFormBack:hover,
+.calculatorBox button#sharedFormBack:active {
+  background:#3c3c3c;
+}
 
 .btn-danger { background:#5a2525; color:#f5dede; border:2px solid #862d2d; }
 .btn-danger:active { background:#7a3333; }
