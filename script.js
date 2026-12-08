@@ -870,7 +870,7 @@ function publishPriceNotice(price){
     price: price
   };
   if(window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
-  else showTableNotice(tableNoticeText(notice), notice.id);
+  else showTableNotice(tableNoticeText(notice), notice.id, notice.kind);
 }
 
 function updatePSPVisuals(){
@@ -1417,7 +1417,7 @@ function rememberWipedDebt(playerId, name, otherId, cat, amount){
 function publishBankruptcyNotice(name, kind){
   const notice = { id: (kind || "bankruptcy") + "-" + Date.now(), name: name, kind: kind };
   if(isShared() && window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
-  else showTableNotice(tableNoticeText(notice), notice.id);
+  else showTableNotice(tableNoticeText(notice), notice.id, notice.kind);
 }
 function tableNoticeText(n){
   if(!n || !n.name) return "";
@@ -1465,7 +1465,7 @@ function undoBankruptcy(){
 }
 const seenNotices = {};
 let noticeTimer = null;
-function showTableNotice(text, id){
+function showTableNotice(text, id, kind){
   if(id && seenNotices[id]) return;
   if(id) seenNotices[id] = true;
   let el = document.getElementById("tableNotice");
@@ -1477,6 +1477,7 @@ function showTableNotice(text, id){
     el.onclick = hideTableNotice;
     document.body.appendChild(el);
   }
+  el.classList.toggle("is-price", kind === "price");
   el.textContent = text;
   el.classList.add("is-on");
   if(noticeTimer) clearTimeout(noticeTimer);
@@ -3593,7 +3594,7 @@ function onSharedUpdate(reason, view){
   if(reason === "notice"){
     const n = view.notice;
     const text = tableNoticeText(n);
-    if(text) showTableNotice(text, n.id);
+    if(text) showTableNotice(text, n.id, n.kind);
     return;
   }
   if(reason === "presence" || reason === "status"){

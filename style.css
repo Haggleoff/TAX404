@@ -2003,6 +2003,11 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   transition: transform .28s ease;
 }
 .table-notice.is-on { transform: translateX(-50%) translateY(0); }
+.table-notice.is-price {
+  background: var(--color-accent);
+  color: #232323;
+  border-color: #8a7048;
+}
 
 @media (max-width:480px){
   .qp-column { flex:0 0 300px; height:auto; }
