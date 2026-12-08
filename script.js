@@ -3600,10 +3600,10 @@ async function shareInviteLink(code){
   const btn = document.getElementById("inviteBtn");
   const link = inviteLink(code);
   if(navigator.share){
-    const data = { title: "Join my TAX404 game", text: "Join my TAX404 game", url: link };
+    const data = { title: "Join my Haggleoff game", text: "Join my Haggleoff game", url: link };
     const withUrl = navigator.canShare ? navigator.canShare(data) : false;
     try {
-      await navigator.share(withUrl ? data : { title: data.title, text: "Join my TAX404 game: " + link });
+      await navigator.share(withUrl ? data : { title: data.title, text: "Join my Haggleoff game: " + link });
       return;
     } catch(e) {
       if(e && e.name === "AbortError") return;
