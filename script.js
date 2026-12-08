@@ -457,7 +457,8 @@ function buildTaxBreaksHeader(value, interactive){
 /* ---------- Tax breaks badge ---------- */
 /* ---------- Debt Summary Bars ---------- */
 function debtTotalMarkup(label, n){
-  return `<span class="ds-label">${label}</span><span class="ds-num">${n}</span>`;
+  const sign = label === "Receivables" ? "+" : "-";
+  return `<span class="ds-label">${label}</span><span class="ds-num">${sign}$${n}</span>`;
 }
 function setDebtTotal(el, label, n){
   if(!el) return;
