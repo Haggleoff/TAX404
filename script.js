@@ -410,40 +410,47 @@ function computeDonationVisuals(){
     if(blocksToShow<prevLeft) prevLeft=blocksToShow;
   }
   const gold=prevLeft, gray=Math.max(0,blocksToShow-gold);
-  let blocks='';
-  for(let i=0;i<5;i++){
-    if(i<gold) blocks+='<div class="donate-block progress-prev"></div>';
-    else if(i<gold+gray) blocks+='<div class="donate-block progress-new" style="background:#d9d9d9;box-shadow:inset 0 0 0 2px #aaa;"></div>';
-    else blocks+='<div class="donate-block-empty"></div>';
-  }
   const streaksThisTurn=Math.floor((prev+donated)/5);
   const breaksPreview=(p.streaks||0)+(p.powerCards||0)+power+streaksThisTurn;
-  return { blocks, breaksPreview };
+  return { blocks: breakRingHtml(gold, gray), breaksPreview, gold, gray };
 }
-
-/* ---------- Tax breaks badge ---------- */
-function buildTaxBreaksBadge(value, interactive=false){
+function breakRingHtml(gold, gray){
+  let html="";
+  for(let i=0;i<5;i++){
+    let kind="is-empty";
+    if(i<gold) kind="is-prev progress-prev";
+    else if(i<gold+gray) kind="is-now progress-new";
+    html += `<div class="tb-seg ${kind}" style="--i:${i}"></div>`;
+  }
+  return html;
+}
+function buildBreakChip(value, ringHtml, interactive){
+  const uid = interactive ? "live" : "idle";
   const interactiveAttrs = interactive
     ? `data-interactive="1" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false"`
-    : '';
+    : "";
   return `
-    <div class="tax-breaks-badge inline${interactive?' has-tooltip':''}" id="taxBreaksBadge" ${interactiveAttrs} aria-label="Tax Breaks Earned">
-      <svg viewBox="0 0 100 100" class="tb-svg" role="img" focusable="false">
-        <defs><path id="tbCirclePath" d="M50,10 a40,40 0 1,1 -0.01,0" /></defs>
-        <text class="tb-text">
-          <textPath href="#tbCirclePath" startOffset="50%" textLength="251" lengthAdjust="spacingAndGlyphs">
-            TAX BREAKS EARNED TAX BREAKS EARNED
-          </textPath>
-        </text>
+    <div class="tb-chip${interactive ? " has-tooltip" : ""}" id="taxBreaksBadge" ${interactiveAttrs} aria-label="Tax breaks earned">
+      <svg class="tb-arc" viewBox="0 0 220 46" aria-hidden="true">
+        <defs><path id="tbArcTop${uid}" d="M16,40 C70,4 150,4 204,40"/></defs>
+        <text class="tb-arc-text"><textPath href="#tbArcTop${uid}" startOffset="50%" text-anchor="middle">TAX BREAKS</textPath></text>
       </svg>
-      <div class="tb-value" id="taxBreaksValue">${value}</div>
+      <div class="tb-ring-wrap">
+        <div class="tb-ring" id="normalCardsContainer">${ringHtml}</div>
+        <div class="tb-core tb-value" id="taxBreaksValue">${value}</div>
+      </div>
+      <svg class="tb-arc tb-arc-bottom" viewBox="0 0 220 46" aria-hidden="true">
+        <defs><path id="tbArcBot${uid}" d="M28,8 C74,42 146,42 192,8"/></defs>
+        <text class="tb-arc-text"><textPath href="#tbArcBot${uid}" startOffset="50%" text-anchor="middle">EARNED</textPath></text>
+      </svg>
       ${ interactive ? `<div class="tb-tooltip" role="tooltip" id="taxBreaksTooltip" aria-hidden="true">
-               Total Tax Breaks Earned.<br>
-               This lowers your taxes owed at the end of the game.
-             </div>` : '' }
+               Five cards fill the ring and earn 1 tax break.<br>
+               Each Haggie counts as 1.
+             </div>` : "" }
     </div>`;
 }
 
+/* ---------- Tax breaks badge ---------- */
 /* ---------- Debt Summary Bars ---------- */
 function debtTotalMarkup(label, n){
   return `<span class="ds-label">${label}</span><span class="ds-num">${n}</span>`;
@@ -473,36 +480,18 @@ function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverr
 }
 
 /* ---------- Player card sections ---------- */
-function buildInactiveNormalProgress(p){
-  const remainder = p.progress || 0;
-  let blocks='';
-  for(let i=0;i<5;i++){
-    blocks += i<remainder ? '<div class="donate-block"></div>' : '<div class="donate-block-empty"></div>';
-  }
-  return `<div class="normal-cards-container inactive-progress">${blocks}</div>`;
-}
 function buildInactiveCardSection(p, index){
   const breaksTotal = (p.streaks||0) + (p.powerCards||0);
   const debtBar = buildDebtSummaryBar(index,{interactive:false});
   return `
     <div class="donation-section inactive">
       ${debtBar}
-      <div class="donation-cluster">
-        ${buildTaxBreaksBadge(breaksTotal,false)}
-        <div class="donation-tracks">
-          <div class="inactive-progress-label">Normal Cards Progress</div>
-          <div class="donate-row static-row">
-            ${buildInactiveNormalProgress(p)}
-          </div>
-        </div>
-      </div>
+      ${buildBreakChip(breaksTotal, breakRingHtml(p.progress || 0, 0), false)}
     </div>
   `;
 }
 function buildActiveCardSection(p){
   const { blocks, breaksPreview } = computeDonationVisuals();
-  const live = canControlTurn() && (!isShared() || !p || !p.id || (players[currentPlayerIndex] && p.id === players[currentPlayerIndex].id));
-  const powerShown = live ? powerDonated : 0;
   const endTurn = (isShared() && isLocalTurn())
     ? `<div class="donation-actions" style="margin-top:.15rem;"><button type="button" id="endTurnBtn" class="donation-btn" data-variant="secondary">End Turn</button></div>`
     : "";
@@ -511,34 +500,17 @@ function buildActiveCardSection(p){
       ${buildPropertyStackPriceControl()}
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
-      <div class="donation-cluster">
-        ${buildTaxBreaksBadge(breaksPreview, canControlTurn())}
-        <div class="donation-tracks">
-          <div class="donate-label-inline">
-            Normal Cards Donated
-            <span class="info-icon has-tooltip" id="normalCardsInfo"
-                  data-interactive="1" tabindex="0" role="button"
-                  aria-haspopup="dialog" aria-expanded="false"
-                  aria-label="Normal Cards Donation Info">
-              ⓘ
-              <div class="tb-tooltip" role="tooltip" aria-hidden="true">
-                Each streak (5 cards) = 1 Tax Break
-              </div>
-            </span>
-          </div>
-          <div class="donate-row buttons-row">
-            <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
-            <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
-            <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
-          </div>
-          <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
-          <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
-            <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
-            <div class="power-circle-container">
-              <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
-            </div>
-            <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
-          </div>
+      ${buildBreakChip(breaksPreview, blocks, canControlTurn())}
+      <div class="break-controls">
+        <div class="break-control">
+          <button type="button" id="minusNormal" class="btn-round alt" aria-label="Remove a normal card">-</button>
+          <span>Cards</span>
+          <button type="button" id="plusNormal" class="btn-round" aria-label="Donate a normal card">+</button>
+        </div>
+        <div class="break-control">
+          <button type="button" id="minusPower" class="btn-round alt" aria-label="Remove a Haggie">-</button>
+          <span>Haggies</span>
+          <button type="button" id="plusPower" class="btn-round" aria-label="Donate a Haggie">+</button>
         </div>
       </div>
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
@@ -715,7 +687,7 @@ function bindDonationControls(){
         prevBlocks.forEach(b=>b.classList.add('poof-out'));
         setTimeout(()=>{
           if(tookCharityThisTurn){
-            container.innerHTML = '<div class="donate-block-empty"></div>'.repeat(5);
+            container.innerHTML = breakRingHtml(0, 0);
           }
         },460);
       }
@@ -735,7 +707,7 @@ function updateDonationDynamic(){
   if(blocksContainer && !tookCharityThisTurn){
     blocksContainer.innerHTML=blocks;
   } else if(blocksContainer && tookCharityThisTurn){
-    blocksContainer.innerHTML='<div class="donate-block-empty"></div>'.repeat(5);
+    blocksContainer.innerHTML=breakRingHtml(0, 0);
   }
   const powerCircle=activeCard.querySelector('#powerCircle');
   if(powerCircle){
@@ -2805,14 +2777,9 @@ function patchInactiveCard(i){
   if(!p) return;
   const badge = card.querySelector(".tb-value");
   if(badge) badge.textContent = String((p.streaks || 0) + (p.powerCards || 0));
-  const cont = card.querySelector(".normal-cards-container");
+  const cont = card.querySelector(".tb-ring");
   if(cont){
-    const remainder = p.progress || 0;
-    let blocks = "";
-    for(let k = 0; k < 5; k++){
-      blocks += k < remainder ? '<div class="donate-block"></div>' : '<div class="donate-block-empty"></div>';
-    }
-    cont.innerHTML = blocks;
+    cont.innerHTML = breakRingHtml(p.progress || 0, 0);
   }
 }
 function patchEndgameInputs(){

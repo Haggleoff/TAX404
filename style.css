@@ -406,6 +406,77 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   gap:0.55rem;
 }
 .donation-section.inactive { gap:0.5rem; }
+.tb-chip {
+  position:relative;
+  width:min(240px, 78%);
+  margin:.15rem auto .1rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.tb-arc { width:100%; height:42px; overflow:visible; display:block; }
+.tb-arc-bottom { height:38px; margin-top:-4px; }
+.tb-arc-text {
+  fill:#fff;
+  font-family:var(--font-display);
+  font-size:22px;
+  letter-spacing:1.5px;
+}
+.tb-ring-wrap {
+  position:relative;
+  width:168px;
+  height:168px;
+  margin:-6px 0;
+}
+.tb-ring { position:absolute; inset:0; }
+.tb-seg {
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(from calc(var(--i) * 72deg - 90deg), var(--seg, #2a2a2a) 0deg 56deg, transparent 56deg 72deg);
+  -webkit-mask:radial-gradient(circle, transparent 52%, #000 53%);
+  mask:radial-gradient(circle, transparent 52%, #000 53%);
+}
+.tb-seg.is-empty { --seg:#2c2c2c; }
+.tb-seg.is-prev { --seg:#d4af7f; }
+.tb-seg.is-now { --seg:#f3e0b0; }
+.tb-seg.poof-out { animation:poofOut .45s ease forwards; }
+.tb-core {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:86px;
+  height:86px;
+  transform:translate(-50%, -50%);
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 34%, #2c2c2c, #101010 72%);
+  box-shadow:0 0 0 7px #161616, inset 0 0 0 2px #333;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-display);
+  font-size:2.5rem;
+  color:#e8c98a;
+  z-index:2;
+  line-height:1;
+}
+.tb-chip.earned .tb-core { animation:tbValuePop .65s ease; }
+.break-controls {
+  width:100%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.55rem;
+  margin-top:.15rem;
+}
+.break-control {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45rem;
+  color:#eee;
+  font-family:var(--font-display);
+  letter-spacing:.3px;
+}
 .donation-cluster {
   width:100%;
   display:flex;
@@ -784,6 +855,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 
 /* Open state */
 .tax-breaks-badge.inline.tb-open .tb-tooltip,
+.tb-chip.tb-open .tb-tooltip,
 .info-icon.tb-open .tb-tooltip {
   opacity:1;
   pointer-events:auto;
