@@ -3091,7 +3091,6 @@ function sessionBarHtml(){
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
   return `
     <div class="session-bar" id="sessionBar">
-      <div class="session-code">${escapeHtml(TaxSession.code || "")}</div>
       <div class="session-meta">
         <span id="sessionTurnLabel"${(sharedScreen === "play" || sharedScreen === "booting") && mine ? ' class="is-yours"' : ""}>${turn}</span>
         <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
