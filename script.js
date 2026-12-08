@@ -2088,7 +2088,13 @@ let endgameConfirmOpen = false;
 let endgameWaitOpen = false;
 
 function endgameVoteMap(gate){
-  return (gate && gate.votes) || {};
+  const src = (gate && gate.votes) || {};
+  const out = {};
+  Object.keys(src).forEach(id => {
+    const vote = src[id];
+    if (vote === true || (vote && vote.in)) out[id] = true;
+  });
+  return out;
 }
 function endgameAllReady(view){
   const gate = view && view.endgame;
@@ -2137,14 +2143,14 @@ function showEndgameWaitPopup(view){
   }).join("");
   msg.innerHTML = `
     <h2 class="lilita" style="color:var(--color-accent);margin:0 0 .55rem;">Waiting for players...</h2>
-    <p style="font-size:1rem;line-height:1.35;margin:0 0 .75rem;">${readyCount} of ${playersNow.length} tapped Endgame Taxes. It starts when everyone has tapped.</p>
+    <p style="font-size:1rem;line-height:1.35;margin:0 0 .75rem;">${readyCount} of ${playersNow.length} tapped Endgame Taxes. It starts when everyone has tapped. Cancel takes only you off this request.</p>
     <ul class="endgame-wait-list">${rows}</ul>`;
   btns.style.display = "flex";
   btns.innerHTML = `<button type="button" id="endgameWaitCancel" class="btn-neutral styled-btn">Cancel</button>`;
   const cancel = document.getElementById("endgameWaitCancel");
   if(cancel) cancel.onclick = () => {
     endgameIntent = false;
-    TaxSession.closeEndgame();
+    TaxSession.withdrawEndgame();
   };
   overlay.style.display = "flex";
   endgameWaitOpen = true;

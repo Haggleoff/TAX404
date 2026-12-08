@@ -532,12 +532,27 @@
       syncLobbySeats();
     }
 
+    function copyVote(entry) {
+      if (entry === true) return { in: true, rev: 0 };
+      if (!entry || typeof entry !== "object") return null;
+      return { in: !!entry.in, rev: entry.rev || 0 };
+    }
+
+    function voteIn(entry) {
+      return !!(entry && entry.in);
+    }
+
+    function voteRev(entry) {
+      return entry && entry.rev ? entry.rev : 0;
+    }
+
     function copyGate(g) {
       if (!g || !g.id) return null;
       const votes = {};
       const src = g.votes || {};
       Object.keys(src).forEach(function (id) {
-        if (src[id]) votes[id] = true;
+        const vote = copyVote(src[id]);
+        if (vote) votes[id] = vote;
       });
       return {
         id: String(g.id),
@@ -564,7 +579,17 @@
         state.endgame = next;
         return true;
       }
-      const votes = Object.assign({}, cur.votes, next.votes);
+      const voteIds = {};
+      Object.keys(cur.votes || {}).forEach(function (id) { voteIds[id] = true; });
+      Object.keys(next.votes || {}).forEach(function (id) { voteIds[id] = true; });
+      const votes = {};
+      Object.keys(voteIds).forEach(function (id) {
+        const a = cur.votes[id];
+        const b = next.votes[id];
+        if (!a) votes[id] = b;
+        else if (!b) votes[id] = a;
+        else votes[id] = voteRev(b) >= voteRev(a) ? b : a;
+      });
       state.endgame = {
         id: cur.id,
         startedAt: Math.min(cur.startedAt || next.startedAt, next.startedAt || cur.startedAt),
@@ -1003,13 +1028,28 @@
       } else {
         gate = copyGate(gate);
       }
-      if (gate.votes[api.playerId]) return copyGate(gate);
-      gate.votes[api.playerId] = true;
+      const prev = gate.votes[api.playerId];
+      if (voteIn(prev)) return copyGate(gate);
+      gate.votes[api.playerId] = { in: true, rev: voteRev(prev) + 1 };
       gate.rev = (state.endgame && state.endgame.id === gate.id ? state.endgame.rev : 0) + 1;
       state.endgame = gate;
       send({ type: "endgame", gate: copyGate(gate) });
       emit("endgame");
       return copyGate(gate);
+    };
+
+    api.withdrawEndgame = function () {
+      if (!state.phase || state.phase.v !== "playing") return null;
+      if (!gateStillOpen(state.endgame)) return null;
+      const prev = state.endgame.votes[api.playerId];
+      if (!voteIn(prev)) return copyGate(state.endgame);
+      const next = copyGate(state.endgame);
+      next.votes[api.playerId] = { in: false, rev: voteRev(prev) + 1 };
+      next.rev = (state.endgame.rev || 0) + 1;
+      state.endgame = next;
+      send({ type: "endgame", gate: copyGate(next) });
+      emit("endgame");
+      return copyGate(next);
     };
 
     api.closeEndgame = function () {
