@@ -2013,6 +2013,24 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   margin-left:auto;
   flex:0 0 auto;
 }
+#startSharedBtn {
+  background:#1f5e30;
+  color:#e9ffe9;
+  border:2px solid #2f7d46;
+}
+#startSharedBtn:hover:not(:disabled),
+#startSharedBtn:active:not(:disabled) {
+  background:#2f7d46;
+}
+#leaveLobbyBtn {
+  background:#5a2525;
+  color:#f5dede;
+  border:2px solid #862d2d;
+}
+#leaveLobbyBtn:hover,
+#leaveLobbyBtn:active {
+  background:#7a3333;
+}
 .calculatorBox button.lobby-move {
   width:2.35rem;
   height:2.35rem;
