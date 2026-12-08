@@ -1337,6 +1337,7 @@ function renderOutstandingList(){
       if(net) rows.push({ i, cat, net });
     });
   }
+  const owe = aggregateTotals(me).owe;
   const body = rows.length ? rows.map(r=>{
     const label = r.net > 0 ? "Settle" : "Repay";
     const kind = r.net > 0 ? "owe" : "get";
@@ -1360,14 +1361,63 @@ function renderOutstandingList(){
       <h3 class="lilita">Outstanding trades</h3>
       <button type="button" id="outstandingClose" class="btn-neutral styled-btn">Done</button>
     </div>
-    <div class="outstanding-list">${body}</div>`;
+    <div class="outstanding-list">${body}</div>
+    <button type="button" id="fileBankruptcyBtn" class="bankruptcy-btn"${owe > 0 ? "" : " disabled"}>File Bankruptcy</button>`;
   const closeBtn = document.getElementById("outstandingClose");
   if(closeBtn) closeBtn.onclick = closeOutstanding;
+  const bankruptcyBtn = document.getElementById("fileBankruptcyBtn");
+  if(bankruptcyBtn) bankruptcyBtn.onclick = fileBankruptcy;
   sheet.querySelectorAll(".outstanding-row button").forEach(btn=>{
     btn.onclick = ()=>{
       applyTrade(me, parseInt(btn.dataset.opponent, 10), btn.dataset.cat, btn.dataset.action);
     };
   });
+}
+function fileBankruptcy(){
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const p = players[me];
+  if(!p) return;
+  if(aggregateTotals(me).owe <= 0) return;
+  for(let i = 0; i < players.length; i++){
+    if(i === me) continue;
+    debtCategories.forEach(cat=>{
+      if((debts[me][i][cat] || 0) > 0){
+        debts[me][i][cat] = 0;
+        publishDebtCell(me, i, cat);
+      }
+    });
+  }
+  refreshOverviewOnly();
+  const notice = {
+    id: (p.id || "local") + "-" + Date.now(),
+    name: p.name || "A player",
+    kind: "bankruptcy"
+  };
+  if(isShared() && window.TaxSession && TaxSession.publishNotice) TaxSession.publishNotice(notice);
+  else showTableNotice(notice.name + " filed Bankruptcy", notice.id);
+}
+const seenNotices = {};
+let noticeTimer = null;
+function showTableNotice(text, id){
+  if(id && seenNotices[id]) return;
+  if(id) seenNotices[id] = true;
+  let el = document.getElementById("tableNotice");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "tableNotice";
+    el.className = "table-notice";
+    el.setAttribute("role", "status");
+    el.onclick = hideTableNotice;
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.classList.add("is-on");
+  if(noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(hideTableNotice, 5200);
+}
+function hideTableNotice(){
+  const el = document.getElementById("tableNotice");
+  if(el) el.classList.remove("is-on");
 }
 function showOutstandingTrades(){
   if(players.length < 2) return;
@@ -3472,6 +3522,11 @@ function handleSharedPhase(view){
 }
 function onSharedUpdate(reason, view){
   if(!view) return;
+  if(reason === "notice"){
+    const n = view.notice;
+    if(n && n.kind === "bankruptcy" && n.name) showTableNotice(n.name + " filed Bankruptcy", n.id);
+    return;
+  }
   if(reason === "presence" || reason === "status"){
     updateSessionBar();
     if(sharedScreen === "lobby") updateLobbyList(view);

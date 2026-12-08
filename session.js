@@ -328,7 +328,8 @@
       ready: { v: false, rev: 0 },
       round: 0,
       players: new Map(),
-      debts: new Map()
+      debts: new Map(),
+      notice: null
     };
   }
 
@@ -478,7 +479,8 @@
         seats: state.seats.slice(),
         players: players,
         debts: Array.from(state.debts.values()).map(function (d) { return Object.assign({}, d); }),
-        round: state.round
+        round: state.round,
+        notice: state.notice ? Object.assign({}, state.notice) : null
       };
     }
 
@@ -585,6 +587,13 @@
       if (msg.type === "debt") {
         mergeDebt(msg.cell);
         emit("debt");
+        return;
+      }
+      if (msg.type === "notice") {
+        if (!msg.notice || !msg.notice.id) return;
+        if (state.notice && state.notice.id === msg.notice.id) return;
+        state.notice = msg.notice;
+        emit("notice");
         return;
       }
       if (msg.type === "phase") {
@@ -810,6 +819,13 @@
       syncLobbySeats();
       emit("player");
       return next;
+    };
+
+    api.publishNotice = function (notice) {
+      if (!notice || !notice.id) return;
+      state.notice = notice;
+      send({ type: "notice", notice: notice });
+      emit("notice");
     };
 
     api.publishDebt = function (aId, bId, cat, netFromA) {

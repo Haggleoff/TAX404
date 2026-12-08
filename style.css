@@ -1937,6 +1937,45 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 }
 .outstanding-row .trade-btn { flex: 0 0 auto; min-width: 92px; font-size: .85rem; padding: .5rem .35rem; }
 .outstanding-empty { text-align: center; color: #d0d0d0; margin: .8rem 0 .4rem; }
+.bankruptcy-btn {
+  width: 100%;
+  margin-top: .8rem;
+  background: #5a2525;
+  color: #f5dede;
+  border: 2px solid #862d2d;
+  border-radius: 14px;
+  padding: .7rem .8rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: .3px;
+  cursor: pointer;
+}
+.bankruptcy-btn:hover,
+.bankruptcy-btn:active { background: #7a3333; }
+.bankruptcy-btn:disabled {
+  opacity: .4;
+  cursor: default;
+  background: #5a2525;
+}
+.table-notice {
+  position: fixed;
+  top: .55rem;
+  left: 50%;
+  z-index: 2600;
+  width: min(420px, calc(100vw - 1.2rem));
+  padding: .75rem .9rem;
+  text-align: center;
+  background: #1c1c1c;
+  color: #f6e197;
+  border: 2px solid var(--color-accent);
+  border-radius: 14px;
+  font-family: var(--font-display);
+  letter-spacing: .03em;
+  box-shadow: 0 10px 28px #000c;
+  transform: translateX(-50%) translateY(-150%);
+  transition: transform .28s ease;
+}
+.table-notice.is-on { transform: translateX(-50%) translateY(0); }
 
 @media (max-width:480px){
   .qp-column { flex:0 0 300px; height:auto; }
