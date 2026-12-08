@@ -601,10 +601,20 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 .debt-summary-bar.debt-trade-bar:active .trade-seg { filter:brightness(.92); }
 .debt-summary-bar.debt-trade-bar .trade-seg .ds-owe,
 .debt-summary-bar.debt-trade-bar .trade-seg .ds-collect {
-  font-size:.85rem;
-  letter-spacing:.4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.05rem;
+  font-size:.68rem;
+  letter-spacing:.15px;
   text-shadow:0 1px 0 #0009;
   color:#fff;
+  white-space:normal;
+}
+.debt-summary-bar.debt-trade-bar .ds-num {
+  font-size:1.15rem;
+  letter-spacing:.2px;
+  line-height:1;
 }
 .debt-summary-bar.debt-trade-bar.passive .trade-seg .ds-owe,
 .debt-summary-bar.debt-trade-bar.passive .trade-seg .ds-collect {

@@ -449,22 +449,29 @@ function buildTaxBreaksBadge(value, interactive=false){
 }
 
 /* ---------- Debt Summary Bars ---------- */
+function debtTotalMarkup(label, n){
+  return `<span class="ds-label">${label}</span><span class="ds-num">${n}</span>`;
+}
+function setDebtTotal(el, label, n){
+  if(!el) return;
+  el.innerHTML = debtTotalMarkup(label, n);
+}
 function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverride=null } = {}){
   const { owe, collect } = aggregateTotals(idx);
-  const labelOwe = `Owe: ${owe}`;
-  const labelCollect = `Get: ${collect}`;
   const idAttr = idOverride ? ` id="${idOverride}"` : (interactive ? ' id="debtSummaryBar"' : '');
+  const oweHtml = debtTotalMarkup("Payables", owe);
+  const collectHtml = debtTotalMarkup("Receivables", collect);
   if(interactive){
     return `
-        <div class="debt-summary-bar debt-trade-bar"${idAttr} role="button" tabindex="0" aria-label="Outstanding trades">
-        <div class="trade-seg seg-owe"><span class="ds-owe">${labelOwe}</span></div>
-        <div class="trade-seg seg-collect"><span class="ds-collect">${labelCollect}</span></div>
+        <div class="debt-summary-bar debt-trade-bar"${idAttr} role="button" tabindex="0" aria-label="Payables and receivables">
+        <div class="trade-seg seg-owe"><span class="ds-owe">${oweHtml}</span></div>
+        <div class="trade-seg seg-collect"><span class="ds-collect">${collectHtml}</span></div>
       </div>`;
   } else {
     return `
-      <div class="debt-summary-bar debt-trade-bar passive"${idAttr} aria-label="Outstanding debts summary (view only)">
-        <div class="trade-seg seg-owe"><span class="ds-owe">${labelOwe}</span></div>
-        <div class="trade-seg seg-collect"><span class="ds-collect">${labelCollect}</span></div>
+      <div class="debt-summary-bar debt-trade-bar passive"${idAttr} aria-label="Payables and receivables">
+        <div class="trade-seg seg-owe"><span class="ds-owe">${oweHtml}</span></div>
+        <div class="trade-seg seg-collect"><span class="ds-collect">${collectHtml}</span></div>
       </div>`;
   }
 }
@@ -1039,8 +1046,8 @@ function refreshOverviewOnly(){
     const { owe, collect } = aggregateTotals(isShared() ? sheetPlayerIndex() : currentPlayerIndex);
     const oweSpan=bar.querySelector('.ds-owe');
     const collectSpan=bar.querySelector('.ds-collect');
-    if(oweSpan) oweSpan.textContent=`Owe: ${owe}`;
-    if(collectSpan) collectSpan.textContent=`Get: ${collect}`;
+    setDebtTotal(oweSpan, "Payables", owe);
+    setDebtTotal(collectSpan, "Receivables", collect);
   }
 
   document.querySelectorAll('.player-card').forEach(card=>{
@@ -1051,8 +1058,8 @@ function refreshOverviewOnly(){
       const { owe, collect } = aggregateTotals(idx);
       const oweSpan = passiveBar.querySelector('.ds-owe');
       const collectSpan = passiveBar.querySelector('.ds-collect');
-      if(oweSpan) oweSpan.textContent=`Owe: ${owe}`;
-      if(collectSpan) collectSpan.textContent=`Get: ${collect}`;
+      setDebtTotal(oweSpan, "Payables", owe);
+      setDebtTotal(collectSpan, "Receivables", collect);
     }
   });
 
@@ -1676,8 +1683,8 @@ function updateQuickPadTotals(){
   const { owe, collect } = aggregateTotals(sheetPlayerIndex());
   const oweSpan=bar.querySelector('.ds-owe');
   const collectSpan=bar.querySelector('.ds-collect');
-  if(oweSpan) oweSpan.textContent=`Owe: ${owe}`;
-  if(collectSpan) collectSpan.textContent=`Get: ${collect}`;
+  setDebtTotal(oweSpan, "Payables", owe);
+  setDebtTotal(collectSpan, "Receivables", collect);
   updateClearDebtsButtonState();
 }
 
