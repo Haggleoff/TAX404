@@ -1329,18 +1329,25 @@ function renderOutstandingList(){
   syncTurnIndex();
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   const partners = tradePartnerIndexes(me);
-  const rows = [];
+  const groups = [];
   for(let i = 0; i < players.length; i++){
     if(!partners.includes(i)) continue;
+    const owed = [];
+    const owedToMe = [];
     debtCategories.forEach(cat=>{
       const net = getNetDebtValue(me, i, cat);
-      if(net) rows.push({ i, cat, net });
+      if(!net) return;
+      const row = { i, cat, net };
+      if(net < 0) owed.push(row);
+      else owedToMe.push(row);
     });
+    const name = escapeHtml(players[i].name);
+    if(owed.length) groups.push({ heading: "I owe " + name, rows: owed });
+    if(owedToMe.length) groups.push({ heading: name + " owes me", rows: owedToMe });
   }
   const owe = aggregateTotals(me).owe;
-  const body = rows.length ? rows.map(r=>{
+  const rowHtml = (r)=>{
     const label = r.net > 0 ? "Settle" : "Repay";
-    const kind = r.net > 0 ? "owe" : "get";
     const action = r.net > 0 ? "owe" : "get";
     const count = Math.abs(r.net);
     const button = partners.includes(r.i)
@@ -1350,12 +1357,16 @@ function renderOutstandingList(){
       <img src="${getImageName(r.cat)}" alt="">
       <div class="outstanding-copy">
         <strong>${escapeHtml(r.cat)}</strong>
-        <span>with ${escapeHtml(players[r.i].name)}</span>
       </div>
       <span class="outstanding-count">${count}</span>
       ${button}
     </div>`;
-  }).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
+  };
+  const body = groups.length ? groups.map(g=>`
+    <section class="outstanding-player">
+      <h4 class="outstanding-player-name">${g.heading}</h4>
+      ${g.rows.map(rowHtml).join("")}
+    </section>`).join("") : '<p class="outstanding-empty">No outstanding trades.</p>';
   sheet.innerHTML = `
     <div class="outstanding-head">
       <h3 class="lilita">Outstanding trades</h3>

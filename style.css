@@ -1916,6 +1916,18 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 }
 .outstanding-head h3 { margin: 0; color: var(--color-accent); font-size: 1.25rem; }
 .outstanding-head .styled-btn { width: auto; padding: .4rem .7rem; }
+.outstanding-player { margin-top: .75rem; }
+.outstanding-player:first-child { margin-top: .2rem; }
+.outstanding-player-name {
+  margin: 0;
+  padding: .15rem 0 .35rem;
+  border-bottom: 2px solid #3a3a3a;
+  color: #f1f1f1;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: normal;
+  letter-spacing: .3px;
+}
 .outstanding-row {
   display: flex;
   align-items: center;
