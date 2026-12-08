@@ -1367,6 +1367,7 @@ function renderOutstandingList(){
     const label = r.net > 0 ? "Settle" : "Repay";
     const action = r.net > 0 ? "owe" : "get";
     const count = Math.abs(r.net);
+    const signed = r.net > 0 ? "+" + count : "-" + count;
     const button = partners.includes(r.i)
       ? `<button type="button" class="trade-btn ${tradeButtonClass(label)}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
       : "";
@@ -1375,7 +1376,7 @@ function renderOutstandingList(){
       <div class="outstanding-copy">
         <strong>${escapeHtml(r.cat)}</strong>
       </div>
-      <span class="outstanding-count">${count}</span>
+      <span class="outstanding-count ${r.net > 0 ? "is-plus" : "is-minus"}" aria-label="${r.net > 0 ? "plus" : "minus"} ${count}">${signed}</span>
       ${button}
     </div>`;
   };

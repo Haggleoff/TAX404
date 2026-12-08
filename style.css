@@ -2088,6 +2088,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   font-size: 1.25rem;
   color: var(--color-accent);
 }
+.outstanding-count.is-minus { color: #f0a0a0; }
+.outstanding-count.is-plus { color: #8ee0a8; }
 .outstanding-row .trade-btn { flex: 0 0 auto; min-width: 92px; font-size: .85rem; padding: .5rem .35rem; }
 .outstanding-empty { text-align: center; color: #d0d0d0; margin: .8rem 0 .4rem; }
 .bankruptcy-btn {
