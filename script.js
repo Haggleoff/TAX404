@@ -2124,15 +2124,25 @@ function endgameAllReady(view){
 }
 function paintEndgameButton(view){
   const btn = document.getElementById("endgameTaxesBtn");
-  if(!btn) return;
+  const quit = document.getElementById("quitBtn");
+  if(!btn && !quit) return;
   const current = view || (isShared() && window.TaxSession ? TaxSession.view() : null);
   const gate = current && current.endgame;
   const waiting = !!(isShared() && gate && !gate.closed && endgameVoteMap(gate)[TaxSession.playerId]);
-  btn.textContent = waiting ? "Waiting for players..." : "Endgame Taxes";
-  btn.disabled = waiting;
-  btn.classList.toggle("is-waiting", waiting);
-  if(waiting) btn.setAttribute("aria-disabled", "true");
-  else btn.removeAttribute("aria-disabled");
+  if(btn){
+    btn.textContent = waiting ? "Waiting for players..." : "Endgame Taxes";
+    btn.disabled = waiting;
+    btn.classList.toggle("is-waiting", waiting);
+    if(waiting) btn.setAttribute("aria-disabled", "true");
+    else btn.removeAttribute("aria-disabled");
+  }
+  if(quit){
+    quit.textContent = "Quit";
+    quit.disabled = waiting;
+    quit.classList.toggle("is-waiting", waiting);
+    if(waiting) quit.setAttribute("aria-disabled", "true");
+    else quit.removeAttribute("aria-disabled");
+  }
 }
 function dismissEndgameWait(){
   if(!endgameWaitOpen) return;
@@ -3165,12 +3175,21 @@ function syncBrandDock(){
   const turnWrap = document.getElementById("dockTurn");
   if(flip) flip.hidden = !sharedPlay;
   if(turnWrap) turnWrap.hidden = !sharedPlay;
+  const onTurn = sharedPlay && sharedScreen === "play" && isLocalTurn();
   const endBtn = document.getElementById("endTurnBtn");
   if(endBtn){
-    endBtn.hidden = !(sharedPlay && isLocalTurn());
+    endBtn.hidden = !onTurn;
     if(!endBtn.dataset.bound){
       endBtn.dataset.bound = "1";
       endBtn.onclick = sharedEndTurn;
+    }
+  }
+  const quit = document.getElementById("quitBtn");
+  if(quit){
+    quit.hidden = !(sharedScreen === "play" && isShared() && !isLocalTurn());
+    if(!quit.dataset.bound){
+      quit.dataset.bound = "1";
+      quit.onclick = showEndgame;
     }
   }
   syncPauseChrome();

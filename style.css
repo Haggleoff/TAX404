@@ -779,19 +779,39 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   border:2px solid #3a3a3a;
   box-shadow:none;
 }
-#playDock #endTurnBtn {
+#playDock #endTurnBtn,
+#playDock #quitBtn {
   pointer-events:auto;
   flex:0 0 auto;
   width:auto;
+  min-width:4.7rem;
   max-width:none;
   margin:0;
   padding:.4rem .55rem;
   font-size:.78rem;
   line-height:1.05;
   white-space:nowrap;
+  text-align:center;
   border-radius:var(--radius-xl);
 }
-#endTurnBtn[hidden] { display:none !important; }
+#endTurnBtn[hidden],
+#quitBtn[hidden] { display:none !important; }
+#quitBtn {
+  background:#5a2525;
+  color:#f5dede;
+  border:2px solid #862d2d;
+  box-shadow:none;
+}
+#quitBtn:active { background:#7a3333; }
+#quitBtn.is-waiting:disabled {
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+  opacity:1;
+  filter:none;
+  cursor:default;
+  transform:none;
+}
 #endTurnBtn:hover,
 #endTurnBtn:active {
   background:#3c3c3c;
