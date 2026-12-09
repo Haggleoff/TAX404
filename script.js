@@ -3173,13 +3173,13 @@ function bindPauseMenu(){
   }
 }
 function syncBrandDock(){
-  const mark = document.getElementById("brandMark");
   const play = document.getElementById("playDock");
+  const dock = document.getElementById("brandDock");
   const timer = document.getElementById("playerTimer");
-  if(!mark || !play || !timer) return;
+  if(!play || !timer) return;
   const playing = gameTimerVisible();
-  mark.hidden = playing;
   play.hidden = !playing;
+  if(dock) dock.hidden = !playing;
   document.body.classList.toggle("is-playing", playing);
   const sharedPlay = playing && isShared();
   play.classList.toggle("is-timer-only", playing && !sharedPlay);

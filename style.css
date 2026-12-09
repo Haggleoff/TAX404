@@ -146,7 +146,6 @@ body {
   padding-top:var(--safe-top);
   padding-left:var(--safe-left);
   padding-right:var(--safe-right);
-  padding-bottom:calc(11rem + var(--safe-bottom));
 }
 
 body.modal-open { overflow:hidden; touch-action:none; }
@@ -200,7 +199,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
 }
 #dockTurn[hidden] { display:none !important; }
 body.game-started #siteFooter { display:none; }
-body.game-started #mainGameContainer { padding-top:2.7rem; }
+body.game-started #siteHeader { margin-top:3rem; }
 #pauseSheet { gap:.85rem; }
 #pauseSheet h2 { margin:0; color:var(--color-accent); text-align:center; }
 #pauseSheet #endgameTaxesBtn,
@@ -219,6 +218,7 @@ body.game-started #mainGameContainer { padding-top:2.7rem; }
   font-size:.82rem;
   line-height:1.4;
 }
+#siteHeader { text-align:center; margin:1.2rem 0 0.4rem; }
 #brandDock {
   position:fixed;
   left:0;
@@ -232,14 +232,7 @@ body.game-started #mainGameContainer { padding-top:2.7rem; }
   pointer-events:none;
   background:linear-gradient(to top, #232323 68%, rgba(35,35,35,0));
 }
-#brandMark {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  pointer-events:none;
-}
-#brandMark[hidden],
+#brandDock[hidden],
 #playDock[hidden],
 #playerTimer[hidden] { display:none !important; }
 #playDock {
@@ -269,10 +262,11 @@ body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
   display:inline-block;
+  margin-bottom:.55rem;
 }
 #siteLogo {
   width:168px; height:84px; object-fit:contain; display:block;
-  margin:0 auto; border-radius:var(--radius-xl);
+  margin:0; border-radius:var(--radius-xl);
 }
 #taxLogoText {
   position:absolute;
@@ -289,9 +283,9 @@ body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
   text-shadow:0 0 6px #d4af7f55;
 }
 #headerTagline {
-  margin:.1rem 0 0;
+  margin:0 0 0.4rem;
   font-style:italic;
-  font-size:.92rem;
+  font-size:1rem;
   color:#d9d9d9;
   letter-spacing:.4px;
 }
