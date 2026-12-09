@@ -143,7 +143,7 @@ body {
   -webkit-font-smoothing:antialiased;
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
-  padding-top:var(--safe-top);
+  padding-top:calc(8.2rem + var(--safe-top));
   padding-left:var(--safe-left);
   padding-right:var(--safe-right);
 }
@@ -162,56 +162,37 @@ body.modal-open { overflow:hidden; touch-action:none; }
   font-weight:normal !important;
 }
 
-.pause-btn {
-  position:fixed;
-  top:calc(1.7rem + var(--safe-top));
-  left:calc(.65rem + var(--safe-left));
-  z-index:40;
-  margin:0;
-  padding:.4rem .7rem;
-  background:#313131;
-  color:#f1f1f1;
-  border:2px solid #3a3a3a;
-  border-radius:12px;
-  font-size:.85rem;
-  line-height:1;
-  box-shadow:none;
-}
-.pause-btn:active { background:#3c3c3c; transform:translateY(1px); }
-.pause-btn[hidden] { display:none !important; }
 #dockTurn {
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  margin:-.15rem 0 .2rem;
+  margin:.15rem 0 .05rem;
   pointer-events:none;
   text-align:center;
-  color:#e6e6e6;
-  font-size:.92rem;
-  line-height:1.1;
+  color:#fff;
+  font-family:var(--font-display);
+  font-size:1.55rem;
+  letter-spacing:.04em;
+  line-height:1;
+  text-shadow:0 0 10px #000;
 }
 #dockTurn[hidden] { display:none !important; }
-body.game-started #siteFooter { display:none; }
-#pauseSheet { gap:.85rem; }
-#pauseSheet h2 { margin:0; color:var(--color-accent); text-align:center; }
-#pauseSheet #endgameTaxesBtn,
-#pauseSheet #pauseClose { width:100%; }
-.popupBox button#pauseClose {
-  background:#313131;
-  color:#f1f1f1;
-  border:2px solid #3a3a3a;
-}
-.popupBox button#pauseClose:active { background:#3c3c3c; }
-#pauseSheet #endgameTaxesBtn[hidden] { display:none !important; }
-#pauseLegal {
+body.game-started { padding-top:calc(8.6rem + var(--safe-top)); }
+body.game-started #siteFooter,
+body.game-started #headerTagline { display:none; }
+#siteHeader {
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:40;
   margin:0;
+  padding:calc(.35rem + var(--safe-top)) 1rem .45rem;
   text-align:center;
-  color:#888;
-  font-size:.82rem;
-  line-height:1.4;
+  pointer-events:none;
+  background:linear-gradient(to bottom, #232323 92%, rgba(35,35,35,0));
 }
-#siteHeader { text-align:center; margin:.45rem 0 0.2rem; }
 #brandDock {
   position:fixed;
   left:0;

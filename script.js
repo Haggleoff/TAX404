@@ -3124,53 +3124,8 @@ function gameHasStarted(){
   if(isShared()) return sharedScreen === "play" || sharedScreen === "booting" || sharedScreen === "endgame" || sharedScreen === "results" || sharedScreen === "thanks";
   return !!document.querySelector("#playerCardsRow .player-card, #coins_0, .fr2-wrapper, .exit-screen-wrapper");
 }
-function endgameActionVisible(){
-  if(isShared()) return sharedScreen === "play";
-  return !!document.querySelector("#playerCardsRow .player-card");
-}
-function closePauseMenu(){
-  const menu = document.getElementById("pauseMenu");
-  if(menu) menu.style.display = "none";
-}
-function openPauseMenu(){
-  const menu = document.getElementById("pauseMenu");
-  if(!menu) return;
-  const taxes = document.getElementById("endgameTaxesBtn");
-  if(taxes) taxes.hidden = !endgameActionVisible();
-  paintEndgameButton();
-  menu.style.display = "flex";
-}
-function syncPauseChrome(){
-  const started = gameHasStarted();
-  document.body.classList.toggle("game-started", started);
-  const btn = document.getElementById("pauseBtn");
-  if(btn) btn.hidden = !started;
-  if(!started) closePauseMenu();
-}
-function bindPauseMenu(){
-  const btn = document.getElementById("pauseBtn");
-  const close = document.getElementById("pauseClose");
-  const menu = document.getElementById("pauseMenu");
-  const taxes = document.getElementById("endgameTaxesBtn");
-  if(btn && !btn.dataset.bound){
-    btn.dataset.bound = "1";
-    btn.onclick = openPauseMenu;
-  }
-  if(close && !close.dataset.bound){
-    close.dataset.bound = "1";
-    close.onclick = closePauseMenu;
-  }
-  if(menu && !menu.dataset.bound){
-    menu.dataset.bound = "1";
-    menu.onclick = (e)=>{ if(e.target === menu) closePauseMenu(); };
-  }
-  if(taxes && !taxes.dataset.bound){
-    taxes.dataset.bound = "1";
-    taxes.onclick = ()=>{
-      closePauseMenu();
-      showEndgame();
-    };
-  }
+function syncGameChrome(){
+  document.body.classList.toggle("game-started", gameHasStarted());
 }
 function syncBrandDock(){
   const play = document.getElementById("playDock");
@@ -3204,7 +3159,7 @@ function syncBrandDock(){
       quit.onclick = showEndgame;
     }
   }
-  syncPauseChrome();
+  syncGameChrome();
   if(!playing) return;
   timer.textContent = timeLeft;
   const locked = isShared() && !isLocalTurn();
@@ -4159,8 +4114,7 @@ async function rejoinSharedGame(){
 }
 function initSharedEntry(){
   if(window.TaxSession) TaxSession.onUpdate = onSharedUpdate;
-  bindPauseMenu();
-  syncPauseChrome();
+  syncGameChrome();
 }
 initSharedEntry();
 
