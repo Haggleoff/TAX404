@@ -286,9 +286,16 @@ body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
   color:#d9d9d9;
   letter-spacing:.4px;
 }
-#playerTimer.dock-timer {
+#playDock .dock-right {
   grid-column:3;
   justify-self:end;
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+  pointer-events:none;
+}
+#playDock.is-timer-only .dock-right { grid-column:1; justify-self:center; }
+#playerTimer.dock-timer {
   pointer-events:auto;
   margin:0;
   min-width:3.2rem;
@@ -764,6 +771,19 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   border:2px solid #3a3a3a;
   box-shadow:none;
 }
+#playDock #endTurnBtn {
+  pointer-events:auto;
+  flex:0 0 auto;
+  width:auto;
+  max-width:none;
+  margin:0;
+  padding:.4rem .55rem;
+  font-size:.78rem;
+  line-height:1.05;
+  white-space:nowrap;
+  border-radius:var(--radius-xl);
+}
+#endTurnBtn[hidden] { display:none !important; }
 #endTurnBtn:hover,
 #endTurnBtn:active {
   background:#3c3c3c;

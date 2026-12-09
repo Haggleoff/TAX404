@@ -498,9 +498,6 @@ function buildInactiveCardSection(p, index){
 function buildActiveCardSection(p){
   const { blocks, breaksPreview } = computeDonationVisuals();
   const powerShown = canControlTurn() ? powerDonated : 0;
-  const endTurn = (isShared() && isLocalTurn())
-    ? `<div class="donation-actions" style="margin-top:.15rem;"><button type="button" id="endTurnBtn" class="donation-btn" data-variant="secondary">End Turn</button></div>`
-    : "";
   return `
     <div class="donation-section">
       ${buildPropertyStackPriceControl()}
@@ -535,7 +532,6 @@ function buildActiveCardSection(p){
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
       </div>
-      ${endTurn}
     </div>`;
 }
 
@@ -691,9 +687,6 @@ function bindDonationControls(){
   if(plusN)  plusN.onclick =()=>{ if(!plusN.disabled && (normalDonated+tempProgress)<20){ normalDonated++; updateDonationDynamic(); } };
   if(minusP) minusP.onclick=()=>{ if(!minusP.disabled && powerDonated>0){ powerDonated--; updateDonationDynamic(); } };
   if(plusP) plusP.onclick =()=>{ if(!plusP.disabled && powerDonated<20){ powerDonated++; updateDonationDynamic(); } };
-
-  const endTurnBtn = activeCard.querySelector('#endTurnBtn');
-  if(endTurnBtn) endTurnBtn.onclick = sharedEndTurn;
 
   if(charity) charity.onclick=()=>{
     const wasCharity = tookCharityThisTurn;
@@ -3172,6 +3165,14 @@ function syncBrandDock(){
   const turnWrap = document.getElementById("dockTurn");
   if(flip) flip.hidden = !sharedPlay;
   if(turnWrap) turnWrap.hidden = !sharedPlay;
+  const endBtn = document.getElementById("endTurnBtn");
+  if(endBtn){
+    endBtn.hidden = !(sharedPlay && isLocalTurn());
+    if(!endBtn.dataset.bound){
+      endBtn.dataset.bound = "1";
+      endBtn.onclick = sharedEndTurn;
+    }
+  }
   syncPauseChrome();
   if(!playing) return;
   timer.textContent = timeLeft;
