@@ -2150,7 +2150,7 @@ function paintEndgameButton(view){
     else btn.removeAttribute("aria-disabled");
   }
   if(quit){
-    quit.textContent = "Quit";
+    quit.textContent = "Endgame";
     quit.disabled = waiting;
     quit.classList.toggle("is-waiting", waiting);
     if(waiting) quit.setAttribute("aria-disabled", "true");
