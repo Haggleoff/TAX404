@@ -163,6 +163,43 @@ body.modal-open { overflow:hidden; touch-action:none; }
   font-weight:normal !important;
 }
 
+.pause-btn {
+  position:fixed;
+  top:calc(.55rem + var(--safe-top));
+  left:calc(.65rem + var(--safe-left));
+  z-index:40;
+  margin:0;
+  padding:.4rem .7rem;
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+  border-radius:12px;
+  font-size:.85rem;
+  line-height:1;
+  box-shadow:none;
+}
+.pause-btn:active { background:#3c3c3c; transform:translateY(1px); }
+.pause-btn[hidden] { display:none !important; }
+body.game-started #siteFooter { display:none; }
+body.game-started #mainGameContainer { padding-top:2.7rem; }
+#pauseSheet { gap:.85rem; }
+#pauseSheet h2 { margin:0; color:var(--color-accent); text-align:center; }
+#pauseSheet #endgameTaxesBtn,
+#pauseSheet #pauseClose { width:100%; }
+.popupBox button#pauseClose {
+  background:#313131;
+  color:#f1f1f1;
+  border:2px solid #3a3a3a;
+}
+.popupBox button#pauseClose:active { background:#3c3c3c; }
+#pauseSheet #endgameTaxesBtn[hidden] { display:none !important; }
+#pauseLegal {
+  margin:0;
+  text-align:center;
+  color:#888;
+  font-size:.82rem;
+  line-height:1.4;
+}
 #brandDock {
   position:fixed;
   left:0;

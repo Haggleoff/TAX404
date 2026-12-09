@@ -946,13 +946,11 @@ function renderOwnSheet(rebuild){
     ${sessionBarHtml()}
     <div class="player-cards-scroll-container">
       <div class="player-cards-row own-sheet-row" id="playerCardsRow">${cardHtml}</div>
-    </div>
-    <div style="text-align:center;margin:1.2rem auto 0;">
-      <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
     </div>`;
   bindSessionBar();
   bindOwnSheet();
   paintEndgameButton();
+  syncBrandDock();
 }
 function showPlayerCards(){
   ensureSheetElements();
@@ -980,9 +978,7 @@ function showPlayerCards(){
       <div class="player-cards-scroll-container">
         <div class="player-cards-row" id="playerCardsRow">${html}</div>
       </div>
-      <div style="text-align:center;margin:1.2rem auto 0;">
-        <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
-      </div>`;
+      `;
   }
   bindSessionBar();
   setPlayerRowEdgePadding();
@@ -3109,6 +3105,58 @@ function gameTimerVisible(){
   if(isShared()) return sharedScreen === "play" || sharedScreen === "booting";
   return !!document.querySelector("#playerCardsRow .player-card");
 }
+function gameHasStarted(){
+  if(isShared()) return sharedScreen === "play" || sharedScreen === "booting" || sharedScreen === "endgame" || sharedScreen === "results" || sharedScreen === "thanks";
+  return !!document.querySelector("#playerCardsRow .player-card, #coins_0, .fr2-wrapper, .exit-screen-wrapper");
+}
+function endgameActionVisible(){
+  if(isShared()) return sharedScreen === "play";
+  return !!document.querySelector("#playerCardsRow .player-card");
+}
+function closePauseMenu(){
+  const menu = document.getElementById("pauseMenu");
+  if(menu) menu.style.display = "none";
+}
+function openPauseMenu(){
+  const menu = document.getElementById("pauseMenu");
+  if(!menu) return;
+  const taxes = document.getElementById("endgameTaxesBtn");
+  if(taxes) taxes.hidden = !endgameActionVisible();
+  paintEndgameButton();
+  menu.style.display = "flex";
+}
+function syncPauseChrome(){
+  const started = gameHasStarted();
+  document.body.classList.toggle("game-started", started);
+  const btn = document.getElementById("pauseBtn");
+  if(btn) btn.hidden = !started;
+  if(!started) closePauseMenu();
+}
+function bindPauseMenu(){
+  const btn = document.getElementById("pauseBtn");
+  const close = document.getElementById("pauseClose");
+  const menu = document.getElementById("pauseMenu");
+  const taxes = document.getElementById("endgameTaxesBtn");
+  if(btn && !btn.dataset.bound){
+    btn.dataset.bound = "1";
+    btn.onclick = openPauseMenu;
+  }
+  if(close && !close.dataset.bound){
+    close.dataset.bound = "1";
+    close.onclick = closePauseMenu;
+  }
+  if(menu && !menu.dataset.bound){
+    menu.dataset.bound = "1";
+    menu.onclick = (e)=>{ if(e.target === menu) closePauseMenu(); };
+  }
+  if(taxes && !taxes.dataset.bound){
+    taxes.dataset.bound = "1";
+    taxes.onclick = ()=>{
+      closePauseMenu();
+      showEndgame();
+    };
+  }
+}
 function syncBrandDock(){
   const mark = document.getElementById("brandMark");
   const play = document.getElementById("playDock");
@@ -3124,6 +3172,7 @@ function syncBrandDock(){
   const turnWrap = document.getElementById("dockTurn");
   if(flip) flip.hidden = !sharedPlay;
   if(turnWrap) turnWrap.hidden = !sharedPlay;
+  syncPauseChrome();
   if(!playing) return;
   timer.textContent = timeLeft;
   const locked = isShared() && !isLocalTurn();
@@ -4080,6 +4129,8 @@ async function rejoinSharedGame(){
 }
 function initSharedEntry(){
   if(window.TaxSession) TaxSession.onUpdate = onSharedUpdate;
+  bindPauseMenu();
+  syncPauseChrome();
 }
 initSharedEntry();
 
