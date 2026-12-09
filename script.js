@@ -485,13 +485,23 @@ function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverr
 }
 
 /* ---------- Player card sections ---------- */
+function playerSheetCard(name, inner){
+  const label = escapeHtml(name || "Player");
+  return `
+    <section class="player-sheet-card" aria-label="${label}">
+      <h2 class="player-sheet-name">${label}</h2>
+      ${inner}
+    </section>`;
+}
 function buildInactiveCardSection(p, index){
   const breaksTotal = (p.streaks||0) + (p.powerCards||0);
   const debtBar = buildDebtSummaryBar(index,{interactive:false});
   return `
     <div class="donation-section inactive">
-      ${debtBar}
-      ${buildTaxBreaksHeader(breaksTotal, false)}
+      ${playerSheetCard(p && p.name, `
+        ${debtBar}
+        ${buildTaxBreaksHeader(breaksTotal, false)}
+      `)}
     </div>
   `;
 }
@@ -501,6 +511,7 @@ function buildActiveCardSection(p){
   return `
     <div class="donation-section">
       ${buildPropertyStackPriceControl()}
+      ${playerSheetCard(p && p.name, `
       ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
@@ -532,6 +543,7 @@ function buildActiveCardSection(p){
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
       </div>
+      `)}
     </div>`;
 }
 
