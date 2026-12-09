@@ -3248,7 +3248,8 @@ function applyFlipFlop(id){
   if(!isShared() || sharedScreen !== "play") return;
   const target = players.find(p => p && p.id === id);
   if(!target) return;
-  if(isLocalTurn()){
+  const wasMyTurn = isLocalTurn();
+  if(wasMyTurn){
     pendingBankruptcy = null;
     syncTurnIndex();
     commitActivePlayerTurn();
@@ -3262,6 +3263,7 @@ function applyFlipFlop(id){
   }
   const res = TaxSession.flipFlop(id);
   if(!res || !res.ok) return;
+  if(wasMyTurn && target.id === TaxSession.playerId) updateDonationDynamic();
   const actor = players.find(p => p && p.id === TaxSession.playerId);
   TaxSession.publishNotice({
     id: "flip-" + TaxSession.playerId + "-" + Date.now(),
