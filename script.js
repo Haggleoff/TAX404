@@ -1467,6 +1467,7 @@ function fileBankruptcy(){
   const p = players[me];
   if(!p) return;
   if(aggregateTotals(me).owe <= 0) return;
+  pendingBankruptcy = null;
   let wiped = false;
   for(let i = 0; i < players.length; i++){
     if(i === me || !players[i] || !players[i].id) continue;
