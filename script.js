@@ -512,7 +512,6 @@ function buildActiveCardSection(p){
     <div class="donation-section">
       ${buildPropertyStackPriceControl()}
       ${playerSheetCard(p && p.name, `
-      ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
       <div class="donate-label-inline">
@@ -1044,7 +1043,17 @@ function setupCardScrollSync(){
 }
 
 /* ---------- Debt summary refresh ---------- */
+function paintDockDebts(){
+  const pay = document.getElementById("dockPayablesNum");
+  const rec = document.getElementById("dockReceivablesNum");
+  if(!pay || !rec) return;
+  const idx = players.length ? (isShared() ? sheetPlayerIndex() : currentPlayerIndex) : -1;
+  const totals = idx >= 0 ? aggregateTotals(idx) : { owe: 0, collect: 0 };
+  pay.textContent = (totals.owe ? "-" : "") + totals.owe;
+  rec.textContent = (totals.collect ? "+" : "") + totals.collect;
+}
 function refreshOverviewOnly(){
+  paintDockDebts();
   const bar=document.getElementById('debtSummaryBar');
   if(bar){
     const { owe, collect } = aggregateTotals(isShared() ? sheetPlayerIndex() : currentPlayerIndex);
@@ -3160,6 +3169,13 @@ function syncBrandDock(){
       quit.onclick = showEndgame;
     }
   }
+  ["payablesBtn", "receivablesBtn"].forEach(id => {
+    const btn = document.getElementById(id);
+    if(!btn || btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.onclick = showOutstandingTrades;
+  });
+  if(playing) paintDockDebts();
   syncGameChrome();
   if(!playing) return;
   timer.textContent = timeLeft;

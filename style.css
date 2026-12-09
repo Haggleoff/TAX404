@@ -211,9 +211,9 @@ body.game-started #headerTagline { display:none; }
 #playerTimer[hidden] { display:none !important; }
 #playDock {
   display:grid;
-  grid-template-columns:1fr auto 1fr;
+  grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;
   align-items:center;
-  gap:.35rem .6rem;
+  column-gap:.35rem;
   width:min(760px, 100%);
   pointer-events:none;
 }
@@ -229,9 +229,53 @@ body.game-started #headerTagline { display:none; }
   white-space:nowrap;
   box-shadow:none;
 }
-#playDock.is-timer-only { grid-template-columns:1fr; }
-#playDock.is-timer-only .dock-timer { grid-column:1; justify-self:center; }
+#playDock .dock-debt {
+  pointer-events:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  padding:.22rem .4rem .16rem;
+  border:none;
+  border-radius:var(--radius-lg);
+  color:#fff;
+  font-family:var(--font-display);
+  line-height:1.05;
+  cursor:pointer;
+  user-select:none;
+}
+#playDock #payablesBtn {
+  grid-column:2;
+  justify-self:end;
+  background:linear-gradient(135deg,#5a2525 0%, #7a3333 100%);
+  box-shadow:inset 0 0 0 2px #862d2d55;
+}
+#playDock #receivablesBtn {
+  grid-column:4;
+  justify-self:start;
+  background:linear-gradient(135deg,#1f5e30 0%, #2f7d46 100%);
+  box-shadow:inset 0 0 0 2px #2f7d4655;
+}
+#playDock .dock-debt .ds-label {
+  font-size:.58rem;
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+#playDock .dock-debt .ds-num {
+  font-size:1.05rem;
+  letter-spacing:.02em;
+  line-height:1;
+}
+#playDock .dock-debt:active { filter:brightness(.92); }
+#playDock.is-timer-only { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+#playDock.is-timer-only .session-flip,
 #playDock.is-timer-only .dock-right { display:none !important; }
+#playDock.is-timer-only #payablesBtn { grid-column:1; }
+#playDock.is-timer-only .dock-timer { grid-column:2; justify-self:center; }
+#playDock.is-timer-only #receivablesBtn { grid-column:3; }
 body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
@@ -264,7 +308,7 @@ body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
   letter-spacing:.4px;
 }
 #playDock .dock-right {
-  grid-column:3;
+  grid-column:5;
   justify-self:end;
   display:flex;
   align-items:center;
@@ -272,7 +316,7 @@ body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
   pointer-events:none;
 }
 #playerTimer.dock-timer {
-  grid-column:2;
+  grid-column:3;
   justify-self:center;
   pointer-events:auto;
   margin:0;
