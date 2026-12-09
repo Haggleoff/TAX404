@@ -2091,8 +2091,7 @@ function startTimer(){
   },1000);
 }
 function updateTimerDisplays(){
-  const activeTimer=document.getElementById('playerTimer');
-  if(activeTimer) activeTimer.textContent=timeLeft;
+  syncBrandDock();
   const quickPadTimer=document.getElementById('quickPadTimerDisplay');
   if(quickPadTimer) quickPadTimer.textContent=timeLeft;
   const sheetTimer=document.getElementById('debtSheetTimerDisplay');
@@ -2563,6 +2562,7 @@ function loadEndgame(){
       propsEl.addEventListener('blur',()=>{ clampProperties(i); rememberEndgameEntry(i); });
     }
   });
+  syncBrandDock();
 }
 
 /* ---------- Tax Helpers ---------- */
@@ -2760,6 +2760,7 @@ function calculateFinalTaxes(){
       TaxSession.publishPhase("results");
     }
   }
+  syncBrandDock();
 }
 
 function showTaxBreakdown(i){ openFinalDetailSheet(i); }
@@ -2873,6 +2874,7 @@ function exitToSetup(){
         </div>`;
       bindSessionBar();
       document.getElementById('playAgainBtn').onclick=restorePlayerNamesAndSetup;
+      syncBrandDock();
     }
     return;
   }
@@ -3104,11 +3106,25 @@ function sessionBarHtml(){
     </div>`;
 }
 function sessionBarSide(){
-  if(sharedScreen === "play" || sharedScreen === "booting"){
-    const locked = isLocalTurn() ? "" : " turn-locked";
-    return `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
-  }
+  if(sharedScreen === "play" || sharedScreen === "booting") return "";
   return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
+}
+function gameTimerVisible(){
+  if(isShared()) return sharedScreen === "play" || sharedScreen === "booting";
+  return !!document.querySelector("#playerCardsRow .player-card");
+}
+function syncBrandDock(){
+  const mark = document.getElementById("brandMark");
+  const timer = document.getElementById("playerTimer");
+  if(!mark || !timer) return;
+  const playing = gameTimerVisible();
+  mark.hidden = playing;
+  timer.hidden = !playing;
+  if(!playing) return;
+  timer.textContent = timeLeft;
+  const locked = isShared() && !isLocalTurn();
+  timer.classList.toggle("turn-locked", locked);
+  timer.onclick = locked ? null : handleTimerClick;
 }
 function updateSessionBar(){
   if(!isShared()) return;
@@ -3132,11 +3148,7 @@ function updateSessionBar(){
     linkEl.hidden = live;
     linkEl.classList.toggle("pending", !live);
   }
-  const timerEl = document.getElementById("playerTimer");
-  if(timerEl){
-    timerEl.textContent = timeLeft;
-    timerEl.classList.toggle("turn-locked", !isLocalTurn());
-  }
+  syncBrandDock();
 }
 function bindSessionBar(){
   const btn = document.getElementById("sessionLeaveBtn");
@@ -3461,6 +3473,7 @@ function bootSharedGame(view){
     return;
   }
   sharedScreen = "booting";
+  syncBrandDock();
   showTableSetupPopup();
 }
 function removeLobbyPlayer(id){
@@ -3587,6 +3600,7 @@ function showSharedLobby(view){
     };
   }
   updateLobbyList(view);
+  syncBrandDock();
 }
 function leaveSharedSession(){
   const inGame = sharedScreen === "play" || sharedScreen === "booting" || sharedScreen === "endgame" || sharedScreen === "results" || sharedScreen === "thanks";
@@ -3637,6 +3651,7 @@ function showSharedChooser(){
         <button type="button" id="sharedRejoinBtn" class="btn-neutral styled-btn" style="display:none;">Rejoin</button>
       </div>
     </div>`;
+  syncBrandDock();
   document.getElementById("sharedCreatePick").onclick = ()=> showSharedNameForm("create");
   document.getElementById("sharedJoinPick").onclick = ()=> showSharedNameForm("join");
   const rejoinBtn = document.getElementById("sharedRejoinBtn");

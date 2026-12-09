@@ -146,6 +146,7 @@ body {
   padding-top:var(--safe-top);
   padding-left:var(--safe-left);
   padding-right:var(--safe-right);
+  padding-bottom:calc(11rem + var(--safe-bottom));
 }
 
 body.modal-open { overflow:hidden; touch-action:none; }
@@ -162,15 +163,35 @@ body.modal-open { overflow:hidden; touch-action:none; }
   font-weight:normal !important;
 }
 
-#siteHeader { text-align:center; margin:1.2rem 0 0.4rem; }
+#brandDock {
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:30;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  padding:1.8rem 1rem calc(.4rem + var(--safe-bottom));
+  pointer-events:none;
+  background:linear-gradient(to top, #232323 68%, rgba(35,35,35,0));
+}
+#brandMark {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  pointer-events:none;
+}
+#brandMark[hidden],
+#playerTimer[hidden] { display:none !important; }
 .brand-lockup {
   position:relative;
   display:inline-block;
-  margin-bottom:.55rem;
 }
 #siteLogo {
   width:168px; height:84px; object-fit:contain; display:block;
-  margin:0; border-radius:var(--radius-xl);
+  margin:0 auto; border-radius:var(--radius-xl);
 }
 #taxLogoText {
   position:absolute;
@@ -187,11 +208,29 @@ body.modal-open { overflow:hidden; touch-action:none; }
   text-shadow:0 0 6px #d4af7f55;
 }
 #headerTagline {
-  margin:0 0 0.4rem;
+  margin:.1rem 0 0;
   font-style:italic;
-  font-size:1rem;
+  font-size:.92rem;
   color:#d9d9d9;
   letter-spacing:.4px;
+}
+#playerTimer.dock-timer {
+  pointer-events:auto;
+  margin:0 0 .7rem;
+  min-width:3.2rem;
+  text-align:center;
+  font-family:var(--font-display);
+  font-size:3rem;
+  line-height:1;
+  color:#fff;
+  letter-spacing:1px;
+  cursor:pointer;
+  user-select:none;
+  text-shadow:0 0 8px #000;
+}
+#playerTimer.dock-timer.turn-locked {
+  cursor:default;
+  pointer-events:none;
 }
 
 @keyframes flicker {
