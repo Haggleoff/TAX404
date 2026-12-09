@@ -264,6 +264,7 @@ body.game-started #mainGameContainer { padding-top:2.7rem; }
 }
 #playDock.is-timer-only { grid-template-columns:1fr; }
 #playDock.is-timer-only .dock-timer { grid-column:1; justify-self:center; }
+#playDock.is-timer-only .dock-right { display:none !important; }
 body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
@@ -302,8 +303,9 @@ body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
   gap:.4rem;
   pointer-events:none;
 }
-#playDock.is-timer-only .dock-right { grid-column:1; justify-self:center; }
 #playerTimer.dock-timer {
+  grid-column:2;
+  justify-self:center;
   pointer-events:auto;
   margin:0;
   min-width:3.2rem;
