@@ -211,41 +211,38 @@ body.game-started #headerTagline { display:none; }
 #playerTimer[hidden] { display:none !important; }
 #playDock {
   display:grid;
-  grid-template-columns:minmax(0,1fr) 4.25rem minmax(0,1fr);
-  grid-template-areas:
-    "flip . end"
-    "pay timer recv";
+  grid-template-columns:4.75rem minmax(0,1fr) 4.15rem minmax(0,1fr) 4.75rem;
   align-items:center;
-  column-gap:.45rem;
-  row-gap:.28rem;
+  column-gap:.22rem;
   width:min(760px, 100%);
   pointer-events:none;
 }
 #playDock .session-flip {
-  grid-area:flip;
-  justify-self:start;
+  grid-column:1;
+  justify-self:stretch;
   pointer-events:auto;
-  width:auto;
+  width:100%;
   margin:0;
-  padding:.4rem .55rem !important;
-  font-size:.78rem !important;
+  padding:.4rem .2rem !important;
+  font-size:.72rem !important;
   line-height:1.05;
   white-space:nowrap;
+  text-align:center;
   box-shadow:none;
 }
 #playDock .dock-debt {
   pointer-events:auto;
   display:flex;
-  flex-direction:row;
+  flex-direction:column;
   align-items:center;
-  justify-content:space-between;
+  justify-content:center;
   width:100%;
-  height:2.7rem;
+  height:3rem;
   box-sizing:border-box;
   margin:0;
-  padding:0 .7rem;
+  padding:.14rem .1rem .1rem;
   border:2px solid transparent;
-  border-radius:14px;
+  border-radius:12px;
   color:#fff;
   font-family:var(--font-display);
   line-height:1;
@@ -254,40 +251,40 @@ body.game-started #headerTagline { display:none; }
   box-shadow:0 2px 0 #0006;
 }
 #playDock #payablesBtn {
-  grid-area:pay;
+  grid-column:2;
   background:#642c2c;
   border-color:#b55252;
   color:#fff4f4;
 }
 #playDock #receivablesBtn {
-  grid-area:recv;
-  flex-direction:row-reverse;
+  grid-column:4;
   background:#1b6234;
   border-color:#3ea864;
   color:#f3fff6;
 }
 #playDock .dock-debt .ds-label {
-  font-size:.82rem;
-  letter-spacing:.03em;
+  max-width:100%;
+  font-size:.58rem;
+  letter-spacing:0;
   line-height:1;
   white-space:nowrap;
 }
 #playDock .dock-debt .ds-num {
-  flex:0 0 2.3rem;
-  font-size:1.28rem;
+  margin-top:.12rem;
+  font-size:1.15rem;
   letter-spacing:0;
   line-height:1;
-  text-align:center;
   font-variant-numeric:tabular-nums;
 }
 #playDock #payablesBtn:active { background:#7a3838; }
 #playDock #receivablesBtn:active { background:#247a42; }
-#playDock.is-timer-only {
-  grid-template-areas:"pay timer recv";
-}
+#playDock.is-timer-only { grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr); }
 #playDock.is-timer-only .session-flip,
 #playDock.is-timer-only .dock-right { display:none !important; }
-body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
+#playDock.is-timer-only #payablesBtn { grid-column:1; }
+#playDock.is-timer-only .dock-timer { grid-column:2; }
+#playDock.is-timer-only #receivablesBtn { grid-column:3; }
+body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
   display:inline-block;
@@ -319,21 +316,22 @@ body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
   letter-spacing:.4px;
 }
 #playDock .dock-right {
-  grid-area:end;
-  justify-self:end;
+  grid-column:5;
+  justify-self:stretch;
+  width:100%;
   display:flex;
   align-items:center;
   gap:.4rem;
   pointer-events:none;
 }
 #playerTimer.dock-timer {
-  grid-area:timer;
+  grid-column:3;
   justify-self:center;
   pointer-events:auto;
   margin:0;
-  width:4.25rem;
-  min-width:4.25rem;
-  max-width:4.25rem;
+  width:4.15rem;
+  min-width:4.15rem;
+  max-width:4.15rem;
   box-sizing:border-box;
   text-align:center;
   font-family:var(--font-display);
@@ -833,12 +831,12 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 #playDock #quitBtn {
   pointer-events:auto;
   flex:0 0 auto;
-  width:auto;
-  min-width:4.7rem;
+  width:100%;
+  min-width:0;
   max-width:none;
   margin:0;
-  padding:.4rem .55rem;
-  font-size:.78rem;
+  padding:.4rem .2rem;
+  font-size:.72rem;
   line-height:1.05;
   white-space:nowrap;
   text-align:center;
