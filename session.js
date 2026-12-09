@@ -776,9 +776,17 @@
         if (!target || target.left) return;
         const samePlayer = msg.turn.playerId === state.turn.playerId;
         const wasMine = !samePlayer && state.turn.playerId === api.playerId;
+        const restartMine = samePlayer && state.turn.playerId === api.playerId;
+        const prevRev = state.turn.rev || 0;
+        const prevDirRev = state.directionRev || 0;
+        const newerRev = (msg.turn.rev || 0) > prevRev;
+        const newerClock = (msg.turn.startedAt || 0) > (state.turn.startedAt || 0);
+        if (!newerRev && !newerClock) return;
         if (wasMine) emit("flip-away");
-        applyDirection(msg.direction, msg.directionRev);
-        if ((msg.turn.rev || 0) > (state.turn.rev || 0)) state.turn = msg.turn;
+        state.turn = Object.assign({}, msg.turn, { rev: Math.max(msg.turn.rev || 0, prevRev) });
+        state.direction = msg.direction === -1 ? -1 : 1;
+        state.directionRev = Math.max(msg.directionRev || 0, prevDirRev);
+        if (restartMine) emit("flip-restart");
         emit("turn");
         return;
       }

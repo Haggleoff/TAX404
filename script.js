@@ -3211,7 +3211,7 @@ function showFlipFlopPicker(){
   if(!choices.length) return;
   const buttons = choices.map(p => `<button type="button" class="styled-btn flip-choice" data-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join("");
   customPopup(
-    `<h2 class="lilita" style="color:var(--color-accent);margin:0 0 .35rem;">Flip-flop</h2><p style="font-family:'Roboto',sans-serif;font-size:1rem;line-height:1.35;margin:0 0 .85rem;">Choose who plays next. Turns then go the other way around the table.</p><div class="flip-choices">${buttons}</div>`,
+    `<h2 class="lilita" style="color:var(--color-accent);margin:0 0 .35rem;">Flip-flop</h2><p style="font-family:'Roboto',sans-serif;font-size:1rem;line-height:1.35;margin:0 0 .85rem;">Choose who plays next. Turns then go the other way around the table. Choosing the player who has the turn starts that turn over.</p><div class="flip-choices">${buttons}</div>`,
     function(){},
     true,
     "Flip-flop",
@@ -3228,6 +3228,22 @@ function showFlipFlopPicker(){
       applyFlipFlop(choice.dataset.id);
     };
   });
+}
+function restartLocalTurn(){
+  normalDonated = 0;
+  powerDonated = 0;
+  tookCharityThisTurn = false;
+  const me = players[turnPlayerIndex()];
+  if(me){
+    me.normalDonated = 0;
+    me.powerDonated = 0;
+    me.tookCharity = false;
+    tempProgress = me.progress || 0;
+  }
+  updateDonationDynamic();
+  publishLocalPlayer();
+  timeLeft = window.TaxSession ? TaxSession.timeLeft() : 60;
+  updateTimerDisplays();
 }
 function applyFlipFlop(id){
   if(!isShared() || sharedScreen !== "play") return;
@@ -4041,6 +4057,10 @@ function onSharedUpdate(reason, view){
       }
       publishLocalPlayer();
     }
+    return;
+  }
+  if(reason === "flip-restart"){
+    if(isLocalTurn() && sharedScreen === "play") restartLocalTurn();
     return;
   }
   if(reason === "presence" || reason === "status"){
