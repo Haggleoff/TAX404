@@ -775,7 +775,6 @@
         const target = state.players.get(msg.turn.playerId);
         if (!target || target.left) return;
         const samePlayer = msg.turn.playerId === state.turn.playerId;
-        if (samePlayer && from !== state.turn.playerId) return;
         const wasMine = !samePlayer && state.turn.playerId === api.playerId;
         if (wasMine) emit("flip-away");
         applyDirection(msg.direction, msg.directionRev);
@@ -1103,7 +1102,6 @@
       if (!playerId) return { ok: false, error: "Choose a player." };
       const target = state.players.get(playerId);
       if (!target || target.left) return { ok: false, error: "Choose a player." };
-      if (playerId === state.turn.playerId && playerId !== api.playerId) return { ok: false, error: "Choose another player." };
       const direction = state.direction === -1 ? 1 : -1;
       state.direction = direction;
       state.directionRev = (state.directionRev || 0) + 1;
