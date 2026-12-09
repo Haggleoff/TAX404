@@ -184,7 +184,42 @@ body.modal-open { overflow:hidden; touch-action:none; }
   pointer-events:none;
 }
 #brandMark[hidden],
+#playDock[hidden],
 #playerTimer[hidden] { display:none !important; }
+#playDock {
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:.35rem .6rem;
+  width:min(760px, 100%);
+  pointer-events:none;
+}
+#playDock .session-flip {
+  grid-column:1;
+  justify-self:start;
+  pointer-events:auto;
+  width:auto;
+  margin:0;
+  padding:.4rem .55rem !important;
+  font-size:.78rem !important;
+  line-height:1.05;
+  white-space:nowrap;
+  box-shadow:none;
+}
+#playDock .dock-turn {
+  grid-column:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.05rem;
+  min-width:0;
+  text-align:center;
+  color:#e6e6e6;
+  font-size:.92rem;
+}
+#playDock.is-timer-only { grid-template-columns:1fr; }
+#playDock.is-timer-only .dock-timer { grid-column:1; justify-self:center; }
+body.is-playing { padding-bottom:calc(6.2rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
   display:inline-block;
@@ -215,8 +250,10 @@ body.modal-open { overflow:hidden; touch-action:none; }
   letter-spacing:.4px;
 }
 #playerTimer.dock-timer {
+  grid-column:3;
+  justify-self:end;
   pointer-events:auto;
-  margin:0 0 .7rem;
+  margin:0;
   min-width:3.2rem;
   text-align:center;
   font-family:var(--font-display);
@@ -2535,7 +2572,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   grid-column:3;
   justify-self:end;
 }
-#sessionTurnLabel.is-yours {
+#sessionTurnLabel.is-yours,
+#dockTurnLabel.is-yours {
   color:var(--color-accent);
   font-family:var(--font-display);
   letter-spacing:.04em;
@@ -2546,7 +2584,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   50% { opacity:.4; }
 }
 @media (prefers-reduced-motion:reduce) {
-  #sessionTurnLabel.is-yours { animation:none; }
+  #sessionTurnLabel.is-yours,
+  #dockTurnLabel.is-yours { animation:none; }
 }
 .session-link { color:#19a43c; font-size:.78rem; letter-spacing:.3px; }
 .session-link.pending { color:#d4af7f; }

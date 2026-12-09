@@ -924,7 +924,7 @@ function renderOwnSheet(rebuild){
   const mc = document.getElementById("mainGameContainer");
   if(!mc) return;
   const row = document.querySelector(".own-sheet-row");
-  if(!rebuild && row && document.getElementById("sessionBar")){
+  if(!rebuild && row){
     const card = row.querySelector(".player-card");
     if(card){
       card.dataset.index = String(idx);
@@ -3082,32 +3082,28 @@ window.dismissDisclaimer=function(){
 };
 
 /* ---------- Shared session UI ---------- */
-function sessionBarHtml(){
-  if(!isShared() || sharedScreen === "endgame") return "";
+function turnCaption(){
   const cur = players[currentPlayerIndex];
-  const mine = cur && cur.id === TaxSession.playerId;
+  const mine = !!(cur && isShared() && cur.id === TaxSession.playerId);
   let turn = "In sync";
   if(sharedScreen === "play" || sharedScreen === "booting"){
-    turn = mine ? "Your turn" : (cur ? escapeHtml(cur.name) + "'s turn" : "In sync");
+    turn = mine ? "Your turn" : (cur ? cur.name + "'s turn" : "In sync");
   } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
+  return { turn: turn, mine: mine };
+}
+function sessionBarHtml(){
+  if(!isShared() || sharedScreen === "endgame" || sharedScreen === "play" || sharedScreen === "booting") return "";
+  const cap = turnCaption();
   const live = TaxSession.status === "connected";
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
-  const flip = (sharedScreen === "play" || sharedScreen === "booting")
-    ? `<button type="button" id="flipFlopBtn" class="styled-btn session-flip">Flip-flop</button>`
-    : "";
   return `
     <div class="session-bar" id="sessionBar">
-      ${flip}
       <div class="session-meta">
-        <span id="sessionTurnLabel"${(sharedScreen === "play" || sharedScreen === "booting") && mine ? ' class="is-yours"' : ""}>${turn}</span>
+        <span id="sessionTurnLabel"${cap.mine ? ' class="is-yours"' : ""}>${escapeHtml(cap.turn)}</span>
         <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
       </div>
-      ${sessionBarSide()}
+      <button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>
     </div>`;
-}
-function sessionBarSide(){
-  if(sharedScreen === "play" || sharedScreen === "booting") return "";
-  return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
 }
 function gameTimerVisible(){
   if(isShared()) return sharedScreen === "play" || sharedScreen === "booting";
@@ -3115,33 +3111,49 @@ function gameTimerVisible(){
 }
 function syncBrandDock(){
   const mark = document.getElementById("brandMark");
+  const play = document.getElementById("playDock");
   const timer = document.getElementById("playerTimer");
-  if(!mark || !timer) return;
+  if(!mark || !play || !timer) return;
   const playing = gameTimerVisible();
   mark.hidden = playing;
-  timer.hidden = !playing;
+  play.hidden = !playing;
+  document.body.classList.toggle("is-playing", playing);
+  const sharedPlay = playing && isShared();
+  play.classList.toggle("is-timer-only", playing && !sharedPlay);
+  const flip = document.getElementById("flipFlopBtn");
+  const turnWrap = document.getElementById("dockTurn");
+  if(flip) flip.hidden = !sharedPlay;
+  if(turnWrap) turnWrap.hidden = !sharedPlay;
   if(!playing) return;
   timer.textContent = timeLeft;
   const locked = isShared() && !isLocalTurn();
   timer.classList.toggle("turn-locked", locked);
   timer.onclick = locked ? null : handleTimerClick;
+  const cap = turnCaption();
+  const dockTurn = document.getElementById("dockTurnLabel");
+  if(dockTurn){
+    dockTurn.textContent = cap.turn;
+    dockTurn.classList.toggle("is-yours", cap.mine);
+  }
+  const dockLink = document.getElementById("dockLinkLabel");
+  if(dockLink && isShared()){
+    const live = TaxSession.status === "connected";
+    dockLink.textContent = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+    dockLink.hidden = live;
+    dockLink.classList.toggle("pending", !live);
+  }
 }
 function updateSessionBar(){
   if(!isShared()) return;
   syncTurnIndex();
   renderTradePartnerRow();
+  const cap = turnCaption();
   const turnEl = document.getElementById("sessionTurnLabel");
-  const linkEl = document.getElementById("sessionLinkLabel");
   if(turnEl){
-    const cur = players[currentPlayerIndex];
-    const mine = cur && cur.id === TaxSession.playerId;
-    let turn = "In sync";
-    if(sharedScreen === "play" || sharedScreen === "booting"){
-      turn = mine ? "Your turn" : (cur ? cur.name + "'s turn" : "In sync");
-    } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
-    turnEl.textContent = turn;
-    turnEl.classList.toggle("is-yours", (sharedScreen === "play" || sharedScreen === "booting") && !!mine);
+    turnEl.textContent = cap.turn;
+    turnEl.classList.toggle("is-yours", cap.mine);
   }
+  const linkEl = document.getElementById("sessionLinkLabel");
   if(linkEl){
     const live = TaxSession.status === "connected";
     linkEl.textContent = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");

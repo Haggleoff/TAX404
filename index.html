@@ -30,7 +30,14 @@
         </div>
         <p id="headerTagline">Mediocre tax software courtesy of Haggleoff</p>
       </div>
-      <div id="playerTimer" class="dock-timer" hidden>60</div>
+      <div id="playDock" hidden>
+        <button type="button" id="flipFlopBtn" class="styled-btn session-flip">Flip-flop</button>
+        <div class="dock-turn" id="dockTurn">
+          <span id="dockTurnLabel"></span>
+          <span class="session-link pending" id="dockLinkLabel" hidden></span>
+        </div>
+        <div id="playerTimer" class="dock-timer">60</div>
+      </div>
     </div>
 
     <div id="sharedRoot" style="display:none;"></div>
