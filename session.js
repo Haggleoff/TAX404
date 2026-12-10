@@ -661,9 +661,15 @@
 
     function send(obj) {
       const gen = connGen;
+      let body;
+      try {
+        body = JSON.parse(JSON.stringify(Object.assign({ v: 1, from: api.playerId }, obj)));
+      } catch (e) {
+        return sendChain;
+      }
       sendChain = sendChain.then(async function () {
         if (gen !== connGen || !key || !mqtt || !topic) return;
-        const payload = await encryptJson(key, Object.assign({ v: 1, from: api.playerId }, obj));
+        const payload = await encryptJson(key, body);
         mqtt.publish(topic, payload);
       }).catch(function () { /* ignore encrypt/send failure */ });
       return sendChain;
@@ -682,7 +688,7 @@
       me.properties = null;
       me.left = false;
       me.rev = (me.rev || 0) + 1;
-      send({ type: "player", player: me });
+      send({ type: "player", player: Object.assign({}, me) });
     }
 
     function applyIncoming(msg) {
@@ -907,7 +913,7 @@
           if (api.active && !probing) {
             send({ type: "hello", id: api.playerId, name: api.name, joinedAt: api.joinedAt });
             const me = state.players.get(api.playerId);
-            if (me) send({ type: "player", player: me });
+            if (me) send({ type: "player", player: Object.assign({}, me) });
             startHeart();
           }
           emit("status");
@@ -989,6 +995,12 @@
       return Math.max(0, (turn.remain | 0) - elapsed);
     };
 
+    api.announcePlayer = function () {
+      const me = state.players.get(api.playerId);
+      if (!me || !api.active) return;
+      send({ type: "player", player: Object.assign({}, me) });
+    };
+
     api.publishPlayer = function (fields) {
       const cur = state.players.get(api.playerId) || {};
       const next = Object.assign({}, cur, fields || {}, {
@@ -999,7 +1011,7 @@
       });
       state.players.set(api.playerId, next);
       presence[api.playerId] = Date.now();
-      send({ type: "player", player: next });
+      send({ type: "player", player: Object.assign({}, next) });
       syncLobbySeats();
       emit("player");
       return next;
@@ -1172,7 +1184,7 @@
       if (!cur || cur.left) return { ok: false, error: "That player already left." };
       const next = Object.assign({}, cur, { left: true, rev: (cur.rev || 0) + 1 });
       state.players.set(id, next);
-      send({ type: "player", player: next });
+      send({ type: "player", player: Object.assign({}, next) });
       syncLobbySeats();
       emit("player");
       return { ok: true };
@@ -1265,7 +1277,7 @@
       state.seats = playOrder().map(function (p) { return p.id; });
       state.seatsRev = (state.seatsRev || 0) + 1;
       const me = state.players.get(api.playerId);
-      if (me) send({ type: "player", player: me });
+      if (me) send({ type: "player", player: Object.assign({}, me) });
       send({
         type: "reset",
         round: state.round,
@@ -1285,7 +1297,7 @@
         if (me) {
           me.left = true;
           me.rev = (me.rev || 0) + 1;
-          send({ type: "player", player: me });
+          send({ type: "player", player: Object.assign({}, me) });
         }
       } else if (api.active) {
         send({ type: "bye", id: api.playerId });
