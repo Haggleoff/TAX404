@@ -2116,8 +2116,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .psp-options {
   display: flex;
   justify-content: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
+  gap: .4rem;
+  flex-wrap: nowrap;
 }
 .psp-box {
   width: 2.35rem;
@@ -2203,8 +2203,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 #mainGameContainer:has(.own-sheet-row) .psp-options {
   display: flex;
-  justify-content: space-between;
-  gap: .3rem;
+  justify-content: center;
+  gap: .4rem;
   width: 100%;
 }
 #mainGameContainer:has(.own-sheet-row) .psp-box {
