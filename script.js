@@ -529,34 +529,36 @@ function buildActiveCardSection(p){
     <div class="donation-section">
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
-      <div class="tb-charity-row">
-        ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
-        <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from<br>Charity</button>
-      </div>
-      <div class="donate-label-inline">
-        Normal Cards Donated
-        <span class="info-icon has-tooltip" id="normalCardsInfo"
-              data-interactive="1" tabindex="0" role="button"
-              aria-haspopup="dialog" aria-expanded="false"
-              aria-label="Normal Cards Donation Info">
-          ⓘ
-          <div class="tb-tooltip" role="tooltip" aria-hidden="true">
-            Each streak (5 cards) = 1 Tax Break
+      ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
+      <div class="donation-with-charity">
+        <div class="donation-with-charity-main">
+          <div class="donate-label-inline">
+            Normal Cards Donated
+            <span class="info-icon has-tooltip" id="normalCardsInfo"
+                  data-interactive="1" tabindex="0" role="button"
+                  aria-haspopup="dialog" aria-expanded="false"
+                  aria-label="Normal Cards Donation Info">
+              ⓘ
+              <div class="tb-tooltip" role="tooltip" aria-hidden="true">
+                Each streak (5 cards) = 1 Tax Break
+              </div>
+            </span>
           </div>
-        </span>
-      </div>
-      <div class="donate-row buttons-row">
-        <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
-        <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
-        <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
-      </div>
-      <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
-      <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
-        <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
-        <div class="power-circle-container">
-          <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
+          <div class="donate-row buttons-row">
+            <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
+            <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
+            <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
+          </div>
+          <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
+          <div class="donate-row buttons-row">
+            <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
+            <div class="power-circle-container">
+              <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
+            </div>
+            <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
+          </div>
         </div>
-        <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
+        <button type="button" id="tookCharityBtn" class="donation-btn charity-circle" data-variant="primary" aria-pressed="false" aria-label="Took from Charity">Took<br>from<br>Charity</button>
       </div>
       `, idx, true)}
       ${buildPropertyStackPriceControl()}
@@ -694,7 +696,7 @@ function updateDonationButtonsState(){
     lockElementBox(charity);
     charity.setAttribute('aria-pressed', tookCharityThisTurn? 'true':'false');
     charity.classList.toggle('danger', tookCharityThisTurn);
-    charity.innerHTML='Took from<br>Charity';
+    charity.innerHTML='Took<br>from<br>Charity';
 
     const hasDonationEntry = (normalDonated > 0) || (powerDonated > 0);
     charity.style.visibility = hasDonationEntry ? 'hidden' : 'visible';

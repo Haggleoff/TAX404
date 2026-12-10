@@ -723,48 +723,40 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   padding:.15rem .15rem .5rem;
   border-bottom:2px solid #3a3a3a;
 }
-.tb-charity-row {
-  position:relative;
-  display:flex;
+.donation-with-charity {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 4.6rem;
   align-items:center;
-  justify-content:center;
+  column-gap:.35rem;
+  width:100%;
+}
+.donation-with-charity .donate-row {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) 42px;
+  gap:.4rem;
+  width:100%;
+  margin-bottom:.35rem;
+}
+.donation-with-charity .donate-row:last-child { margin-bottom:0; }
+.donation-with-charity-main { min-width:0; }
+.donation-with-charity .donate-label-inline {
+  min-width:0;
+  max-width:100%;
+  font-size:.82rem;
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+.donation-with-charity .normal-cards-container,
+.donation-with-charity .power-circle-container {
   width:100%;
   min-width:0;
-  padding:.05rem 0 .45rem;
-  border-bottom:2px solid #3a3a3a;
 }
-.tb-charity-row .tb-head {
+.donation-with-charity .normal-cards-container .donate-block,
+.donation-with-charity .normal-cards-container .donate-block-empty {
   width:auto;
-  flex:0 0 auto;
-  justify-content:center;
-  gap:.7rem;
-  padding:0;
-  border-bottom:none;
-}
-.tb-charity-row #tookCharityBtn {
-  position:absolute;
-  right:0;
-  top:calc(50% - .2rem);
-  translate:0 -50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:3.75rem;
-  max-width:3.75rem;
-  margin:0;
-  padding:.18rem .28rem;
-  font-size:.64rem;
-  line-height:1.05;
-  white-space:normal;
-  text-align:center;
-}
-.tb-charity-row #tookCharityBtn:active {
-  translate:0 calc(-50% + 1px);
-}
-@media (max-width:380px){
-  .tb-charity-row .tb-head-label { font-size:1.05rem; }
-  .tb-charity-row .tb-head-num { font-size:1.9rem; }
-  .tb-charity-row #tookCharityBtn { width:3.45rem; max-width:3.45rem; font-size:.6rem; }
+  flex:1 1 0;
+  min-width:0;
+  max-width:24px;
 }
 .tb-head-label {
   font-family:var(--font-display);
@@ -909,6 +901,26 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 }
 .donation-btn[data-variant="primary"] { background:var(--color-accent); color:#232323; border:2px solid transparent; }
 .donation-btn[data-variant="primary"]:active { background:#b8925f; transform:translateY(1px); }
+.donation-btn.charity-circle {
+  justify-self:end;
+  align-self:center;
+  box-sizing:border-box;
+  width:4.6rem;
+  height:4.6rem;
+  min-width:4.6rem;
+  min-height:4.6rem;
+  max-width:4.6rem;
+  max-height:4.6rem;
+  flex:none;
+  margin:0;
+  padding:.4rem .3rem;
+  border-radius:50%;
+  font-size:.68rem;
+  line-height:1.02;
+  letter-spacing:0;
+  white-space:normal;
+  overflow:hidden;
+}
 .donation-btn[data-variant="secondary"] { background:var(--color-accent-alt); color:#fff; }
 .donation-btn[data-variant="secondary"]:active { background:var(--color-accent-alt-dark); transform:translateY(1px); }
 #endTurnBtn {
