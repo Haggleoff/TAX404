@@ -96,6 +96,8 @@
      - Further reduced opacity of border and shadow for .qp-column.selected.
    2025-11-26 (Extremely Subtle Selection):
      - Dropped opacity significantly for minimal visual intrusion.
+   2026-12-09:
+     - Outstanding trade thumbnails use the same gray chip as player-card characters.
    ========================================================= */
 
 :root {
@@ -2361,24 +2363,31 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 .outstanding-row.is-owe { background: #3a1d1d; border-color: #7a3333; }
 .outstanding-row.is-get { background: #183522; border-color: #2f7d46; }
-.outstanding-row img,
-.outstanding-thumb img { width: 42px; height: 42px; object-fit: contain; flex: 0 0 auto; pointer-events: none; }
 .outstanding-thumb {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 50px;
+  height: 50px;
   flex: 0 0 auto;
+  border: 2px solid #3a3a3a;
   border-radius: 12px;
+  background: #2a2a2a;
   overflow: hidden;
+}
+.outstanding-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
 }
 .outstanding-thumb-btn {
   width: 100%;
   height: 100%;
   padding: 0;
   border: none;
-  background: #141414;
+  background: transparent;
   cursor: pointer;
-  border-radius: 12px;
+  display: block;
 }
 .outstanding-clear {
   position: absolute;
