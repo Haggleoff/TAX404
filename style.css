@@ -164,20 +164,56 @@ body.modal-open { overflow:hidden; touch-action:none; }
 
 #dockTurn {
   display:flex;
-  flex-direction:column;
-  align-items:center;
   justify-content:center;
   margin:.15rem 0 .05rem;
   pointer-events:none;
+}
+#dockTurn[hidden] { display:none !important; }
+.turn-line {
+  display:grid;
+  grid-template-columns:4.9rem minmax(0,1fr) 4.9rem;
+  align-items:center;
+  column-gap:.4rem;
+  width:min(760px, 100%);
+}
+.turn-copy {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
   text-align:center;
   color:#fff;
   font-family:var(--font-display);
-  font-size:1.55rem;
+  font-size:1.45rem;
   letter-spacing:.04em;
   line-height:1;
   text-shadow:0 0 10px #000;
 }
-#dockTurn[hidden] { display:none !important; }
+#dockTurnLabel {
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#flipFlopBtn.session-flip {
+  justify-self:stretch;
+  pointer-events:auto;
+  width:100%;
+  margin:0;
+  padding:.4rem .25rem !important;
+  font-size:.72rem !important;
+  line-height:1.05;
+  white-space:nowrap;
+  text-align:center;
+  box-shadow:none;
+}
+.turn-actions {
+  justify-self:stretch;
+  width:100%;
+  display:flex;
+  align-items:center;
+  pointer-events:none;
+}
 body.game-started { padding-top:calc(8.6rem + var(--safe-top)); }
 body.game-started #siteFooter,
 body.game-started #headerTagline { display:none; }
@@ -211,24 +247,11 @@ body.game-started #headerTagline { display:none; }
 #playerTimer[hidden] { display:none !important; }
 #playDock {
   display:grid;
-  grid-template-columns:4.75rem minmax(0,1fr) 4.15rem minmax(0,1fr) 4.75rem;
+  grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr);
   align-items:center;
-  column-gap:.22rem;
+  column-gap:.45rem;
   width:min(760px, 100%);
   pointer-events:none;
-}
-#playDock .session-flip {
-  grid-column:1;
-  justify-self:stretch;
-  pointer-events:auto;
-  width:100%;
-  margin:0;
-  padding:.4rem .2rem !important;
-  font-size:.72rem !important;
-  line-height:1.05;
-  white-space:nowrap;
-  text-align:center;
-  box-shadow:none;
 }
 #playDock .dock-debt {
   pointer-events:auto;
@@ -251,27 +274,27 @@ body.game-started #headerTagline { display:none; }
   box-shadow:0 2px 0 #0006;
 }
 #playDock #payablesBtn {
-  grid-column:2;
+  grid-column:1;
   background:#642c2c;
   border-color:#b55252;
   color:#fff4f4;
 }
 #playDock #receivablesBtn {
-  grid-column:4;
+  grid-column:3;
   background:#1b6234;
   border-color:#3ea864;
   color:#f3fff6;
 }
 #playDock .dock-debt .ds-label {
   max-width:100%;
-  font-size:.58rem;
+  font-size:.78rem;
   letter-spacing:0;
   line-height:1;
   white-space:nowrap;
 }
 #playDock .dock-debt .ds-num {
   margin-top:.12rem;
-  font-size:1.15rem;
+  font-size:1.25rem;
   letter-spacing:0;
   line-height:1;
   font-variant-numeric:tabular-nums;
@@ -279,11 +302,6 @@ body.game-started #headerTagline { display:none; }
 #playDock #payablesBtn:active { background:#7a3838; }
 #playDock #receivablesBtn:active { background:#247a42; }
 #playDock.is-timer-only { grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr); }
-#playDock.is-timer-only .session-flip,
-#playDock.is-timer-only .dock-right { display:none !important; }
-#playDock.is-timer-only #payablesBtn { grid-column:1; }
-#playDock.is-timer-only .dock-timer { grid-column:2; }
-#playDock.is-timer-only #receivablesBtn { grid-column:3; }
 body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
@@ -315,17 +333,8 @@ body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
   color:#d9d9d9;
   letter-spacing:.4px;
 }
-#playDock .dock-right {
-  grid-column:5;
-  justify-self:stretch;
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:.4rem;
-  pointer-events:none;
-}
 #playerTimer.dock-timer {
-  grid-column:3;
+  grid-column:2;
   justify-self:center;
   pointer-events:auto;
   margin:0;
@@ -827,8 +836,8 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   border:2px solid #3a3a3a;
   box-shadow:none;
 }
-#playDock #endTurnBtn,
-#playDock #quitBtn {
+.turn-actions #endTurnBtn,
+.turn-actions #quitBtn {
   pointer-events:auto;
   flex:0 0 auto;
   width:100%;
