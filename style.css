@@ -724,10 +724,10 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   border-bottom:2px solid #3a3a3a;
 }
 .tb-charity-row {
+  position:relative;
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:.45rem;
   width:100%;
   min-width:0;
   padding:.05rem 0 .45rem;
@@ -735,27 +735,36 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 }
 .tb-charity-row .tb-head {
   width:auto;
-  flex:0 1 auto;
-  min-width:0;
-  justify-content:flex-start;
-  gap:.4rem;
+  flex:0 0 auto;
+  justify-content:center;
+  gap:.7rem;
   padding:0;
   border-bottom:none;
 }
-.tb-charity-row .tb-head-label {
-  font-size:1.02rem;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
 .tb-charity-row #tookCharityBtn {
-  flex:0 0 auto;
-  width:auto;
-  max-width:none;
+  position:absolute;
+  right:0;
+  top:calc(50% - .2rem);
+  translate:0 -50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:3.75rem;
+  max-width:3.75rem;
   margin:0;
-  padding:.48rem .55rem;
-  font-size:.78rem;
+  padding:.18rem .28rem;
+  font-size:.64rem;
   line-height:1.05;
-  white-space:nowrap;
+  white-space:normal;
+  text-align:center;
+}
+.tb-charity-row #tookCharityBtn:active {
+  translate:0 calc(-50% + 1px);
+}
+@media (max-width:380px){
+  .tb-charity-row .tb-head-label { font-size:1.05rem; }
+  .tb-charity-row .tb-head-num { font-size:1.9rem; }
+  .tb-charity-row #tookCharityBtn { width:3.45rem; max-width:3.45rem; font-size:.6rem; }
 }
 .tb-head-label {
   font-family:var(--font-display);

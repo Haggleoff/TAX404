@@ -531,7 +531,7 @@ function buildActiveCardSection(p){
       ${buildTradeDock()}
       <div class="tb-charity-row">
         ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
-        <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
+        <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from<br>Charity</button>
       </div>
       <div class="donate-label-inline">
         Normal Cards Donated
@@ -694,7 +694,7 @@ function updateDonationButtonsState(){
     lockElementBox(charity);
     charity.setAttribute('aria-pressed', tookCharityThisTurn? 'true':'false');
     charity.classList.toggle('danger', tookCharityThisTurn);
-    charity.textContent='Took from Charity';
+    charity.innerHTML='Took from<br>Charity';
 
     const hasDonationEntry = (normalDonated > 0) || (powerDonated > 0);
     charity.style.visibility = hasDonationEntry ? 'hidden' : 'visible';
