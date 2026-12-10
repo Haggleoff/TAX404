@@ -527,7 +527,6 @@ function buildActiveCardSection(p){
   const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   return `
     <div class="donation-section">
-      ${buildPropertyStackPriceControl()}
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
@@ -560,6 +559,7 @@ function buildActiveCardSection(p){
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
       </div>
       `, idx, true)}
+      ${buildPropertyStackPriceControl()}
     </div>`;
 }
 
