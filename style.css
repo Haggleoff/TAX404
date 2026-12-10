@@ -203,8 +203,10 @@ body.modal-open { overflow:hidden; touch-action:none; }
   line-height:1.05;
   white-space:nowrap;
   text-align:center;
+  border:2px solid #f6ead4;
   box-shadow:none;
 }
+#flipFlopBtn.session-flip:active { border-color:#f6ead4; }
 .turn-actions {
   grid-column:3;
   justify-self:end;
@@ -375,14 +377,17 @@ button,
 .btn-round {
   width:42px; height:42px; border-radius:50%; padding:0; font-size:1.32rem;
   display:inline-flex; justify-content:center; align-items:center;
-  background:var(--color-accent); color:#232323; box-shadow:var(--shadow-sm);
+  background:var(--color-accent); color:#232323;
+  border:2px solid #f6ead4;
+  box-shadow:var(--shadow-sm);
 }
-.btn-round.alt { background:var(--color-accent-alt); color:#fff; }
-.btn-round.alt:active { background:var(--color-accent-alt-dark); }
+.btn-round.alt { background:var(--color-accent-alt); color:#fff; border-color:var(--color-accent); }
+.btn-round.alt:active { background:var(--color-accent-alt-dark); border-color:var(--color-accent); }
 .btn-round.is-charity-off,
 .btn-round.is-charity-off:disabled {
   background:#3f3f3f;
   color:#8d8d8d;
+  border-color:#6e6e6e;
   box-shadow:none;
   cursor:default;
   opacity:1;
@@ -951,13 +956,15 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   letter-spacing:0;
   white-space:normal;
   overflow:hidden;
+  border:2px solid #f6ead4;
   box-shadow:0 4px 10px #0007;
 }
+.donation-btn.charity-circle:active { border-color:#f6ead4; }
 .donation-btn.charity-circle.is-donate-off,
 .donation-btn.charity-circle.is-donate-off:disabled {
   background:#3f3f3f;
   color:#8d8d8d;
-  border-color:transparent;
+  border-color:#6e6e6e;
   box-shadow:none;
   cursor:default;
   opacity:1;
