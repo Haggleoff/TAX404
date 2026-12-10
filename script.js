@@ -687,7 +687,8 @@ function updateDonationButtonsState(){
 
   [minusN,plusN,minusP,plusP].forEach(el=>{
     if(!el) return;
-    el.style.visibility = tookCharityThisTurn ? 'hidden':'visible';
+    el.style.visibility = 'visible';
+    el.classList.toggle('is-charity-off', tookCharityThisTurn);
   });
 
   if(charity){
