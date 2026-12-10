@@ -482,11 +482,6 @@ function buildTaxBreakDial(value, segments, interactive, pulseTotal){
         <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>` : "";
   const plus = interactive ? `
         <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>` : "";
-  const power = interactive ? `
-      <div class="tb-power-row">
-        <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power or Haggies">-</button>
-        <button type="button" id="plusPower" class="btn-round" aria-label="Increase power or Haggies">+</button>
-      </div>` : "";
   const badgeId = interactive ? ' id="taxBreaksBadge"' : "";
   const segsId = interactive ? ' id="normalCardsContainer"' : "";
   const numId = interactive ? ' id="taxBreaksValue"' : "";
@@ -515,7 +510,6 @@ function buildTaxBreakDial(value, segments, interactive, pulseTotal){
         </div>
         ${plus}
       </div>
-      ${power}
     </div>`;
 }
 

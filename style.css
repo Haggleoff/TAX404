@@ -761,8 +761,7 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   font-size:13px;
   letter-spacing:1.4px;
 }
-.tb-dial-stage,
-.tb-power-row {
+.tb-dial-stage {
   display:grid;
   grid-template-columns:42px minmax(0,1fr) 42px;
   align-items:center;
@@ -814,8 +813,6 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   0%, 100% { transform:scale(1); }
   50% { transform:scale(1.14); }
 }
-.tb-power-row > #minusPower { grid-column:1; }
-.tb-power-row > #plusPower { grid-column:3; }
 @keyframes tbNewPulse {
   0%, 100% { opacity:1; }
   50% { opacity:.45; }
