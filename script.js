@@ -1137,12 +1137,12 @@ function buildTradeDock(){
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
+      ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
         <div class="trade-net" id="tradeNet">${tradeNetText(net)}</div>
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
-      ${tradePartnerRowHtml(others)}
     </div>`;
 }
 function tradePartnerRowHtml(partners){
