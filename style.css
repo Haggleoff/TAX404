@@ -739,12 +739,106 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 }
 .donation-bars {
   display:grid;
-  grid-template-columns:minmax(0,278px) 5rem;
-  grid-template-rows:auto auto auto auto;
+  grid-template-columns:minmax(0,1fr) 5rem;
   align-items:center;
-  column-gap:1.1rem;
-  width:min(100%, calc(278px + 5rem + 1.1rem));
+  column-gap:.7rem;
+  width:min(100%, 22.5rem);
   margin-inline:auto;
+}
+.tb-dial-block {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.55rem;
+  width:100%;
+  min-width:0;
+}
+.tb-dial-label {
+  position:relative;
+  max-width:100%;
+  font-family:var(--font-display);
+  color:#fff;
+  font-size:1.05rem;
+  letter-spacing:.04em;
+  line-height:1.05;
+  text-align:center;
+}
+.tb-dial-label[data-interactive="1"] { cursor:pointer; outline:none; }
+.tb-dial-label[data-interactive="1"]:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
+.tb-dial-stage,
+.tb-power-row {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) 42px;
+  align-items:center;
+  justify-items:center;
+  column-gap:.35rem;
+  width:100%;
+}
+.tb-dial-stage:not(:has(.btn-round)) { grid-template-columns:1fr; }
+.tb-dial {
+  position:relative;
+  width:min(8.6rem, 100%);
+  aspect-ratio:1;
+  height:auto;
+  container-type:inline-size;
+}
+.tb-dial-svg { width:100%; height:100%; display:block; overflow:visible; }
+.tb-dial-hub { fill:#1c1c1c; stroke:#3a3a3a; stroke-width:2; }
+.tb-seg.progress-prev { fill:#d4af7f; }
+.tb-seg.progress-new {
+  fill:#f4f4f4;
+  filter:drop-shadow(0 0 3px #fff);
+  animation:tbNewPulse 1.05s ease-in-out infinite;
+}
+.tb-seg.is-empty { fill:#3a3329; opacity:.5; }
+.tb-seg.progress-prev.poof-out {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:poofOut .45s ease forwards;
+}
+.tb-dial-num {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-display);
+  color:#f6e197;
+  font-size:clamp(1.35rem, 32cqi, 2.15rem);
+  line-height:1;
+  pointer-events:none;
+}
+.tb-dial-block.earned .tb-dial-num { animation:tbHeadPop .42s ease-out; }
+.tb-power-readout {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.05rem;
+  min-width:0;
+}
+.tb-power-kicker {
+  font-family:var(--font-display);
+  color:#d9d9d9;
+  font-size:.72rem;
+  letter-spacing:.03em;
+  line-height:1;
+  text-align:center;
+  white-space:nowrap;
+}
+.tb-power-num {
+  font-family:var(--font-display);
+  color:#d4af7f;
+  font-size:1.35rem;
+  line-height:1;
+}
+.tb-power-num.zero { opacity:.35; }
+.tb-power-num.is-live {
+  color:#fff;
+  animation:tbNewPulse 1.05s ease-in-out infinite;
+}
+@keyframes tbNewPulse {
+  0%, 100% { opacity:1; }
+  50% { opacity:.45; }
 }
 .donation-bars > .donate-label-inline:nth-child(1) { grid-column:1; grid-row:1; }
 .donation-bars > .donate-row:nth-child(2) { grid-column:1; grid-row:2; }
@@ -924,7 +1018,7 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 .donation-btn[data-variant="primary"]:active { background:#b8925f; transform:translateY(1px); }
 .donation-btn.charity-circle {
   grid-column:2;
-  grid-row:2 / 5;
+  grid-row:1;
   justify-self:start;
   align-self:center;
   position:relative;
@@ -1282,6 +1376,7 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 /* Open state */
 .tax-breaks-badge.inline.tb-open .tb-tooltip,
 .tb-head.tb-open .tb-tooltip,
+.tb-dial-label.tb-open .tb-tooltip,
 .info-icon.tb-open .tb-tooltip {
   opacity:1;
   pointer-events:auto;
@@ -1571,7 +1666,9 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 
 /* Reduced motion */
 @media (prefers-reduced-motion:reduce){
-  .tax-breaks-badge .tb-svg { animation:none !important; }
+  .tax-breaks-badge .tb-svg,
+  .tb-seg.progress-new,
+  .tb-power-num.is-live { animation:none !important; }
   .flicker-start { animation:none; }
   * { transition:none !important; scroll-behavior:auto !important; }
 }
@@ -2671,7 +2768,9 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 
 /* Reduced motion (repeated for QuickPad specifics) */
 @media (prefers-reduced-motion:reduce){
-  .tax-breaks-badge .tb-svg { animation:none !important; }
+  .tax-breaks-badge .tb-svg,
+  .tb-seg.progress-new,
+  .tb-power-num.is-live { animation:none !important; }
   .flicker-start { animation:none; }
   .qp-clear-btn { transition:none; }
 }
