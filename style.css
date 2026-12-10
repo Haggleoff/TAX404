@@ -944,6 +944,16 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   overflow:hidden;
   box-shadow:0 4px 10px #0007;
 }
+.donation-btn.charity-circle.is-donate-off,
+.donation-btn.charity-circle.is-donate-off:disabled {
+  background:#3f3f3f;
+  color:#8d8d8d;
+  border-color:transparent;
+  box-shadow:none;
+  cursor:default;
+  opacity:1;
+  filter:none;
+}
 .donation-btn[data-variant="secondary"] { background:var(--color-accent-alt); color:#fff; }
 .donation-btn[data-variant="secondary"]:active { background:var(--color-accent-alt-dark); transform:translateY(1px); }
 #endTurnBtn {

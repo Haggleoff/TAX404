@@ -698,9 +698,11 @@ function updateDonationButtonsState(){
     charity.innerHTML='Took<br>from<br>Charity';
 
     const hasDonationEntry = (normalDonated > 0) || (powerDonated > 0);
-    charity.style.visibility = hasDonationEntry ? 'hidden' : 'visible';
+    charity.disabled = hasDonationEntry;
+    charity.classList.toggle('is-donate-off', hasDonationEntry);
+    charity.style.visibility = 'visible';
     charity.style.pointerEvents = hasDonationEntry ? 'none' : 'auto';
-    charity.setAttribute('aria-hidden', hasDonationEntry ? 'true' : 'false');
+    charity.setAttribute('aria-hidden', 'false');
   }
 }
 function bindDonationControls(){
@@ -718,6 +720,7 @@ function bindDonationControls(){
   if(plusP) plusP.onclick =()=>{ if(!plusP.disabled && powerDonated<20){ powerDonated++; updateDonationDynamic(); } };
 
   if(charity) charity.onclick=()=>{
+    if(charity.disabled) return;
     const wasCharity = tookCharityThisTurn;
     tookCharityThisTurn=!tookCharityThisTurn;
 
