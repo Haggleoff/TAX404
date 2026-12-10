@@ -2292,10 +2292,12 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   transition: background .2s, transform .18s, border-color .2s, color .2s;
 }
 .trade-btn:active { transform: translateY(1px); }
-.trade-btn.owe { background: #4a2020; border-color: #5a2525; color: #f5dede; }
-.trade-btn.owe:hover { background: #5a2525; }
-.trade-btn.get { background: #1f5e30; border-color: #2f7d46; color: #e9ffe9; }
-.trade-btn.get:hover { background: #2f7d46; }
+.trade-btn.owe { background: #642c2c; border-color: #b55252; color: #fff4f4; }
+.trade-btn.owe:hover,
+.trade-btn.owe:active { background: #7a3838; }
+.trade-btn.get { background: #1b6234; border-color: #3ea864; color: #f3fff6; }
+.trade-btn.get:hover,
+.trade-btn.get:active { background: #247a42; }
 .trade-btn.owe.is-settle { background: #1c3a5e; border-color: #3e6ca8; color: #e3f2ff; }
 .trade-btn.owe.is-settle:hover { background: #284a75; }
 .trade-btn.get.is-repay { background: #4e3e26; border-color: #b38954; color: #ffefd6; }
