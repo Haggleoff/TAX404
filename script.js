@@ -485,26 +485,49 @@ function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverr
 }
 
 /* ---------- Player card sections ---------- */
+function sheetDebtWidget(kind, n, interactive){
+  const pay = kind === "pay";
+  const label = pay ? "Payables" : "Receivables";
+  const sign = n ? (pay ? "-" : "+") : "";
+  const tag = interactive ? "button" : "div";
+  const type = interactive ? ' type="button"' : "";
+  const id = interactive ? ` id="${pay ? "payablesBtn" : "receivablesBtn"}"` : "";
+  const numId = interactive ? ` id="${pay ? "dockPayablesNum" : "dockReceivablesNum"}"` : "";
+  return `<${tag}${type} class="sheet-debt ${pay ? "is-pay" : "is-rec"}"${id}>
+    <span class="ds-label">${label}</span>
+    <span class="ds-num"${numId}>${sign}${n}</span>
+  </${tag}>`;
+}
+function playerSheetCard(name, inner, idx, interactive){
+  const label = escapeHtml(name || "Player");
+  const totals = (typeof idx === "number" && idx >= 0 && players[idx]) ? aggregateTotals(idx) : { owe: 0, collect: 0 };
+  return `
+    <section class="player-sheet-card" aria-label="${label}">
+      <div class="sheet-name-row">
+        ${sheetDebtWidget("pay", totals.owe, !!interactive)}
+        <h2 class="player-sheet-name">${label}</h2>
+        ${sheetDebtWidget("rec", totals.collect, !!interactive)}
+      </div>
+      ${inner}
+    </section>`;
+}
 function buildInactiveCardSection(p, index){
   const breaksTotal = (p.streaks||0) + (p.powerCards||0);
-  const debtBar = buildDebtSummaryBar(index,{interactive:false});
   return `
     <div class="donation-section inactive">
-      ${debtBar}
-      ${buildTaxBreaksHeader(breaksTotal, false)}
+      ${playerSheetCard(p && p.name, `
+        ${buildTaxBreaksHeader(breaksTotal, false)}
+      `, index, false)}
     </div>
   `;
 }
 function buildActiveCardSection(p){
   const { blocks, breaksPreview } = computeDonationVisuals();
   const powerShown = canControlTurn() ? powerDonated : 0;
-  const endTurn = (isShared() && isLocalTurn())
-    ? `<div class="donation-actions" style="margin-top:.15rem;"><button type="button" id="endTurnBtn" class="donation-btn" data-variant="secondary">End Turn</button></div>`
-    : "";
+  const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   return `
     <div class="donation-section">
-      ${buildPropertyStackPriceControl()}
-      ${buildDebtSummaryBar(isShared() ? sheetPlayerIndex() : currentPlayerIndex,{interactive:true, idOverride:"debtSummaryBar"})}
+      ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
       <div class="donate-label-inline">
@@ -535,7 +558,8 @@ function buildActiveCardSection(p){
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
       </div>
-      ${endTurn}
+      `, idx, true)}
+      ${buildPropertyStackPriceControl()}
     </div>`;
 }
 
@@ -691,9 +715,6 @@ function bindDonationControls(){
   if(plusN)  plusN.onclick =()=>{ if(!plusN.disabled && (normalDonated+tempProgress)<20){ normalDonated++; updateDonationDynamic(); } };
   if(minusP) minusP.onclick=()=>{ if(!minusP.disabled && powerDonated>0){ powerDonated--; updateDonationDynamic(); } };
   if(plusP) plusP.onclick =()=>{ if(!plusP.disabled && powerDonated<20){ powerDonated++; updateDonationDynamic(); } };
-
-  const endTurnBtn = activeCard.querySelector('#endTurnBtn');
-  if(endTurnBtn) endTurnBtn.onclick = sharedEndTurn;
 
   if(charity) charity.onclick=()=>{
     const wasCharity = tookCharityThisTurn;
@@ -924,7 +945,7 @@ function renderOwnSheet(rebuild){
   const mc = document.getElementById("mainGameContainer");
   if(!mc) return;
   const row = document.querySelector(".own-sheet-row");
-  if(!rebuild && row && document.getElementById("sessionBar")){
+  if(!rebuild && row){
     const card = row.querySelector(".player-card");
     if(card){
       card.dataset.index = String(idx);
@@ -946,15 +967,14 @@ function renderOwnSheet(rebuild){
     ${sessionBarHtml()}
     <div class="player-cards-scroll-container">
       <div class="player-cards-row own-sheet-row" id="playerCardsRow">${cardHtml}</div>
-    </div>
-    <div style="text-align:center;margin:1.2rem auto 0;">
-      <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
     </div>`;
   bindSessionBar();
   bindOwnSheet();
   paintEndgameButton();
+  syncBrandDock();
 }
 function showPlayerCards(){
+  debtPaintSeen = new Map();
   ensureSheetElements();
   if(isShared()){
     renderOwnSheet(true);
@@ -980,9 +1000,7 @@ function showPlayerCards(){
       <div class="player-cards-scroll-container">
         <div class="player-cards-row" id="playerCardsRow">${html}</div>
       </div>
-      <div style="text-align:center;margin:1.2rem auto 0;">
-        <button type="button" id="endgameTaxesBtn" class="styled-btn" onclick="showEndgame()">Endgame Taxes</button>
-      </div>`;
+      `;
   }
   bindSessionBar();
   setPlayerRowEdgePadding();
@@ -1043,7 +1061,47 @@ function setupCardScrollSync(){
 }
 
 /* ---------- Debt summary refresh ---------- */
+let debtPaintSeen = new Map();
+function flashDebtButton(el){
+  if(!el) return;
+  el.dataset.debtFlashes = String((Number(el.dataset.debtFlashes) || 0) + 1);
+  el.classList.remove("is-flashing");
+  void el.offsetWidth;
+  el.classList.add("is-flashing");
+  const token = el.dataset.debtFlashes;
+  const done = (ev)=>{
+    if(ev.animationName !== "debtFlashPay" && ev.animationName !== "debtFlashRec") return;
+    el.removeEventListener("animationend", done);
+    el.removeEventListener("animationcancel", done);
+    if(ev.type !== "animationend" || el.dataset.debtFlashes !== token) return;
+    el.classList.remove("is-flashing");
+  };
+  el.addEventListener("animationend", done);
+  el.addEventListener("animationcancel", done);
+}
+function paintDockDebts(){
+  document.querySelectorAll(".player-card").forEach(card => {
+    const idx = parseInt(card.dataset.index, 10);
+    if(isNaN(idx)) return;
+    const totals = aggregateTotals(idx);
+    const payEl = card.querySelector(".sheet-debt.is-pay");
+    const recEl = card.querySelector(".sheet-debt.is-rec");
+    const pay = payEl && payEl.querySelector(".ds-num");
+    const rec = recEl && recEl.querySelector(".ds-num");
+    if(pay) pay.textContent = (totals.owe ? "-" : "") + totals.owe;
+    if(rec) rec.textContent = (totals.collect ? "+" : "") + totals.collect;
+    const key = (players[idx] && players[idx].id) || ("local-" + idx);
+    const prev = debtPaintSeen.get(key);
+    debtPaintSeen.set(key, { owe: totals.owe, collect: totals.collect });
+    if(!prev) return;
+    const mine = !isShared() || idx === sheetPlayerIndex();
+    if(!mine) return;
+    if(prev.owe !== totals.owe) flashDebtButton(payEl);
+    if(prev.collect !== totals.collect) flashDebtButton(recEl);
+  });
+}
 function refreshOverviewOnly(){
+  paintDockDebts();
   const bar=document.getElementById('debtSummaryBar');
   if(bar){
     const { owe, collect } = aggregateTotals(isShared() ? sheetPlayerIndex() : currentPlayerIndex);
@@ -1127,12 +1185,12 @@ function buildTradeDock(){
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
+      ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
         <div class="trade-net" id="tradeNet">${tradeNetText(net)}</div>
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
-      ${tradePartnerRowHtml(others)}
     </div>`;
 }
 function tradePartnerRowHtml(partners){
@@ -1458,7 +1516,7 @@ function tableNoticeText(n){
   if(n.kind === "bankruptcy-denied") return n.name + "'s bankruptcy denied";
   if(n.kind === "bankruptcy") return n.name + " filed Bankruptcy";
   if(n.kind === "price" && n.price != null) return n.name + " changed the Property Stack Price to " + n.price;
-  if(n.kind === "flip" && n.target) return n.name + " used Flip-flop. " + n.target + "'s turn.";
+  if(n.kind === "flip" && n.target) return n.name + " used Flip-Flop. " + n.target + "'s turn.";
   return "";
 }
 function fileBankruptcy(){
@@ -1466,6 +1524,7 @@ function fileBankruptcy(){
   const p = players[me];
   if(!p) return;
   if(aggregateTotals(me).owe <= 0) return;
+  pendingBankruptcy = null;
   let wiped = false;
   for(let i = 0; i < players.length; i++){
     if(i === me || !players[i] || !players[i].id) continue;
@@ -1530,6 +1589,12 @@ function showOutstandingTrades(){
   document.getElementById("outstandingOverlay").style.display = "flex";
 }
 function attachDebtBarHandler(){
+  ["payablesBtn", "receivablesBtn"].forEach(id => {
+    const btn = document.getElementById(id);
+    if(!btn || btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.onclick = showOutstandingTrades;
+  });
   const bar=document.getElementById('debtSummaryBar');
   if(!bar) return;
   const openList = ()=> showOutstandingTrades();
@@ -2091,8 +2156,7 @@ function startTimer(){
   },1000);
 }
 function updateTimerDisplays(){
-  const activeTimer=document.getElementById('playerTimer');
-  if(activeTimer) activeTimer.textContent=timeLeft;
+  syncBrandDock();
   const quickPadTimer=document.getElementById('quickPadTimerDisplay');
   if(quickPadTimer) quickPadTimer.textContent=timeLeft;
   const sheetTimer=document.getElementById('debtSheetTimerDisplay');
@@ -2136,15 +2200,25 @@ function endgameAllReady(view){
 }
 function paintEndgameButton(view){
   const btn = document.getElementById("endgameTaxesBtn");
-  if(!btn) return;
+  const quit = document.getElementById("quitBtn");
+  if(!btn && !quit) return;
   const current = view || (isShared() && window.TaxSession ? TaxSession.view() : null);
   const gate = current && current.endgame;
   const waiting = !!(isShared() && gate && !gate.closed && endgameVoteMap(gate)[TaxSession.playerId]);
-  btn.textContent = waiting ? "Waiting for players..." : "Endgame Taxes";
-  btn.disabled = waiting;
-  btn.classList.toggle("is-waiting", waiting);
-  if(waiting) btn.setAttribute("aria-disabled", "true");
-  else btn.removeAttribute("aria-disabled");
+  if(btn){
+    btn.textContent = waiting ? "Waiting for players..." : "Endgame Taxes";
+    btn.disabled = waiting;
+    btn.classList.toggle("is-waiting", waiting);
+    if(waiting) btn.setAttribute("aria-disabled", "true");
+    else btn.removeAttribute("aria-disabled");
+  }
+  if(quit){
+    quit.textContent = "End Game";
+    quit.disabled = waiting;
+    quit.classList.toggle("is-waiting", waiting);
+    if(waiting) quit.setAttribute("aria-disabled", "true");
+    else quit.removeAttribute("aria-disabled");
+  }
 }
 function dismissEndgameWait(){
   if(!endgameWaitOpen) return;
@@ -2563,6 +2637,7 @@ function loadEndgame(){
       propsEl.addEventListener('blur',()=>{ clampProperties(i); rememberEndgameEntry(i); });
     }
   });
+  syncBrandDock();
 }
 
 /* ---------- Tax Helpers ---------- */
@@ -2760,6 +2835,7 @@ function calculateFinalTaxes(){
       TaxSession.publishPhase("results");
     }
   }
+  syncBrandDock();
 }
 
 function showTaxBreakdown(i){ openFinalDetailSheet(i); }
@@ -2873,6 +2949,7 @@ function exitToSetup(){
         </div>`;
       bindSessionBar();
       document.getElementById('playAgainBtn').onclick=restorePlayerNamesAndSetup;
+      syncBrandDock();
     }
     return;
   }
@@ -3080,63 +3157,117 @@ window.dismissDisclaimer=function(){
 };
 
 /* ---------- Shared session UI ---------- */
-function sessionBarHtml(){
-  if(!isShared() || sharedScreen === "endgame") return "";
+function turnCaption(){
   const cur = players[currentPlayerIndex];
-  const mine = cur && cur.id === TaxSession.playerId;
+  const mine = !!(cur && isShared() && cur.id === TaxSession.playerId);
   let turn = "In sync";
   if(sharedScreen === "play" || sharedScreen === "booting"){
-    turn = mine ? "Your turn" : (cur ? escapeHtml(cur.name) + "'s turn" : "In sync");
+    turn = mine ? "Your turn" : (cur ? cur.name + "'s turn" : "In sync");
   } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
+  return { turn: turn, mine: mine };
+}
+function sessionBarHtml(){
+  if(!isShared() || sharedScreen === "endgame" || sharedScreen === "play" || sharedScreen === "booting") return "";
+  const cap = turnCaption();
   const live = TaxSession.status === "connected";
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
-  const flip = (sharedScreen === "play" || sharedScreen === "booting")
-    ? `<button type="button" id="flipFlopBtn" class="styled-btn session-flip">Flip-flop</button>`
-    : "";
   return `
     <div class="session-bar" id="sessionBar">
-      ${flip}
       <div class="session-meta">
-        <span id="sessionTurnLabel"${(sharedScreen === "play" || sharedScreen === "booting") && mine ? ' class="is-yours"' : ""}>${turn}</span>
+        <span id="sessionTurnLabel"${cap.mine ? ' class="is-yours"' : ""}>${escapeHtml(cap.turn)}</span>
         <span class="session-link pending" id="sessionLinkLabel"${live ? " hidden" : ""}>${link}</span>
       </div>
-      ${sessionBarSide()}
+      <button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>
     </div>`;
 }
-function sessionBarSide(){
-  if(sharedScreen === "play" || sharedScreen === "booting"){
-    const locked = isLocalTurn() ? "" : " turn-locked";
-    return `<div class="session-timer${locked}" id="playerTimer">${timeLeft}</div>`;
+function gameTimerVisible(){
+  if(isShared()) return sharedScreen === "play" || sharedScreen === "booting";
+  return !!document.querySelector("#playerCardsRow .player-card");
+}
+function gameHasStarted(){
+  if(isShared()) return sharedScreen === "play" || sharedScreen === "booting" || sharedScreen === "endgame" || sharedScreen === "results" || sharedScreen === "thanks";
+  return !!document.querySelector("#playerCardsRow .player-card, #coins_0, .fr2-wrapper, .exit-screen-wrapper");
+}
+function syncGameChrome(){
+  document.body.classList.toggle("game-started", gameHasStarted());
+}
+function syncBrandDock(){
+  const play = document.getElementById("playDock");
+  const dock = document.getElementById("brandDock");
+  const timer = document.getElementById("playerTimer");
+  if(!play || !timer) return;
+  const playing = gameTimerVisible();
+  play.hidden = !playing;
+  if(dock) dock.hidden = !playing;
+  document.body.classList.toggle("is-playing", playing);
+  const sharedPlay = playing && isShared();
+  play.classList.toggle("is-timer-only", playing && !sharedPlay);
+  const flip = document.getElementById("flipFlopBtn");
+  const turnWrap = document.getElementById("dockTurn");
+  if(flip) flip.hidden = !sharedPlay;
+  if(turnWrap) turnWrap.hidden = !sharedPlay;
+  const onTurn = sharedPlay && sharedScreen === "play" && isLocalTurn();
+  const endBtn = document.getElementById("endTurnBtn");
+  if(endBtn){
+    endBtn.hidden = !onTurn;
+    if(!endBtn.dataset.bound){
+      endBtn.dataset.bound = "1";
+      endBtn.onclick = sharedEndTurn;
+    }
   }
-  return `<button type="button" id="sessionLeaveBtn" class="btn-neutral styled-btn session-leave">Leave</button>`;
+  const quit = document.getElementById("quitBtn");
+  if(quit){
+    quit.hidden = !(sharedScreen === "play" && isShared() && !isLocalTurn());
+    if(!quit.dataset.bound){
+      quit.dataset.bound = "1";
+      quit.onclick = showEndgame;
+    }
+  }
+  ["payablesBtn", "receivablesBtn"].forEach(id => {
+    const btn = document.getElementById(id);
+    if(!btn || btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.onclick = showOutstandingTrades;
+  });
+  if(playing) paintDockDebts();
+  syncGameChrome();
+  if(!playing) return;
+  timer.textContent = timeLeft;
+  const locked = isShared() && !isLocalTurn();
+  timer.classList.toggle("turn-locked", locked);
+  timer.onclick = locked ? null : handleTimerClick;
+  const cap = turnCaption();
+  const dockTurn = document.getElementById("dockTurnLabel");
+  if(dockTurn){
+    dockTurn.textContent = cap.turn;
+    dockTurn.classList.toggle("is-yours", cap.mine);
+  }
+  const dockLink = document.getElementById("dockLinkLabel");
+  if(dockLink && isShared()){
+    const live = TaxSession.status === "connected";
+    dockLink.textContent = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
+    dockLink.hidden = live;
+    dockLink.classList.toggle("pending", !live);
+  }
 }
 function updateSessionBar(){
   if(!isShared()) return;
   syncTurnIndex();
   renderTradePartnerRow();
+  const cap = turnCaption();
   const turnEl = document.getElementById("sessionTurnLabel");
-  const linkEl = document.getElementById("sessionLinkLabel");
   if(turnEl){
-    const cur = players[currentPlayerIndex];
-    const mine = cur && cur.id === TaxSession.playerId;
-    let turn = "In sync";
-    if(sharedScreen === "play" || sharedScreen === "booting"){
-      turn = mine ? "Your turn" : (cur ? cur.name + "'s turn" : "In sync");
-    } else if(sharedScreen === "results" || sharedScreen === "thanks") turn = "Filed";
-    turnEl.textContent = turn;
-    turnEl.classList.toggle("is-yours", (sharedScreen === "play" || sharedScreen === "booting") && !!mine);
+    turnEl.textContent = cap.turn;
+    turnEl.classList.toggle("is-yours", cap.mine);
   }
+  const linkEl = document.getElementById("sessionLinkLabel");
   if(linkEl){
     const live = TaxSession.status === "connected";
     linkEl.textContent = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
     linkEl.hidden = live;
     linkEl.classList.toggle("pending", !live);
   }
-  const timerEl = document.getElementById("playerTimer");
-  if(timerEl){
-    timerEl.textContent = timeLeft;
-    timerEl.classList.toggle("turn-locked", !isLocalTurn());
-  }
+  syncBrandDock();
 }
 function bindSessionBar(){
   const btn = document.getElementById("sessionLeaveBtn");
@@ -3147,15 +3278,14 @@ function bindSessionBar(){
 function showFlipFlopPicker(){
   if(!isShared() || sharedScreen !== "play") return;
   syncTurnIndex();
-  const mine = TaxSession.playerId;
-  const choices = players.filter((p, i) => p && p.id && (p.id === mine || i !== currentPlayerIndex));
+  const choices = players.filter(p => p && p.id);
   if(!choices.length) return;
   const buttons = choices.map(p => `<button type="button" class="styled-btn flip-choice" data-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join("");
   customPopup(
-    `<h2 class="lilita" style="color:var(--color-accent);margin:0 0 .35rem;">Flip-flop</h2><p style="font-family:'Roboto',sans-serif;font-size:1rem;line-height:1.35;margin:0 0 .85rem;">Choose who plays next. Turns then go the other way around the table.</p><div class="flip-choices">${buttons}</div>`,
+    `<h2 class="lilita" style="color:var(--color-accent);margin:0 0 .35rem;">Flip-Flop</h2><p style="font-family:'Roboto',sans-serif;font-size:1rem;line-height:1.35;margin:0 0 .85rem;">Choose who plays next. Turns then go the other way around the table. Choosing the player who has the turn ends that turn and starts a new one.</p><div class="flip-choices">${buttons}</div>`,
     function(){},
     true,
-    "Flip-flop",
+    "Flip-Flop",
     "Cancel"
   );
   const yes = document.getElementById("customPopupYes");
@@ -3170,12 +3300,27 @@ function showFlipFlopPicker(){
     };
   });
 }
+function restartLocalTurn(){
+  pendingBankruptcy = null;
+  syncTurnIndex();
+  commitActivePlayerTurn();
+  const me = players[currentPlayerIndex];
+  if(me){
+    me.normalDonated = 0;
+    me.powerDonated = 0;
+    me.tookCharity = false;
+  }
+  updateDonationDynamic();
+  publishLocalPlayer();
+  timeLeft = window.TaxSession ? TaxSession.timeLeft() : 60;
+  updateTimerDisplays();
+}
 function applyFlipFlop(id){
   if(!isShared() || sharedScreen !== "play") return;
   const target = players.find(p => p && p.id === id);
-  const current = players[currentPlayerIndex];
-  if(!target || (current && current.id === id && id !== TaxSession.playerId)) return;
-  if(isLocalTurn()){
+  if(!target) return;
+  const wasMyTurn = isLocalTurn();
+  if(wasMyTurn){
     pendingBankruptcy = null;
     syncTurnIndex();
     commitActivePlayerTurn();
@@ -3189,6 +3334,7 @@ function applyFlipFlop(id){
   }
   const res = TaxSession.flipFlop(id);
   if(!res || !res.ok) return;
+  if(wasMyTurn && target.id === TaxSession.playerId) updateDonationDynamic();
   const actor = players.find(p => p && p.id === TaxSession.playerId);
   TaxSession.publishNotice({
     id: "flip-" + TaxSession.playerId + "-" + Date.now(),
@@ -3461,6 +3607,7 @@ function bootSharedGame(view){
     return;
   }
   sharedScreen = "booting";
+  syncBrandDock();
   showTableSetupPopup();
 }
 function removeLobbyPlayer(id){
@@ -3587,6 +3734,7 @@ function showSharedLobby(view){
     };
   }
   updateLobbyList(view);
+  syncBrandDock();
 }
 function leaveSharedSession(){
   const inGame = sharedScreen === "play" || sharedScreen === "booting" || sharedScreen === "endgame" || sharedScreen === "results" || sharedScreen === "thanks";
@@ -3637,6 +3785,7 @@ function showSharedChooser(){
         <button type="button" id="sharedRejoinBtn" class="btn-neutral styled-btn" style="display:none;">Rejoin</button>
       </div>
     </div>`;
+  syncBrandDock();
   document.getElementById("sharedCreatePick").onclick = ()=> showSharedNameForm("create");
   document.getElementById("sharedJoinPick").onclick = ()=> showSharedNameForm("join");
   const rejoinBtn = document.getElementById("sharedRejoinBtn");
@@ -3982,6 +4131,10 @@ function onSharedUpdate(reason, view){
     }
     return;
   }
+  if(reason === "flip-restart"){
+    if(isLocalTurn() && sharedScreen === "play") restartLocalTurn();
+    return;
+  }
   if(reason === "presence" || reason === "status"){
     updateSessionBar();
     if(sharedScreen === "lobby") updateLobbyList(view);
@@ -4053,6 +4206,7 @@ async function rejoinSharedGame(){
 }
 function initSharedEntry(){
   if(window.TaxSession) TaxSession.onUpdate = onSharedUpdate;
+  syncGameChrome();
 }
 initSharedEntry();
 

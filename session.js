@@ -775,11 +775,25 @@
         const target = state.players.get(msg.turn.playerId);
         if (!target || target.left) return;
         const samePlayer = msg.turn.playerId === state.turn.playerId;
-        if (samePlayer && from !== state.turn.playerId) return;
         const wasMine = !samePlayer && state.turn.playerId === api.playerId;
+        const restartMine = samePlayer && state.turn.playerId === api.playerId;
+        const prevRev = state.turn.rev || 0;
+        const prevDirRev = state.directionRev || 0;
+        const prevStart = state.turn.startedAt || 0;
+        const newerRev = (msg.turn.rev || 0) > prevRev;
+        const newerClock = (msg.turn.startedAt || 0) + 15000 > prevStart;
+        if (!newerRev && !newerClock) return;
         if (wasMine) emit("flip-away");
-        applyDirection(msg.direction, msg.directionRev);
-        if ((msg.turn.rev || 0) > (state.turn.rev || 0)) state.turn = msg.turn;
+        state.turn = {
+          playerId: msg.turn.playerId,
+          startedAt: Date.now(),
+          remain: 60,
+          paused: false,
+          rev: newerRev ? (msg.turn.rev || 0) : prevRev + 1
+        };
+        state.direction = msg.direction === -1 ? -1 : 1;
+        state.directionRev = Math.max(msg.directionRev || 0, prevDirRev);
+        if (restartMine) emit("flip-restart");
         emit("turn");
         return;
       }
@@ -1103,7 +1117,6 @@
       if (!playerId) return { ok: false, error: "Choose a player." };
       const target = state.players.get(playerId);
       if (!target || target.left) return { ok: false, error: "Choose a player." };
-      if (playerId === state.turn.playerId && playerId !== api.playerId) return { ok: false, error: "Choose another player." };
       const direction = state.direction === -1 ? 1 : -1;
       state.direction = direction;
       state.directionRev = (state.directionRev || 0) + 1;
