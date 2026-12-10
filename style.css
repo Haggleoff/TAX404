@@ -2190,12 +2190,14 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   -webkit-text-stroke: 1px var(--color-success); /* Thicker stroke */
 }
 
-/* Property Stack Price: the current number above whose turn it is */
+/* Property Stack Price: the current number above whose turn it is.
+   Opening it replaces the circle with a card the same width as the player card. */
 #pspDock {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   z-index: 2;
   pointer-events: none;
 }
@@ -2219,31 +2221,28 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   cursor: pointer;
 }
 #pspDock.psp-locked #pspToggle { cursor: default; }
-#pspDock.is-open #pspToggle {
-  box-shadow: 0 0 0 3px #232323, 0 0 0 5px var(--color-accent);
-}
+#pspDock.is-open #pspToggle { display: none; }
 #pspPanel {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + .4rem);
-  transform: translateX(-50%);
-  width: min(22rem, calc(100vw - 1.4rem));
+  position: relative;
+  width: min(calc(720px - 1.4rem), 100%);
   z-index: 4;
   pointer-events: auto;
-  padding: .5rem .55rem .6rem;
+  padding: .55rem .7rem .65rem;
   background: #2a2a2a;
   border: 2px solid #3e3e3e;
   border-radius: 16px;
-  box-shadow: 0 12px 24px #00000077;
+  box-shadow: 0 8px 18px #00000055;
   text-align: center;
 }
 #pspPanel[hidden] { display: none !important; }
 #pspPanel .psp-label { margin-bottom: .45rem; }
-#pspPanel .psp-options { gap: .35rem; }
+#pspPanel .psp-options { gap: .4rem; width: 100%; }
 #pspPanel .psp-box {
-  width: clamp(2rem, 9.2vw, 2.45rem);
-  height: clamp(2rem, 9.2vw, 2.45rem);
-  flex-basis: clamp(2rem, 9.2vw, 2.45rem);
+  flex: 1 1 0;
+  width: auto;
+  max-width: 3rem;
+  height: auto;
+  aspect-ratio: 1;
   padding: 0;
 }
 #pspPanel .psp-box.selected { transform: none; }
