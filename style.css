@@ -723,40 +723,13 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   padding:.15rem .15rem .5rem;
   border-bottom:2px solid #3a3a3a;
 }
-.donation-with-charity {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 4.6rem;
-  align-items:center;
-  column-gap:.35rem;
-  width:100%;
+.player-sheet-card:has(.charity-circle) {
+  position:relative;
+  overflow:visible;
+  padding-bottom:calc(2.3rem + .55rem);
 }
-.donation-with-charity .donate-row {
-  display:grid;
-  grid-template-columns:42px minmax(0,1fr) 42px;
-  gap:.4rem;
-  width:100%;
-  margin-bottom:.35rem;
-}
-.donation-with-charity .donate-row:last-child { margin-bottom:0; }
-.donation-with-charity-main { min-width:0; }
-.donation-with-charity .donate-label-inline {
-  min-width:0;
-  max-width:100%;
-  font-size:.82rem;
-  letter-spacing:.02em;
-  white-space:nowrap;
-}
-.donation-with-charity .normal-cards-container,
-.donation-with-charity .power-circle-container {
-  width:100%;
-  min-width:0;
-}
-.donation-with-charity .normal-cards-container .donate-block,
-.donation-with-charity .normal-cards-container .donate-block-empty {
-  width:auto;
-  flex:1 1 0;
-  min-width:0;
-  max-width:24px;
+.donation-section:has(.charity-circle) .property-stack-price-container {
+  margin-top:calc(2.3rem + .45rem);
 }
 .tb-head-label {
   font-family:var(--font-display);
@@ -902,8 +875,11 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 .donation-btn[data-variant="primary"] { background:var(--color-accent); color:#232323; border:2px solid transparent; }
 .donation-btn[data-variant="primary"]:active { background:#b8925f; transform:translateY(1px); }
 .donation-btn.charity-circle {
-  justify-self:end;
-  align-self:center;
+  position:absolute;
+  left:50%;
+  bottom:-2px;
+  translate:-50% 50%;
+  z-index:4;
   box-sizing:border-box;
   width:4.6rem;
   height:4.6rem;
@@ -920,6 +896,7 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   letter-spacing:0;
   white-space:normal;
   overflow:hidden;
+  box-shadow:0 6px 14px #0008;
 }
 .donation-btn[data-variant="secondary"] { background:var(--color-accent-alt); color:#fff; }
 .donation-btn[data-variant="secondary"]:active { background:var(--color-accent-alt-dark); transform:translateY(1px); }
@@ -2255,6 +2232,11 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   flex: 1 1 auto;
   max-width: none;
   width: 100%;
+}
+.own-sheet-row .donation-btn.charity-circle {
+  width:4.6rem;
+  max-width:4.6rem;
+  height:4.6rem;
 }
 #mainGameContainer:has(.own-sheet-row) .psp-options {
   display: flex;
