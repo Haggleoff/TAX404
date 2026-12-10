@@ -2422,12 +2422,19 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   border-color: var(--color-accent);
   box-shadow: 0 0 10px #d4af7f55;
 }
+/* Buttons use a smaller control font. Match the passive partner name. */
+.trade-player.is-center {
+  font-size: 1rem;
+  padding: .5rem .9rem;
+  border-radius: 12px;
+}
 .trade-actions {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: .4rem;
   width: 100%;
+  margin-top: .45rem;
 }
 .trade-btn {
   background: #2a2a2a;
@@ -2478,6 +2485,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   background: #2a2a2a;
   color: #eee;
   font-family: var(--font-display);
+  font-size: 1rem;
   letter-spacing: .3px;
   box-shadow: 0 0 10px #d4af7f55;
 }
