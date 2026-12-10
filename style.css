@@ -814,29 +814,8 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   0%, 100% { transform:scale(1); }
   50% { transform:scale(1.14); }
 }
-.tb-power-readout {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:.05rem;
-  min-width:0;
-}
-.tb-power-kicker {
-  font-family:var(--font-display);
-  color:#d9d9d9;
-  font-size:.72rem;
-  letter-spacing:.03em;
-  line-height:1;
-  text-align:center;
-  white-space:nowrap;
-}
-.tb-power-num {
-  font-family:var(--font-display);
-  color:#d4af7f;
-  font-size:1.35rem;
-  line-height:1;
-}
-.tb-power-num.zero { opacity:.35; }
+.tb-power-row > #minusPower { grid-column:1; }
+.tb-power-row > #plusPower { grid-column:3; }
 @keyframes tbNewPulse {
   0%, 100% { opacity:1; }
   50% { opacity:.45; }
