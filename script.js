@@ -1225,9 +1225,9 @@ function buildTradeDock(){
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
+      ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
-        ${tradePartnerRowHtml(others)}
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
     </div>`;
