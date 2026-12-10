@@ -1147,15 +1147,41 @@ function tradeActionLabels(net){
     get: net < 0 ? "Paid" : "Get"
   };
 }
-function tradeNetText(net){
-  if(!net) return "—";
+function tradeBadgeText(net){
   return net > 0 ? "+" + net : String(net);
 }
-function paintTradeNet(el, net){
-  if(!el) return;
-  el.textContent = tradeNetText(net);
-  el.classList.toggle("is-plus", net > 0);
-  el.classList.toggle("is-minus", net < 0);
+function tradeBadgeMarkup(net){
+  if(!net) return "";
+  const side = net > 0 ? "is-get" : "is-owe";
+  const text = tradeBadgeText(net);
+  const wide = String(Math.abs(net)).length >= 3 ? " is-3" : "";
+  return `<span class="trade-badge ${side}${wide}">${text}</span>`;
+}
+function paintTradeBadges(){
+  const row = document.getElementById("tradeCharRow");
+  if(!row) return;
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
+  row.querySelectorAll(".trade-char").forEach(btn=>{
+    const cat = btn.dataset.cat;
+    if(!cat) return;
+    const net = getNetDebtValue(me, tradeOpponentIndex, cat);
+    let badge = btn.querySelector(":scope > .trade-badge");
+    if(!net){
+      if(badge) badge.remove();
+      return;
+    }
+    if(!badge){
+      badge = document.createElement("span");
+      badge.className = "trade-badge";
+      btn.appendChild(badge);
+    }
+    const text = tradeBadgeText(net);
+    badge.classList.toggle("is-get", net > 0);
+    badge.classList.toggle("is-owe", net < 0);
+    badge.classList.toggle("is-3", String(Math.abs(net)).length >= 3);
+    badge.textContent = text;
+  });
 }
 function tradePartnerIndexes(me){
   const partners = [];
@@ -1185,9 +1211,13 @@ function buildTradeDock(){
   const chars = debtCategories.map(cat=>{
     const on = cat === tradeCat ? " is-center" : "";
     const power = powerCardCategories.includes(cat) ? " is-power" : "";
+    const net = getNetDebtValue(me, tradeOpponentIndex, cat);
     return `<button type="button" class="trade-char${on}${power}" data-cat="${escapeHtml(cat)}">
-      <img src="${getImageName(cat)}" alt="">
-      <span>${escapeHtml(cat)}</span>
+      <span class="trade-thumb">
+        <img src="${getImageName(cat)}" alt="">
+      </span>
+      <span class="trade-name">${escapeHtml(cat)}</span>
+      ${tradeBadgeMarkup(net)}
     </button>`;
   }).join("");
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
@@ -1195,10 +1225,9 @@ function buildTradeDock(){
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
-      ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
-        <div class="trade-net${net > 0 ? " is-plus" : net < 0 ? " is-minus" : ""}" id="tradeNet">${tradeNetText(net)}</div>
+        ${tradePartnerRowHtml(others)}
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
     </div>`;
@@ -1221,9 +1250,14 @@ function padTradeRow(row){
   row.style.paddingLeft = pad + "px";
   row.style.paddingRight = pad + "px";
 }
+function tradeItemCenter(row, el){
+  const rowRect = row.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  return row.scrollLeft + (elRect.left - rowRect.left) + elRect.width / 2;
+}
 function scrollTradeTo(row, el, smooth){
   if(!row || !el) return;
-  const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+  const left = tradeItemCenter(row, el) - row.clientWidth / 2;
   row.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
 }
 function markTradeCenter(row, el){
@@ -1237,7 +1271,7 @@ function centeredTradeItem(row){
   let best = items[0];
   let dist = Infinity;
   items.forEach(el=>{
-    const c = el.offsetLeft + el.offsetWidth / 2;
+    const c = tradeItemCenter(row, el);
     const d = Math.abs(c - mid);
     if(d < dist){ dist = d; best = el; }
   });
@@ -1327,16 +1361,15 @@ function renderTradePartnerRow(){
 function refreshTradeDockLabels(){
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
-  const netEl = document.getElementById("tradeNet");
   renderTradePartnerRow();
-  if(!owe || !get || !netEl) return;
+  if(!owe || !get) return;
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
   paintTradeButton(owe, labels.owe);
   paintTradeButton(get, labels.get);
-  paintTradeNet(netEl, net);
+  paintTradeBadges();
 }
 function applyTrade(a, b, cat, action){
   if(a < 0 || b < 0 || a === b || !cat || !players[a] || !players[b]) return;
