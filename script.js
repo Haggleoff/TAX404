@@ -485,29 +485,46 @@ function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverr
 }
 
 /* ---------- Player card sections ---------- */
-function playerSheetCard(name, inner){
+function sheetDebtWidget(kind, n, interactive){
+  const pay = kind === "pay";
+  const label = pay ? "Payables" : "Receivables";
+  const sign = n ? (pay ? "-" : "+") : "";
+  const tag = interactive ? "button" : "div";
+  const type = interactive ? ' type="button"' : "";
+  const id = interactive ? ` id="${pay ? "payablesBtn" : "receivablesBtn"}"` : "";
+  const numId = interactive ? ` id="${pay ? "dockPayablesNum" : "dockReceivablesNum"}"` : "";
+  return `<${tag}${type} class="sheet-debt ${pay ? "is-pay" : "is-rec"}"${id}>
+    <span class="ds-label">${label}</span>
+    <span class="ds-num"${numId}>${sign}${n}</span>
+  </${tag}>`;
+}
+function playerSheetCard(name, inner, idx, interactive){
   const label = escapeHtml(name || "Player");
+  const totals = (typeof idx === "number" && idx >= 0 && players[idx]) ? aggregateTotals(idx) : { owe: 0, collect: 0 };
   return `
     <section class="player-sheet-card" aria-label="${label}">
-      <h2 class="player-sheet-name">${label}</h2>
+      <div class="sheet-name-row">
+        ${sheetDebtWidget("pay", totals.owe, !!interactive)}
+        <h2 class="player-sheet-name">${label}</h2>
+        ${sheetDebtWidget("rec", totals.collect, !!interactive)}
+      </div>
       ${inner}
     </section>`;
 }
 function buildInactiveCardSection(p, index){
   const breaksTotal = (p.streaks||0) + (p.powerCards||0);
-  const debtBar = buildDebtSummaryBar(index,{interactive:false});
   return `
     <div class="donation-section inactive">
       ${playerSheetCard(p && p.name, `
-        ${debtBar}
         ${buildTaxBreaksHeader(breaksTotal, false)}
-      `)}
+      `, index, false)}
     </div>
   `;
 }
 function buildActiveCardSection(p){
   const { blocks, breaksPreview } = computeDonationVisuals();
   const powerShown = canControlTurn() ? powerDonated : 0;
+  const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   return `
     <div class="donation-section">
       ${buildPropertyStackPriceControl()}
@@ -542,7 +559,7 @@ function buildActiveCardSection(p){
       <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
         <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
       </div>
-      `)}
+      `, idx, true)}
     </div>`;
 }
 
@@ -1044,13 +1061,15 @@ function setupCardScrollSync(){
 
 /* ---------- Debt summary refresh ---------- */
 function paintDockDebts(){
-  const pay = document.getElementById("dockPayablesNum");
-  const rec = document.getElementById("dockReceivablesNum");
-  if(!pay || !rec) return;
-  const idx = players.length ? (isShared() ? sheetPlayerIndex() : currentPlayerIndex) : -1;
-  const totals = idx >= 0 ? aggregateTotals(idx) : { owe: 0, collect: 0 };
-  pay.textContent = (totals.owe ? "-" : "") + totals.owe;
-  rec.textContent = (totals.collect ? "+" : "") + totals.collect;
+  document.querySelectorAll(".player-card").forEach(card => {
+    const idx = parseInt(card.dataset.index, 10);
+    if(isNaN(idx)) return;
+    const totals = aggregateTotals(idx);
+    const pay = card.querySelector(".sheet-debt.is-pay .ds-num");
+    const rec = card.querySelector(".sheet-debt.is-rec .ds-num");
+    if(pay) pay.textContent = (totals.owe ? "-" : "") + totals.owe;
+    if(rec) rec.textContent = (totals.collect ? "+" : "") + totals.collect;
+  });
 }
 function refreshOverviewOnly(){
   paintDockDebts();
@@ -1541,6 +1560,12 @@ function showOutstandingTrades(){
   document.getElementById("outstandingOverlay").style.display = "flex";
 }
 function attachDebtBarHandler(){
+  ["payablesBtn", "receivablesBtn"].forEach(id => {
+    const btn = document.getElementById(id);
+    if(!btn || btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.onclick = showOutstandingTrades;
+  });
   const bar=document.getElementById('debtSummaryBar');
   if(!bar) return;
   const openList = ()=> showOutstandingTrades();

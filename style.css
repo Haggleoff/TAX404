@@ -246,62 +246,11 @@ body.game-started #headerTagline { display:none; }
 #playDock[hidden],
 #playerTimer[hidden] { display:none !important; }
 #playDock {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr);
-  align-items:center;
-  column-gap:.45rem;
+  display:flex;
+  justify-content:center;
   width:min(760px, 100%);
   pointer-events:none;
 }
-#playDock .dock-debt {
-  pointer-events:auto;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  height:3rem;
-  box-sizing:border-box;
-  margin:0;
-  padding:.14rem .1rem .1rem;
-  border:2px solid transparent;
-  border-radius:12px;
-  color:#fff;
-  font-family:var(--font-display);
-  line-height:1;
-  cursor:pointer;
-  user-select:none;
-  box-shadow:0 2px 0 #0006;
-}
-#playDock #payablesBtn {
-  grid-column:1;
-  background:#642c2c;
-  border-color:#b55252;
-  color:#fff4f4;
-}
-#playDock #receivablesBtn {
-  grid-column:3;
-  background:#1b6234;
-  border-color:#3ea864;
-  color:#f3fff6;
-}
-#playDock .dock-debt .ds-label {
-  max-width:100%;
-  font-size:.78rem;
-  letter-spacing:0;
-  line-height:1;
-  white-space:nowrap;
-}
-#playDock .dock-debt .ds-num {
-  margin-top:.12rem;
-  font-size:1.25rem;
-  letter-spacing:0;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
-}
-#playDock #payablesBtn:active { background:#7a3838; }
-#playDock #receivablesBtn:active { background:#247a42; }
-#playDock.is-timer-only { grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr); }
 body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
@@ -334,7 +283,6 @@ body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
   letter-spacing:.4px;
 }
 #playerTimer.dock-timer {
-  grid-column:2;
   justify-self:center;
   pointer-events:auto;
   margin:0;
@@ -651,8 +599,63 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
   border-radius:16px;
   box-shadow:0 8px 18px #00000055;
 }
+.sheet-name-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  column-gap:.4rem;
+}
+.sheet-debt {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:2.85rem;
+  box-sizing:border-box;
+  margin:0;
+  padding:.12rem .15rem .1rem;
+  border:2px solid transparent;
+  border-radius:12px;
+  color:#fff;
+  font-family:var(--font-display);
+  line-height:1;
+  user-select:none;
+  box-shadow:0 2px 0 #0006;
+}
+button.sheet-debt { cursor:pointer; }
+.sheet-debt.is-pay {
+  background:#642c2c;
+  border-color:#b55252;
+  color:#fff4f4;
+}
+.sheet-debt.is-rec {
+  background:#1b6234;
+  border-color:#3ea864;
+  color:#f3fff6;
+}
+.sheet-debt .ds-label {
+  max-width:100%;
+  font-size:.68rem;
+  letter-spacing:0;
+  line-height:1;
+  white-space:nowrap;
+}
+.sheet-debt .ds-num {
+  margin-top:.1rem;
+  font-size:1.15rem;
+  letter-spacing:0;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+button.sheet-debt.is-pay:active { background:#7a3838; }
+button.sheet-debt.is-rec:active { background:#247a42; }
 .player-sheet-name {
   margin:0;
+  min-width:0;
+  max-width:8.5rem;
+  overflow:hidden;
+  text-overflow:ellipsis;
   text-align:center;
   font-family:var(--font-display);
   font-weight:normal;
