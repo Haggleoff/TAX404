@@ -2193,11 +2193,12 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
+  padding: .65rem .7rem .75rem;
+  background: #2a2a2a;
+  border: 2px solid #3e3e3e;
+  border-radius: 16px;
+  box-shadow: 0 8px 18px #00000055;
+  box-sizing: border-box;
 }
 .psp-label {
   font-family: var(--font-display);
