@@ -222,6 +222,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   pointer-events:none;
 }
 body.game-started { padding-top:calc(6.5rem + var(--safe-top)); }
+body.game-started.has-price-tab { padding-top:calc(8.15rem + var(--safe-top)); }
 body.game-started #siteFooter,
 body.game-started #headerTagline { display:none; }
 #siteHeader {
@@ -291,6 +292,80 @@ body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
   transform-origin:right bottom;
   pointer-events:none;
   text-shadow:0 0 6px #d4af7f55;
+}
+.price-pull {
+  position:absolute;
+  left:50%;
+  top:100%;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:max-content;
+  max-width:calc(100vw - 1.2rem);
+  margin-top:-.55rem;
+  transform:translateX(-50%);
+  pointer-events:auto;
+}
+.price-pull[hidden] { display:none !important; }
+.price-tab {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:.08rem;
+  width:3.15rem;
+  height:2.45rem;
+  margin:0;
+  padding:.28rem 0 .28rem;
+  border:2px solid #8a6840;
+  border-top:none;
+  border-radius:0 0 13px 13px;
+  background:var(--color-accent);
+  color:#232323;
+  box-shadow:0 7px 12px #0006;
+  font-size:1.28rem;
+  line-height:1;
+}
+.price-tab-grip {
+  width:1.05rem;
+  height:3px;
+  border-radius:2px;
+  background:#8a6840;
+}
+.price-panel {
+  display:none;
+  box-sizing:border-box;
+  width:min(21.5rem, calc(100vw - 1.2rem));
+  margin-top:.4rem;
+  padding:.55rem .55rem .6rem;
+  background:#2a2a2a;
+  border:2px solid #3e3e3e;
+  border-radius:16px;
+  box-shadow:0 12px 24px #0008;
+  text-align:center;
+}
+.price-pull.is-open .price-panel { display:block; }
+.price-panel .psp-label { margin-bottom:.4rem; }
+.price-panel .psp-options {
+  display:grid;
+  grid-template-columns:repeat(8, minmax(0, 1fr));
+  gap:.28rem;
+  width:100%;
+}
+.price-panel .psp-box {
+  width:auto;
+  height:2.15rem;
+  flex:none;
+  padding:0;
+  font-size:.98rem;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .price-pull.is-open .price-panel { animation:priceDrop .16s ease-out; }
+}
+@keyframes priceDrop {
+  from { opacity:0; transform:translateY(-8px); }
+  to { opacity:1; transform:none; }
 }
 #headerTagline {
   margin:0 0 0.4rem;
@@ -2269,13 +2344,15 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   box-shadow: 0 0 8px rgba(212, 175, 127, 0.4);
   transform: scale(1.1);
 }
-.property-stack-price-container.psp-locked .psp-box {
+.property-stack-price-container.psp-locked .psp-box,
+.price-pull.is-locked .psp-box {
   pointer-events: none;
   opacity: 0.45;
   filter: grayscale(.35);
   cursor: default;
 }
-.property-stack-price-container.psp-locked .psp-box.selected {
+.property-stack-price-container.psp-locked .psp-box.selected,
+.price-pull.is-locked .psp-box.selected {
   opacity: 0.85;
   filter: none;
   cursor: default;

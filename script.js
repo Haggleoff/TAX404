@@ -527,7 +527,6 @@ function buildActiveCardSection(p){
   const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   return `
     <div class="donation-section">
-      ${buildPropertyStackPriceControl()}
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
@@ -882,6 +881,7 @@ function setPropertyStackPrice(val) {
   const changed = propertyStackPrice !== val;
   propertyStackPrice = val;
   updatePSPVisuals();
+  if(!applyingRemote) closePricePull();
   if(isShared() && !applyingRemote && window.TaxSession){
     TaxSession.publishPrice(val);
     if(changed) publishPriceNotice(val);
@@ -900,6 +900,10 @@ function publishPriceNotice(price){
 }
 
 function updatePSPVisuals(){
+  const value = document.getElementById("priceTabValue");
+  if(value) value.textContent = String(propertyStackPrice);
+  const pull = document.getElementById("pricePull");
+  if(pull) pull.classList.toggle("is-locked", isShared() && !isLocalTurn());
   const boxes = document.querySelectorAll('.psp-box');
   boxes.forEach(b => {
     const v = parseInt(b.dataset.val, 10);
@@ -907,21 +911,44 @@ function updatePSPVisuals(){
     else b.classList.remove('selected');
   });
 }
-
-function buildPropertyStackPriceControl(){
-  const opts = [3,4,5,6,7,8,9,10];
-  const boxes = opts.map(n => {
-    const sel = n === propertyStackPrice ? ' selected' : '';
-    return `<div class="psp-box${sel}" data-val="${n}" onclick="setPropertyStackPrice(${n})">${n}</div>`;
-  }).join('');
-  
-  const locked = isShared() && !isLocalTurn() ? " psp-locked" : "";
-  return `
-    <div class="property-stack-price-container${locked}">
-      <div class="psp-label">Property Stack Price</div>
-      <div class="psp-options">${boxes}</div>
-    </div>
-  `;
+function closePricePull(){
+  const pull = document.getElementById("pricePull");
+  const tab = document.getElementById("priceTab");
+  if(pull) pull.classList.remove("is-open");
+  if(tab) tab.setAttribute("aria-expanded", "false");
+}
+function ensurePricePull(){
+  const host = document.getElementById("priceTabOptions");
+  const tab = document.getElementById("priceTab");
+  const pull = document.getElementById("pricePull");
+  if(!host || !tab || !pull || pull.dataset.bound) return;
+  pull.dataset.bound = "1";
+  host.innerHTML = [3,4,5,6,7,8,9,10].map(n =>
+    `<button type="button" class="psp-box" data-val="${n}">${n}</button>`
+  ).join("");
+  tab.addEventListener("click", () => {
+    const open = pull.classList.toggle("is-open");
+    tab.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  host.addEventListener("click", (e) => {
+    const box = e.target.closest(".psp-box");
+    if(!box || pull.classList.contains("is-locked")) return;
+    setPropertyStackPrice(parseInt(box.dataset.val, 10));
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if(!pull.classList.contains("is-open") || pull.contains(e.target)) return;
+    closePricePull();
+  });
+}
+function syncPricePull(){
+  const pull = document.getElementById("pricePull");
+  if(!pull) return;
+  ensurePricePull();
+  const show = gameTimerVisible();
+  pull.hidden = !show;
+  document.body.classList.toggle("has-price-tab", show);
+  if(!show) closePricePull();
+  updatePSPVisuals();
 }
 
 /* ---------- Render cards ---------- */
@@ -958,8 +985,7 @@ function renderOwnSheet(rebuild){
       const inner = card.querySelector(".player-card-inner");
       if(inner) inner.innerHTML = section;
     }
-    const psp = document.querySelector(".property-stack-price-container");
-    if(psp) psp.classList.toggle("psp-locked", locked);
+    updatePSPVisuals();
     bindOwnSheet();
     return;
   }
@@ -3283,6 +3309,7 @@ function syncBrandDock(){
     btn.onclick = showOutstandingTrades;
   });
   if(playing) paintDockDebts();
+  syncPricePull();
   syncGameChrome();
   if(!playing) return;
   timer.textContent = timeLeft;
