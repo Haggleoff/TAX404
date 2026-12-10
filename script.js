@@ -1148,13 +1148,13 @@ function tradeActionLabels(net){
   };
 }
 function tradeBadgeText(net){
-  return String(Math.abs(net));
+  return net > 0 ? "+" + net : String(net);
 }
 function tradeBadgeMarkup(net){
   if(!net) return "";
   const side = net > 0 ? "is-get" : "is-owe";
   const text = tradeBadgeText(net);
-  const wide = text.length >= 3 ? " is-3" : "";
+  const wide = String(Math.abs(net)).length >= 3 ? " is-3" : "";
   return `<span class="trade-badge ${side}${wide}">${text}</span>`;
 }
 function paintTradeBadges(){
@@ -1179,7 +1179,7 @@ function paintTradeBadges(){
     const text = tradeBadgeText(net);
     badge.classList.toggle("is-get", net > 0);
     badge.classList.toggle("is-owe", net < 0);
-    badge.classList.toggle("is-3", text.length >= 3);
+    badge.classList.toggle("is-3", String(Math.abs(net)).length >= 3);
     badge.textContent = text;
   });
 }
