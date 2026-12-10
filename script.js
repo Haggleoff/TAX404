@@ -974,6 +974,7 @@ function renderOwnSheet(rebuild){
   syncBrandDock();
 }
 function showPlayerCards(){
+  debtPaintSeen = new Map();
   ensureSheetElements();
   if(isShared()){
     renderOwnSheet(true);
@@ -1060,15 +1061,43 @@ function setupCardScrollSync(){
 }
 
 /* ---------- Debt summary refresh ---------- */
+let debtPaintSeen = new Map();
+function flashDebtButton(el){
+  if(!el) return;
+  el.dataset.debtFlashes = String((Number(el.dataset.debtFlashes) || 0) + 1);
+  el.classList.remove("is-flashing");
+  void el.offsetWidth;
+  el.classList.add("is-flashing");
+  const token = el.dataset.debtFlashes;
+  const done = (ev)=>{
+    if(ev.animationName !== "debtFlashPay" && ev.animationName !== "debtFlashRec") return;
+    el.removeEventListener("animationend", done);
+    el.removeEventListener("animationcancel", done);
+    if(ev.type !== "animationend" || el.dataset.debtFlashes !== token) return;
+    el.classList.remove("is-flashing");
+  };
+  el.addEventListener("animationend", done);
+  el.addEventListener("animationcancel", done);
+}
 function paintDockDebts(){
   document.querySelectorAll(".player-card").forEach(card => {
     const idx = parseInt(card.dataset.index, 10);
     if(isNaN(idx)) return;
     const totals = aggregateTotals(idx);
-    const pay = card.querySelector(".sheet-debt.is-pay .ds-num");
-    const rec = card.querySelector(".sheet-debt.is-rec .ds-num");
+    const payEl = card.querySelector(".sheet-debt.is-pay");
+    const recEl = card.querySelector(".sheet-debt.is-rec");
+    const pay = payEl && payEl.querySelector(".ds-num");
+    const rec = recEl && recEl.querySelector(".ds-num");
     if(pay) pay.textContent = (totals.owe ? "-" : "") + totals.owe;
     if(rec) rec.textContent = (totals.collect ? "+" : "") + totals.collect;
+    const key = (players[idx] && players[idx].id) || ("local-" + idx);
+    const prev = debtPaintSeen.get(key);
+    debtPaintSeen.set(key, { owe: totals.owe, collect: totals.collect });
+    if(!prev) return;
+    const mine = !isShared() || idx === sheetPlayerIndex();
+    if(!mine) return;
+    if(prev.owe !== totals.owe) flashDebtButton(payEl);
+    if(prev.collect !== totals.collect) flashDebtButton(recEl);
   });
 }
 function refreshOverviewOnly(){

@@ -654,6 +654,36 @@ button.sheet-debt { cursor:pointer; }
 }
 button.sheet-debt.is-pay:active { background:#7a3838; }
 button.sheet-debt.is-rec:active { background:#247a42; }
+@keyframes debtFlashPay {
+  0%, 42% {
+    background:#f3d0d0;
+    border-color:#fff;
+    color:#3a1212;
+    box-shadow:0 0 0 3px #f3d0d0;
+  }
+  100% {
+    background:#642c2c;
+    border-color:#b55252;
+    color:#fff4f4;
+    box-shadow:0 2px 0 #0006;
+  }
+}
+@keyframes debtFlashRec {
+  0%, 42% {
+    background:#c9f3d6;
+    border-color:#fff;
+    color:#0d3a1c;
+    box-shadow:0 0 0 3px #c9f3d6;
+  }
+  100% {
+    background:#1b6234;
+    border-color:#3ea864;
+    color:#f3fff6;
+    box-shadow:0 2px 0 #0006;
+  }
+}
+.sheet-debt.is-pay.is-flashing { animation:debtFlashPay .65s ease-out; }
+.sheet-debt.is-rec.is-flashing { animation:debtFlashRec .65s ease-out; }
 .player-sheet-name {
   margin:0;
   width:100%;
