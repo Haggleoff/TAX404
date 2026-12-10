@@ -2331,7 +2331,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   width: 100%;
-  padding-top: .7rem;
+  padding-top: 1.15rem;
 }
 .trade-scroll::-webkit-scrollbar { display: none; }
 .trade-char,
@@ -2378,26 +2378,26 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   align-items: center;
   justify-content: center;
   width: max-content;
-  min-width: 1.05rem;
+  min-width: 1.85rem;
   aspect-ratio: 1;
-  padding: .28rem;
+  padding: .42rem;
   border-radius: 50%;
   font-family: var(--font-display);
-  font-size: .62rem;
+  font-size: 1.05rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 .trade-badge.is-owe {
-  left: -4px;
-  top: -6px;
+  left: -8px;
+  top: -10px;
   color: #f0a0a0;
   background: #3a1d1d;
   border: 2px solid #7a3333;
 }
 .trade-badge.is-get {
-  right: -4px;
-  top: -6px;
+  right: -8px;
+  top: -10px;
   color: #8ee0a8;
   background: #183522;
   border: 2px solid #2f7d46;
@@ -2412,6 +2412,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .trade-char.is-center,
 .trade-player.is-center {
   opacity: 1;
+  z-index: 1;
   border-color: var(--color-accent);
   box-shadow: 0 0 10px #d4af7f55;
 }
