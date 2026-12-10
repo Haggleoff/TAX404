@@ -434,6 +434,14 @@ function dialPoint(r, deg){
   const a = (deg - 90) * Math.PI / 180;
   return [60 + r * Math.cos(a), 60 + r * Math.sin(a)];
 }
+function dialArcPath(radius, startDeg, endDeg, sweep){
+  const [x1, y1] = dialPoint(radius, startDeg);
+  const [x2, y2] = dialPoint(radius, endDeg);
+  const n = v => v.toFixed(2);
+  const span = sweep ? ((endDeg - startDeg) % 360 + 360) % 360 : ((startDeg - endDeg) % 360 + 360) % 360;
+  const large = span > 180 ? 1 : 0;
+  return `M ${n(x1)} ${n(y1)} A ${radius} ${radius} 0 ${large} ${sweep} ${n(x2)} ${n(y2)}`;
+}
 function dialSegmentPath(i){
   const gap = 8;
   const start = i * 72 + gap / 2;
@@ -455,13 +463,14 @@ function streakBlocksHtml(gold, gray){
   }
   return blocks;
 }
+let taxDialSerial = 0;
 function savedDialHtml(progress){
   const prev = progress || 0;
   const remainder = prev % 5;
   const shown = (remainder === 0 && prev > 0) ? 5 : remainder;
   return streakBlocksHtml(shown, 0);
 }
-function buildTaxBreakDial(value, segments, interactive, powerShown){
+function buildTaxBreakDial(value, segments, interactive, powerShown, pulseTotal){
   const tip = interactive ? `<div class="tb-tooltip" role="tooltip" id="taxBreaksTooltip" aria-hidden="true">
                Five normal cards earn 1 tax break.<br>
                Each power card counts as 1.
@@ -477,7 +486,7 @@ function buildTaxBreakDial(value, segments, interactive, powerShown){
       <div class="tb-power-row">
         <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
         <div class="tb-power-readout">
-          <span class="tb-power-num${powerShown ? " is-live" : " zero"}" id="powerCircle">${powerShown}</span>
+          <span class="tb-power-num${powerShown ? "" : " zero"}" id="powerCircle">${powerShown}</span>
           <span class="tb-power-kicker">Power or Haggies</span>
         </div>
         <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
@@ -485,20 +494,28 @@ function buildTaxBreakDial(value, segments, interactive, powerShown){
   const badgeId = interactive ? ' id="taxBreaksBadge"' : "";
   const segsId = interactive ? ' id="normalCardsContainer"' : "";
   const numId = interactive ? ' id="taxBreaksValue"' : "";
+  const serial = ++taxDialSerial;
+  const topId = "tbArcTop" + serial;
+  const botId = "tbArcBot" + serial;
+  const topArc = dialArcPath(64, 292, 68, 1);
+  const botArc = dialArcPath(64, 248, 112, 0);
   return `
     <div class="tb-dial-block"${badgeId}>
-      <div class="tb-dial-label${interactive ? " has-tooltip" : ""}"${attrs} aria-label="Tax breaks earned">
-        Tax Breaks Earned
-        ${tip}
-      </div>
       <div class="tb-dial-stage">
         ${controls}
-        <div class="tb-dial">
-          <svg class="tb-dial-svg" viewBox="0 0 120 120" aria-hidden="true">
+        <div class="tb-dial${interactive ? " has-tooltip" : ""}"${attrs} aria-label="Tax breaks earned">
+          <svg class="tb-dial-svg" viewBox="-18 -24 156 168" aria-hidden="true">
+            <defs>
+              <path id="${topId}" d="${topArc}"></path>
+              <path id="${botId}" d="${botArc}"></path>
+            </defs>
+            <text class="tb-arc"><textPath href="#${topId}" startOffset="50%" text-anchor="middle">Tax Breaks</textPath></text>
+            <text class="tb-arc"><textPath href="#${botId}" startOffset="50%" text-anchor="middle" side="right">Earned</textPath></text>
             <circle class="tb-dial-hub" cx="60" cy="60" r="30"></circle>
             <g class="tb-dial-segs"${segsId}>${segments}</g>
           </svg>
-          <div class="tb-dial-num"${numId}>${value}</div>
+          <div class="tb-dial-num${pulseTotal ? " is-live" : ""}"${numId}>${value}</div>
+          ${tip}
         </div>
         ${plus}
       </div>
@@ -583,7 +600,7 @@ function buildActiveCardSection(p){
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
       <div class="donation-bars">
-        ${buildTaxBreakDial(breaksPreview, blocks, true, powerShown)}
+        ${buildTaxBreakDial(breaksPreview, blocks, true, powerShown, breaksPreview > ((p.streaks||0)+(p.powerCards||0)))}
         <button type="button" id="tookCharityBtn" class="donation-btn charity-circle" data-variant="primary" aria-pressed="false" aria-label="Took from Charity">Took<br>from<br>Charity</button>
       </div>
       `, idx, true)}
@@ -784,18 +801,20 @@ function updateDonationDynamic(){
   if(powerCircle){
     powerCircle.textContent=powerDonated;
     powerCircle.classList.toggle('zero', powerDonated===0);
-    powerCircle.classList.toggle('is-live', powerDonated>0);
   }
   const badgeVal=activeCard.querySelector('#taxBreaksValue');
   const badge=activeCard.querySelector('#taxBreaksBadge');
   if(badgeVal){
+    const shown = players[isShared() ? sheetPlayerIndex() : currentPlayerIndex] || { streaks:0, powerCards:0 };
+    const base = (shown.streaks||0)+(shown.powerCards||0);
+    const totalShown = tookCharityThisTurn ? base + powerDonated : breaksPreview;
     const cur=parseInt(badgeVal.textContent||'0',10);
-    if(badge && breaksPreview>cur && !tookCharityThisTurn){
+    if(badge && totalShown>cur && !tookCharityThisTurn){
       badge.classList.remove('earned'); void badge.offsetWidth; badge.classList.add('earned');
       setTimeout(()=>badge && badge.classList.remove('earned'),480);
     }
-    const shown = players[isShared() ? sheetPlayerIndex() : currentPlayerIndex] || { streaks:0, powerCards:0 };
-    badgeVal.textContent= tookCharityThisTurn ? ((shown.streaks||0)+(shown.powerCards||0)+powerDonated) : breaksPreview;
+    badgeVal.textContent=totalShown;
+    badgeVal.classList.toggle('is-live', totalShown > base);
   }
   updateDonationButtonsState();
   refreshOverviewOnly();

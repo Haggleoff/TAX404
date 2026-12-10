@@ -753,18 +753,14 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   width:100%;
   min-width:0;
 }
-.tb-dial-label {
-  position:relative;
-  max-width:100%;
-  font-family:var(--font-display);
-  color:#fff;
-  font-size:1.05rem;
-  letter-spacing:.04em;
-  line-height:1.05;
-  text-align:center;
+.tb-dial[data-interactive="1"] { cursor:pointer; outline:none; }
+.tb-dial[data-interactive="1"]:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
+.tb-arc {
+  fill:#f2f2f2;
+  font-family:var(--font-display), cursive;
+  font-size:13px;
+  letter-spacing:1.4px;
 }
-.tb-dial-label[data-interactive="1"] { cursor:pointer; outline:none; }
-.tb-dial-label[data-interactive="1"]:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
 .tb-dial-stage,
 .tb-power-row {
   display:grid;
@@ -777,8 +773,8 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 .tb-dial-stage:not(:has(.btn-round)) { grid-template-columns:1fr; }
 .tb-dial {
   position:relative;
-  width:min(8.6rem, 100%);
-  aspect-ratio:1;
+  width:min(9.6rem, 100%);
+  aspect-ratio:156 / 168;
   height:auto;
   container-type:inline-size;
 }
@@ -809,6 +805,15 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   pointer-events:none;
 }
 .tb-dial-block.earned .tb-dial-num { animation:tbHeadPop .42s ease-out; }
+.tb-dial-num.is-live,
+.tb-dial-block.earned .tb-dial-num.is-live {
+  color:#fff;
+  animation:tbTotalPulse 1.05s ease-in-out infinite;
+}
+@keyframes tbTotalPulse {
+  0%, 100% { transform:scale(1); }
+  50% { transform:scale(1.14); }
+}
 .tb-power-readout {
   display:flex;
   flex-direction:column;
@@ -832,10 +837,6 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   line-height:1;
 }
 .tb-power-num.zero { opacity:.35; }
-.tb-power-num.is-live {
-  color:#fff;
-  animation:tbNewPulse 1.05s ease-in-out infinite;
-}
 @keyframes tbNewPulse {
   0%, 100% { opacity:1; }
   50% { opacity:.45; }
@@ -1376,7 +1377,7 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 /* Open state */
 .tax-breaks-badge.inline.tb-open .tb-tooltip,
 .tb-head.tb-open .tb-tooltip,
-.tb-dial-label.tb-open .tb-tooltip,
+.tb-dial.tb-open .tb-tooltip,
 .info-icon.tb-open .tb-tooltip {
   opacity:1;
   pointer-events:auto;
@@ -1668,7 +1669,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 @media (prefers-reduced-motion:reduce){
   .tax-breaks-badge .tb-svg,
   .tb-seg.progress-new,
-  .tb-power-num.is-live { animation:none !important; }
+  .tb-dial-num.is-live { animation:none !important; }
   .flicker-start { animation:none; }
   * { transition:none !important; scroll-behavior:auto !important; }
 }
@@ -2770,7 +2771,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 @media (prefers-reduced-motion:reduce){
   .tax-breaks-badge .tb-svg,
   .tb-seg.progress-new,
-  .tb-power-num.is-live { animation:none !important; }
+  .tb-dial-num.is-live { animation:none !important; }
   .flicker-start { animation:none; }
   .qp-clear-btn { transition:none; }
 }
