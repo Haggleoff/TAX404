@@ -1147,15 +1147,35 @@ function tradeActionLabels(net){
     get: net < 0 ? "Paid" : "Get"
   };
 }
-function tradeNetText(net){
-  if(!net) return "—";
-  return net > 0 ? "+" + net : String(net);
+function tradeBadgeMarkup(net){
+  if(!net) return "";
+  const side = net > 0 ? "is-get" : "is-owe";
+  return `<span class="trade-badge ${side}">${Math.abs(net)}</span>`;
 }
-function paintTradeNet(el, net){
-  if(!el) return;
-  el.textContent = tradeNetText(net);
-  el.classList.toggle("is-plus", net > 0);
-  el.classList.toggle("is-minus", net < 0);
+function paintTradeBadges(){
+  const row = document.getElementById("tradeCharRow");
+  if(!row) return;
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
+  row.querySelectorAll(".trade-char").forEach(btn=>{
+    const cat = btn.dataset.cat;
+    const thumb = btn.querySelector(".trade-thumb");
+    if(!thumb || !cat) return;
+    const net = getNetDebtValue(me, tradeOpponentIndex, cat);
+    let badge = thumb.querySelector(".trade-badge");
+    if(!net){
+      if(badge) badge.remove();
+      return;
+    }
+    if(!badge){
+      badge = document.createElement("span");
+      badge.className = "trade-badge";
+      thumb.appendChild(badge);
+    }
+    badge.classList.toggle("is-get", net > 0);
+    badge.classList.toggle("is-owe", net < 0);
+    badge.textContent = String(Math.abs(net));
+  });
 }
 function tradePartnerIndexes(me){
   const partners = [];
@@ -1185,9 +1205,13 @@ function buildTradeDock(){
   const chars = debtCategories.map(cat=>{
     const on = cat === tradeCat ? " is-center" : "";
     const power = powerCardCategories.includes(cat) ? " is-power" : "";
+    const net = getNetDebtValue(me, tradeOpponentIndex, cat);
     return `<button type="button" class="trade-char${on}${power}" data-cat="${escapeHtml(cat)}">
-      <img src="${getImageName(cat)}" alt="">
-      <span>${escapeHtml(cat)}</span>
+      <span class="trade-thumb">
+        <img src="${getImageName(cat)}" alt="">
+        ${tradeBadgeMarkup(net)}
+      </span>
+      <span class="trade-name">${escapeHtml(cat)}</span>
     </button>`;
   }).join("");
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
@@ -1198,7 +1222,6 @@ function buildTradeDock(){
       ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
-        <div class="trade-net${net > 0 ? " is-plus" : net < 0 ? " is-minus" : ""}" id="tradeNet">${tradeNetText(net)}</div>
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
     </div>`;
@@ -1327,16 +1350,15 @@ function renderTradePartnerRow(){
 function refreshTradeDockLabels(){
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
-  const netEl = document.getElementById("tradeNet");
   renderTradePartnerRow();
-  if(!owe || !get || !netEl) return;
+  if(!owe || !get) return;
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
   paintTradeButton(owe, labels.owe);
   paintTradeButton(get, labels.get);
-  paintTradeNet(netEl, net);
+  paintTradeBadges();
 }
 function applyTrade(a, b, cat, action){
   if(a < 0 || b < 0 || a === b || !cat || !players[a] || !players[b]) return;

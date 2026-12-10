@@ -100,6 +100,8 @@
      - Outstanding trade thumbnails use the same gray chip as player-card characters.
      - Trade net between Owe and Get matches the Payables and Receivables number size, and turns red or green with the sign.
      - That red and green match the outstanding-trade counts.
+   2026-12-10:
+     - The Owe/Get count sits on the character thumbnail: left circle when you owe, right circle when you get.
    ========================================================= */
 
 :root {
@@ -2351,14 +2353,49 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   gap: .15rem;
   opacity: .5;
 }
-.trade-char img { width: 46px; height: 46px; object-fit: contain; }
-.trade-char span {
+.trade-thumb {
+  position: relative;
+  width: 46px;
+  height: 46px;
+}
+.trade-char img { width: 46px; height: 46px; object-fit: contain; display: block; }
+.trade-char .trade-name {
   font-size: .68rem;
   line-height: 1.1;
   max-width: 72px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.trade-badge {
+  position: absolute;
+  top: -3px;
+  z-index: 1;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 .28rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: var(--font-display);
+  font-size: .68rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.trade-badge.is-owe {
+  left: -4px;
+  color: #f0a0a0;
+  background: #3a1d1d;
+  border: 2px solid #7a3333;
+}
+.trade-badge.is-get {
+  right: -4px;
+  color: #8ee0a8;
+  background: #183522;
+  border: 2px solid #2f7d46;
 }
 .trade-player {
   min-width: 88px;
@@ -2375,7 +2412,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 .trade-actions {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: .4rem;
   align-items: center;
 }
@@ -2417,17 +2454,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   letter-spacing: .3px;
   box-shadow: 0 0 10px #d4af7f55;
 }
-.trade-net {
-  min-width: 2.6rem;
-  text-align: center;
-  font-family: var(--font-display);
-  color: var(--color-accent);
-  font-size: 1.15rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.trade-net.is-minus { color: #f0a0a0; }
-.trade-net.is-plus { color: #8ee0a8; }
 .outstanding-sheet {
   width: min(440px, 92vw);
   max-height: min(78vh, 640px);
