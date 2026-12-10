@@ -1151,6 +1151,12 @@ function tradeNetText(net){
   if(!net) return "—";
   return net > 0 ? "+" + net : String(net);
 }
+function paintTradeNet(el, net){
+  if(!el) return;
+  el.textContent = tradeNetText(net);
+  el.classList.toggle("is-plus", net > 0);
+  el.classList.toggle("is-minus", net < 0);
+}
 function tradePartnerIndexes(me){
   const partners = [];
   for(let i = 0; i < players.length; i++) if(i !== me) partners.push(i);
@@ -1192,7 +1198,7 @@ function buildTradeDock(){
       ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
-        <div class="trade-net" id="tradeNet">${tradeNetText(net)}</div>
+        <div class="trade-net${net > 0 ? " is-plus" : net < 0 ? " is-minus" : ""}" id="tradeNet">${tradeNetText(net)}</div>
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
     </div>`;
@@ -1330,7 +1336,7 @@ function refreshTradeDockLabels(){
   const labels = tradeActionLabels(net);
   paintTradeButton(owe, labels.owe);
   paintTradeButton(get, labels.get);
-  netEl.textContent = tradeNetText(net);
+  paintTradeNet(netEl, net);
 }
 function applyTrade(a, b, cat, action){
   if(a < 0 || b < 0 || a === b || !cat || !players[a] || !players[b]) return;
