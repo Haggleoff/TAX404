@@ -527,7 +527,6 @@ function buildActiveCardSection(p){
   const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   return `
     <div class="donation-section">
-      ${buildPropertyStackPriceControl()}
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
@@ -899,29 +898,91 @@ function publishPriceNotice(price){
   else showTableNotice(tableNoticeText(notice), notice.id, notice.kind);
 }
 
-function updatePSPVisuals(){
-  const boxes = document.querySelectorAll('.psp-box');
-  boxes.forEach(b => {
-    const v = parseInt(b.dataset.val, 10);
-    if(v === propertyStackPrice) b.classList.add('selected');
-    else b.classList.remove('selected');
+function pspTurnLocked(){
+  return isShared() && !isLocalTurn();
+}
+function setPspOpen(open){
+  const panel = document.getElementById("pspPanel");
+  const toggle = document.getElementById("pspToggle");
+  const dock = document.getElementById("pspDock");
+  if(panel) panel.hidden = !open;
+  if(toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  if(dock) dock.classList.toggle("is-open", !!open);
+}
+function closePspPanel(){
+  setPspOpen(false);
+}
+function togglePspPanel(){
+  const panel = document.getElementById("pspPanel");
+  if(!panel || pspTurnLocked()) return;
+  setPspOpen(panel.hidden);
+}
+function choosePropertyStackPrice(val){
+  if(val !== propertyStackPrice) setPropertyStackPrice(val);
+  else updatePSPVisuals();
+  closePspPanel();
+}
+function ensurePspOptions(){
+  const host = document.getElementById("pspOptions");
+  if(!host || host.childElementCount) return;
+  host.innerHTML = [3,4,5,6,7,8,9,10].map(n =>
+    `<button type="button" class="psp-box" data-val="${n}" aria-pressed="false">${n}</button>`
+  ).join("");
+}
+function bindPspDock(){
+  const toggle = document.getElementById("pspToggle");
+  if(!toggle || toggle.dataset.bound) return;
+  toggle.dataset.bound = "1";
+  toggle.addEventListener("click", togglePspPanel);
+  const host = document.getElementById("pspOptions");
+  if(host){
+    host.addEventListener("click", (e) => {
+      const btn = e.target.closest(".psp-box");
+      if(!btn || pspTurnLocked()) return;
+      const n = parseInt(btn.dataset.val, 10);
+      if(!n) return;
+      choosePropertyStackPrice(n);
+    });
+  }
+  document.addEventListener("pointerdown", (e) => {
+    const panel = document.getElementById("pspPanel");
+    if(!panel || panel.hidden) return;
+    if(e.target.closest("#pspPanel") || e.target.closest("#pspToggle")) return;
+    closePspPanel();
+  });
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape") closePspPanel();
   });
 }
-
-function buildPropertyStackPriceControl(){
-  const opts = [3,4,5,6,7,8,9,10];
-  const boxes = opts.map(n => {
-    const sel = n === propertyStackPrice ? ' selected' : '';
-    return `<div class="psp-box${sel}" data-val="${n}" onclick="setPropertyStackPrice(${n})">${n}</div>`;
-  }).join('');
-  
-  const locked = isShared() && !isLocalTurn() ? " psp-locked" : "";
-  return `
-    <div class="property-stack-price-container${locked}">
-      <div class="psp-label">Property Stack Price</div>
-      <div class="psp-options">${boxes}</div>
-    </div>
-  `;
+function updatePSPVisuals(){
+  document.querySelectorAll("#pspOptions .psp-box").forEach(b => {
+    const on = parseInt(b.dataset.val, 10) === propertyStackPrice;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const toggle = document.getElementById("pspToggle");
+  if(toggle){
+    toggle.textContent = String(propertyStackPrice);
+    toggle.setAttribute("aria-label", "Property Stack Price, " + propertyStackPrice);
+  }
+}
+function syncPspDock(){
+  bindPspDock();
+  const dock = document.getElementById("pspDock");
+  const toggle = document.getElementById("pspToggle");
+  if(!dock || !toggle) return;
+  const show = gameTimerVisible();
+  dock.hidden = !show;
+  if(!show){
+    closePspPanel();
+    return;
+  }
+  ensurePspOptions();
+  const locked = pspTurnLocked();
+  dock.classList.toggle("psp-locked", locked);
+  toggle.setAttribute("aria-disabled", locked ? "true" : "false");
+  if(locked) closePspPanel();
+  updatePSPVisuals();
 }
 
 /* ---------- Render cards ---------- */
@@ -958,8 +1019,7 @@ function renderOwnSheet(rebuild){
       const inner = card.querySelector(".player-card-inner");
       if(inner) inner.innerHTML = section;
     }
-    const psp = document.querySelector(".property-stack-price-container");
-    if(psp) psp.classList.toggle("psp-locked", locked);
+    syncPspDock();
     bindOwnSheet();
     return;
   }
@@ -3284,6 +3344,7 @@ function syncBrandDock(){
   });
   if(playing) paintDockDebts();
   syncGameChrome();
+  syncPspDock();
   if(!playing) return;
   timer.textContent = timeLeft;
   const locked = isShared() && !isLocalTurn();

@@ -2189,23 +2189,64 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   -webkit-text-stroke: 1px var(--color-success); /* Thicker stroke */
 }
 
-/* Property Stack Price Control */
-.property-stack-price-container {
-  margin: 0.25rem auto 0.5rem;
+/* Property Stack Price: the current number beside the logo, opening into the row */
+#pspDock {
+  position: absolute;
+  right: calc(1.15rem + var(--safe-right));
+  top: calc(.35rem + var(--safe-top));
+  height: 84px;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
+}
+#pspDock[hidden] { display: none !important; }
+#pspToggle {
+  pointer-events: auto;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent);
+  color: #232323;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 8px rgba(212, 175, 127, 0.4);
+  cursor: pointer;
+}
+#pspDock.psp-locked #pspToggle { cursor: default; }
+#pspDock.is-open #pspToggle {
+  box-shadow: 0 0 0 3px #232323, 0 0 0 5px var(--color-accent);
+}
+#siteHeader:has(#pspPanel:not([hidden])) { background: #232323; }
+#pspPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 3;
+  pointer-events: auto;
+  padding: .2rem .7rem .8rem;
+  background: #232323;
+  border-bottom: 2px solid #3a3a3a;
+  box-shadow: 0 14px 28px #00000088;
   text-align: center;
-  max-width: 90%;
 }
-.donation-section .property-stack-price-container {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: .65rem .7rem .75rem;
-  background: #2a2a2a;
-  border: 2px solid #3e3e3e;
-  border-radius: 16px;
-  box-shadow: 0 8px 18px #00000055;
-  box-sizing: border-box;
+#pspPanel[hidden] { display: none !important; }
+#pspPanel .psp-label { margin-bottom: .45rem; }
+#pspPanel .psp-options { gap: .35rem; }
+#pspPanel .psp-box {
+  width: clamp(2rem, 9.2vw, 2.45rem);
+  height: clamp(2rem, 9.2vw, 2.45rem);
+  flex-basis: clamp(2rem, 9.2vw, 2.45rem);
+  padding: 0;
 }
+#pspPanel .psp-box.selected { transform: none; }
 .psp-label {
   font-family: var(--font-display);
   color: #d9d9d9;
@@ -2239,23 +2280,13 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   border-color: #555;
   color: #ccc;
 }
-.psp-box.selected {
+.psp-box.selected,
+.psp-box.selected:hover {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: #232323;
   box-shadow: 0 0 8px rgba(212, 175, 127, 0.4);
-  transform: scale(1.1);
-}
-.property-stack-price-container.psp-locked .psp-box {
-  pointer-events: none;
-  opacity: 0.45;
-  filter: grayscale(.35);
-  cursor: default;
-}
-.property-stack-price-container.psp-locked .psp-box.selected {
-  opacity: 0.85;
-  filter: none;
-  cursor: default;
+  transform: scale(1.08);
 }
 #mainGameContainer:has(.own-sheet-row) {
   width: min(720px, 100%);
@@ -2263,7 +2294,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   padding: 0 .7rem 1rem;
 }
 #mainGameContainer:has(.own-sheet-row) .session-bar,
-#mainGameContainer:has(.own-sheet-row) .property-stack-price-container,
 #mainGameContainer:has(.own-sheet-row) #endgameTaxesBtn {
   width: 100%;
   max-width: none;
@@ -2305,17 +2335,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   width:5rem;
   max-width:5rem;
   height:5rem;
-}
-#mainGameContainer:has(.own-sheet-row) .psp-options {
-  display: flex;
-  justify-content: center;
-  gap: .4rem;
-  width: 100%;
-}
-#mainGameContainer:has(.own-sheet-row) .psp-box {
-  width: 2.35rem;
-  height: 2.35rem;
-  flex: 0 0 2.35rem;
 }
 .trade-dock {
   width: 100%;
