@@ -99,6 +99,7 @@
    2026-12-09:
      - Outstanding trade thumbnails use the same gray chip as player-card characters.
      - Trade net between Owe and Get matches the Payables and Receivables number size, and turns red or green with the sign.
+     - That red and green match the outstanding-trade counts.
    ========================================================= */
 
 :root {
@@ -2425,8 +2426,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.trade-net.is-minus { color: var(--color-danger); }
-.trade-net.is-plus { color: var(--color-success); }
+.trade-net.is-minus { color: #f0a0a0; }
+.trade-net.is-plus { color: #8ee0a8; }
 .outstanding-sheet {
   width: min(440px, 92vw);
   max-height: min(78vh, 640px);
