@@ -529,7 +529,10 @@ function buildActiveCardSection(p){
     <div class="donation-section">
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
-      ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
+      <div class="tb-charity-row">
+        ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
+        <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
+      </div>
       <div class="donate-label-inline">
         Normal Cards Donated
         <span class="info-icon has-tooltip" id="normalCardsInfo"
@@ -554,9 +557,6 @@ function buildActiveCardSection(p){
           <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
         </div>
         <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
-      </div>
-      <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
-        <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
       </div>
       `, idx, true)}
       ${buildPropertyStackPriceControl()}
