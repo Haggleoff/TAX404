@@ -2434,6 +2434,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   align-items: center;
   gap: .4rem;
   width: 100%;
+  margin-top: .45rem;
 }
 .trade-btn {
   background: #2a2a2a;
