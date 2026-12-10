@@ -963,15 +963,15 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   letter-spacing:0;
   white-space:normal;
   overflow:hidden;
-  background:#7a5c34;
+  background:#624c36;
   color:#fff8ee;
-  border:2px solid #e8c98a;
+  border:2px solid #c4a06e;
   box-shadow:0 4px 10px #0007;
 }
 .donation-btn.charity-circle:active {
-  background:#8d6c3e;
+  background:#534028;
   color:#fff8ee;
-  border-color:#e8c98a;
+  border-color:#c4a06e;
 }
 .donation-btn.charity-circle.is-donate-off,
 .donation-btn.charity-circle.is-donate-off:disabled {
