@@ -935,8 +935,8 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   max-height:5rem;
   flex:none;
   margin:0;
-  padding:.28rem .18rem;
-  border-radius:50%;
+  padding:.28rem .35rem;
+  border-radius:var(--radius-xl);
   font-size:.82rem;
   line-height:1.02;
   letter-spacing:0;
