@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Roboto&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=63" />
+    <link rel="stylesheet" href="./style.css?v=64" />
   </head>
   <body>
     <!-- Disclaimer -->
@@ -27,9 +27,14 @@
         <img id="siteLogo" src="logo.png" alt="Haggleoff" />
         <h1 id="taxLogoText" class="lilita flicker-start">TAX404</h1>
         <div id="pricePull" class="price-pull" hidden>
-          <button type="button" id="priceTab" class="price-tab" aria-expanded="false" aria-controls="pricePanel" aria-label="Property stack price">
-            <span id="priceTabValue">5</span>
-            <span class="price-tab-grip" aria-hidden="true"></span>
+          <button type="button" id="priceTab" class="price-tab" aria-expanded="false" aria-controls="pricePanel" aria-label="Property FMV">
+            <svg class="price-tab-shape" viewBox="0 0 220 118" aria-hidden="true">
+              <polygon points="4,3 216,3 110,114" fill="#2a2a2a" stroke="#5a5a5a" stroke-width="3" stroke-linejoin="round" />
+            </svg>
+            <span class="price-tab-copy">
+              <span class="price-tab-label">Property FMV</span>
+              <span id="priceTabValue">5</span>
+            </span>
           </button>
           <div id="pricePanel" class="price-panel">
             <div class="psp-label">Property Stack Price</div>

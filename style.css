@@ -222,7 +222,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   pointer-events:none;
 }
 body.game-started { padding-top:calc(6.5rem + var(--safe-top)); }
-body.game-started.has-price-tab { padding-top:calc(8.15rem + var(--safe-top)); }
+body.game-started.has-price-tab { padding-top:calc(13.25rem + var(--safe-top)); }
 body.game-started #siteFooter,
 body.game-started #headerTagline { display:none; }
 #siteHeader {
@@ -303,36 +303,53 @@ body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
   align-items:center;
   width:max-content;
   max-width:calc(100vw - 1.2rem);
-  margin-top:-.55rem;
+  margin-top:.45rem;
   transform:translateX(-50%);
   pointer-events:auto;
 }
 .price-pull[hidden] { display:none !important; }
 .price-tab {
+  position:relative;
+  display:block;
+  width:13rem;
+  height:6.95rem;
+  margin:0;
+  padding:0;
+  border:none;
+  border-radius:0;
+  background:transparent;
+  color:#f1f1f1;
+  box-shadow:none;
+  filter:drop-shadow(0 7px 8px #0007);
+}
+.price-tab-shape {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+}
+.price-tab-copy {
+  position:relative;
+  z-index:1;
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:flex-end;
-  gap:.08rem;
-  width:3.15rem;
-  height:2.45rem;
-  margin:0;
-  padding:.28rem 0 .28rem;
-  border:2px solid #8a6840;
-  border-top:none;
-  border-radius:0 0 13px 13px;
-  background:var(--color-accent);
-  color:#232323;
-  box-shadow:0 7px 12px #0006;
-  font-size:1.28rem;
+  padding-top:.85rem;
+}
+.price-tab-label {
+  color:#d5d5d5;
+  font-size:.78rem;
+  letter-spacing:.03em;
   line-height:1;
 }
-.price-tab-grip {
-  width:1.05rem;
-  height:3px;
-  border-radius:2px;
-  background:#8a6840;
+#priceTabValue {
+  margin-top:.22rem;
+  color:#f4f4f4;
+  font-size:1.7rem;
+  line-height:1;
 }
+.price-tab:active polygon { fill:#333333; }
 .price-panel {
   display:none;
   box-sizing:border-box;
