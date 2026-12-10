@@ -1434,14 +1434,15 @@ function renderOutstandingList(){
     const button = canAct
       ? `<button type="button" class="trade-btn outstanding-action ${tradeButtonClass(label)}" data-action="${action}" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}">${label}</button>`
       : "";
+    const thumbImg = `<img src="${getImageName(r.cat)}" alt="">`;
     const thumb = canAct
       ? `<div class="outstanding-thumb">
           <button type="button" class="outstanding-thumb-btn" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}" aria-label="${escapeHtml(r.cat)}">
-            <img src="${getImageName(r.cat)}" alt="">
+            ${thumbImg}
           </button>
           <button type="button" class="outstanding-clear" data-opponent="${r.i}" data-cat="${escapeHtml(r.cat)}" aria-label="Clear ${escapeHtml(r.cat)}">✕</button>
         </div>`
-      : `<img src="${getImageName(r.cat)}" alt="">`;
+      : `<div class="outstanding-thumb">${thumbImg}</div>`;
     return `<div class="outstanding-row ${r.net > 0 ? "is-get" : "is-owe"}">
       ${thumb}
       <div class="outstanding-copy">
