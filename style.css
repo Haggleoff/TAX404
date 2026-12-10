@@ -192,7 +192,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   white-space:nowrap;
 }
 #flipFlopBtn.session-flip {
-  grid-column:2;
+  grid-column:1;
   justify-self:start;
   pointer-events:auto;
   width:auto;
@@ -206,7 +206,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   box-shadow:none;
 }
 .turn-actions {
-  grid-column:5;
+  grid-column:3;
   justify-self:end;
   width:auto;
   display:flex;
@@ -255,21 +255,13 @@ body.game-started #headerTagline { display:none; }
 }
 .dock-controls {
   display:grid;
-  grid-template-columns:auto auto minmax(0,1fr) auto auto;
+  grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr);
   align-items:center;
-  column-gap:.4rem;
+  column-gap:1.15rem;
   width:100%;
   pointer-events:none;
 }
-.psp-balance {
-  grid-column:1;
-  width:3rem;
-  height:3rem;
-}
-@media (max-width: 449px) {
-  .psp-balance { display:none; }
-}
-body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
+body.is-playing { padding-bottom:calc(11.6rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
   display:inline-block;
@@ -301,7 +293,7 @@ body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
   letter-spacing:.4px;
 }
 #playerTimer.dock-timer {
-  grid-column:3;
+  grid-column:2;
   justify-self:center;
   pointer-events:auto;
   margin:0;
@@ -2198,13 +2190,12 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   -webkit-text-stroke: 1px var(--color-success); /* Thicker stroke */
 }
 
-/* Property Stack Price: the current number left of End Turn, opening upward */
+/* Property Stack Price: the current number above whose turn it is */
 #pspDock {
-  grid-column:4;
   position: relative;
   display: flex;
   align-items: center;
-  justify-self: end;
+  justify-content: center;
   z-index: 2;
   pointer-events: none;
 }
@@ -2233,10 +2224,10 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 #pspPanel {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% + .15rem);
-  width: auto;
+  left: 50%;
+  bottom: calc(100% + .4rem);
+  transform: translateX(-50%);
+  width: min(22rem, calc(100vw - 1.4rem));
   z-index: 4;
   pointer-events: auto;
   padding: .5rem .55rem .6rem;
