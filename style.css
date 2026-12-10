@@ -2372,21 +2372,24 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .trade-badge {
   position: absolute;
   z-index: 2;
-  box-sizing: content-box;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: max-content;
-  min-width: 1.2rem;
-  aspect-ratio: 1;
-  padding: .1rem;
+  width: 1.72rem;
+  height: 1.72rem;
+  padding: 0;
   border-radius: 50%;
   font-family: var(--font-display);
   font-size: 1.05rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
   pointer-events: none;
 }
+.trade-badge.is-2 { font-size: .78rem; }
+.trade-badge.is-3 { font-size: .58rem; }
 .trade-badge.is-owe {
   left: 2px;
   top: 2px;

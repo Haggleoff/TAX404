@@ -1148,12 +1148,14 @@ function tradeActionLabels(net){
   };
 }
 function tradeBadgeText(net){
-  return net > 0 ? "+" + net : String(net);
+  return String(Math.abs(net));
 }
 function tradeBadgeMarkup(net){
   if(!net) return "";
   const side = net > 0 ? "is-get" : "is-owe";
-  return `<span class="trade-badge ${side}">${tradeBadgeText(net)}</span>`;
+  const text = tradeBadgeText(net);
+  const wide = text.length >= 3 ? " is-3" : text.length === 2 ? " is-2" : "";
+  return `<span class="trade-badge ${side}${wide}">${text}</span>`;
 }
 function paintTradeBadges(){
   const row = document.getElementById("tradeCharRow");
@@ -1174,9 +1176,12 @@ function paintTradeBadges(){
       badge.className = "trade-badge";
       btn.appendChild(badge);
     }
+    const text = tradeBadgeText(net);
     badge.classList.toggle("is-get", net > 0);
     badge.classList.toggle("is-owe", net < 0);
-    badge.textContent = tradeBadgeText(net);
+    badge.classList.toggle("is-2", text.length === 2);
+    badge.classList.toggle("is-3", text.length >= 3);
+    badge.textContent = text;
   });
 }
 function tradePartnerIndexes(me){
