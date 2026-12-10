@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Roboto&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=55" />
+    <link rel="stylesheet" href="./style.css?v=56" />
   </head>
   <body>
     <!-- Disclaimer -->
@@ -23,6 +23,13 @@
     </div>
 
     <div id="siteHeader">
+      <div id="pspDock" class="psp-dock" hidden>
+        <button type="button" id="pspToggle" class="psp-current" aria-expanded="false" aria-haspopup="true" aria-controls="pspPanel" aria-label="Property Stack Price, 5">5</button>
+      </div>
+      <div id="pspPanel" class="psp-panel" hidden>
+        <div class="psp-label">Property Stack Price</div>
+        <div class="psp-options" id="pspOptions" role="group" aria-label="Property Stack Price"></div>
+      </div>
       <div class="brand-lockup">
         <img id="siteLogo" src="logo.png" alt="Haggleoff" />
         <h1 id="taxLogoText" class="lilita flicker-start">TAX404</h1>
@@ -66,6 +73,6 @@
     <div id="quickPadOverlay"></div>
 
     <script src="./session.js?v=37"></script>
-    <script src="./script.js?v=45"></script>
+    <script src="./script.js?v=46"></script>
   </body>
 </html>
