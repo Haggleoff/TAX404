@@ -961,9 +961,10 @@ function updatePSPVisuals(){
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   const toggle = document.getElementById("pspToggle");
-  const num = toggle ? toggle.querySelector(".psp-num") : null;
-  if(num) num.textContent = String(propertyStackPrice);
-  if(toggle) toggle.setAttribute("aria-label", "Property FMV, " + propertyStackPrice);
+  if(toggle){
+    toggle.textContent = String(propertyStackPrice);
+    toggle.setAttribute("aria-label", "Property Stack Price, " + propertyStackPrice);
+  }
 }
 function syncPspDock(){
   bindPspDock();
