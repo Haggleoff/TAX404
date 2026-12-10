@@ -192,7 +192,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   white-space:nowrap;
 }
 #flipFlopBtn.session-flip {
-  grid-column:1;
+  grid-column:2;
   justify-self:start;
   pointer-events:auto;
   width:auto;
@@ -206,7 +206,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   box-shadow:none;
 }
 .turn-actions {
-  grid-column:3;
+  grid-column:5;
   justify-self:end;
   width:auto;
   display:flex;
@@ -245,6 +245,7 @@ body.game-started #headerTagline { display:none; }
 #playDock[hidden],
 #playerTimer[hidden] { display:none !important; }
 #playDock {
+  position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -254,11 +255,19 @@ body.game-started #headerTagline { display:none; }
 }
 .dock-controls {
   display:grid;
-  grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr);
+  grid-template-columns:auto auto minmax(0,1fr) auto auto;
   align-items:center;
-  column-gap:1.15rem;
+  column-gap:.4rem;
   width:100%;
   pointer-events:none;
+}
+.psp-balance {
+  grid-column:1;
+  width:3rem;
+  height:3rem;
+}
+@media (max-width: 449px) {
+  .psp-balance { display:none; }
 }
 body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
 .brand-lockup {
@@ -292,7 +301,7 @@ body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
   letter-spacing:.4px;
 }
 #playerTimer.dock-timer {
-  grid-column:2;
+  grid-column:3;
   justify-self:center;
   pointer-events:auto;
   margin:0;
@@ -2189,14 +2198,13 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   -webkit-text-stroke: 1px var(--color-success); /* Thicker stroke */
 }
 
-/* Property Stack Price: the current number beside the logo, opening into the row */
+/* Property Stack Price: the current number left of End Turn, opening upward */
 #pspDock {
-  position: absolute;
-  right: calc(1.15rem + var(--safe-right));
-  top: calc(.35rem + var(--safe-top));
-  height: 84px;
+  grid-column:4;
+  position: relative;
   display: flex;
   align-items: center;
+  justify-self: end;
   z-index: 2;
   pointer-events: none;
 }
@@ -2223,18 +2231,19 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 #pspDock.is-open #pspToggle {
   box-shadow: 0 0 0 3px #232323, 0 0 0 5px var(--color-accent);
 }
-#siteHeader:has(#pspPanel:not([hidden])) { background: #232323; }
 #pspPanel {
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  z-index: 3;
+  bottom: calc(100% + .15rem);
+  width: auto;
+  z-index: 4;
   pointer-events: auto;
-  padding: .2rem .7rem .8rem;
-  background: #232323;
-  border-bottom: 2px solid #3a3a3a;
-  box-shadow: 0 14px 28px #00000088;
+  padding: .5rem .55rem .6rem;
+  background: #2a2a2a;
+  border: 2px solid #3e3e3e;
+  border-radius: 16px;
+  box-shadow: 0 12px 24px #00000077;
   text-align: center;
 }
 #pspPanel[hidden] { display: none !important; }
