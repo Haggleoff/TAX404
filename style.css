@@ -375,6 +375,14 @@ button,
 }
 .btn-round.alt { background:var(--color-accent-alt); color:#fff; }
 .btn-round.alt:active { background:var(--color-accent-alt-dark); }
+.btn-round.is-charity-off,
+.btn-round.is-charity-off:disabled {
+  background:#3f3f3f;
+  color:#8d8d8d;
+  box-shadow:none;
+  cursor:default;
+  opacity:1;
+}
 
 /* Endgame Taxes button (danger theme override) */
 #endgameTaxesBtn {
@@ -725,6 +733,48 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   padding:.15rem .15rem .5rem;
   border-bottom:2px solid #3a3a3a;
 }
+.donation-bars {
+  display:grid;
+  grid-template-columns:minmax(0,278px) 5rem;
+  grid-template-rows:auto auto auto auto;
+  align-items:center;
+  column-gap:1.1rem;
+  width:min(100%, calc(278px + 5rem + 1.1rem));
+  margin-inline:auto;
+}
+.donation-bars > .donate-label-inline:nth-child(1) { grid-column:1; grid-row:1; }
+.donation-bars > .donate-row:nth-child(2) { grid-column:1; grid-row:2; }
+.donation-bars > .donate-label-inline:nth-child(3) { grid-column:1; grid-row:3; }
+.donation-bars > .donate-row:nth-child(4) { grid-column:1; grid-row:4; margin-bottom:0; }
+.donation-bars .donate-label-inline {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  padding-right:.2rem;
+  font-size:.84rem;
+  letter-spacing:.02em;
+}
+.donation-bars .donate-row {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) 42px;
+  width:100%;
+  max-width:278px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.donation-bars .normal-cards-container,
+.donation-bars .power-circle-container {
+  width:100%;
+  max-width:170px;
+  justify-self:center;
+}
+.donation-bars .normal-cards-container .donate-block,
+.donation-bars .normal-cards-container .donate-block-empty {
+  width:auto;
+  flex:1 1 0;
+  min-width:0;
+  max-width:24px;
+}
 .tb-head-label {
   font-family:var(--font-display);
   color:#fff;
@@ -868,6 +918,44 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 }
 .donation-btn[data-variant="primary"] { background:var(--color-accent); color:#232323; border:2px solid transparent; }
 .donation-btn[data-variant="primary"]:active { background:#b8925f; transform:translateY(1px); }
+.donation-btn.charity-circle {
+  grid-column:2;
+  grid-row:2 / 5;
+  justify-self:start;
+  align-self:center;
+  position:relative;
+  left:auto;
+  bottom:auto;
+  translate:none;
+  z-index:1;
+  box-sizing:border-box;
+  width:5rem;
+  height:5rem;
+  min-width:5rem;
+  min-height:5rem;
+  max-width:5rem;
+  max-height:5rem;
+  flex:none;
+  margin:0;
+  padding:.28rem .35rem;
+  border-radius:var(--radius-xl);
+  font-size:.82rem;
+  line-height:1.02;
+  letter-spacing:0;
+  white-space:normal;
+  overflow:hidden;
+  box-shadow:0 4px 10px #0007;
+}
+.donation-btn.charity-circle.is-donate-off,
+.donation-btn.charity-circle.is-donate-off:disabled {
+  background:#3f3f3f;
+  color:#8d8d8d;
+  border-color:transparent;
+  box-shadow:none;
+  cursor:default;
+  opacity:1;
+  filter:none;
+}
 .donation-btn[data-variant="secondary"] { background:var(--color-accent-alt); color:#fff; }
 .donation-btn[data-variant="secondary"]:active { background:var(--color-accent-alt-dark); transform:translateY(1px); }
 #endTurnBtn {
@@ -2106,7 +2194,13 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .donation-section .property-stack-price-container {
   width: 100%;
   max-width: none;
-  margin: .35rem 0 0;
+  margin: 0;
+  padding: .65rem .7rem .75rem;
+  background: #2a2a2a;
+  border: 2px solid #3e3e3e;
+  border-radius: 16px;
+  box-shadow: 0 8px 18px #00000055;
+  box-sizing: border-box;
 }
 .psp-label {
   font-family: var(--font-display);
@@ -2203,6 +2297,11 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   max-width: none;
   width: 100%;
 }
+.own-sheet-row .donation-btn.charity-circle {
+  width:5rem;
+  max-width:5rem;
+  height:5rem;
+}
 #mainGameContainer:has(.own-sheet-row) .psp-options {
   display: flex;
   justify-content: center;
@@ -2294,10 +2393,12 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   transition: background .2s, transform .18s, border-color .2s, color .2s;
 }
 .trade-btn:active { transform: translateY(1px); }
-.trade-btn.owe { background: #4a2020; border-color: #5a2525; color: #f5dede; }
-.trade-btn.owe:hover { background: #5a2525; }
-.trade-btn.get { background: #1f5e30; border-color: #2f7d46; color: #e9ffe9; }
-.trade-btn.get:hover { background: #2f7d46; }
+.trade-btn.owe { background: #642c2c; border-color: #b55252; color: #fff4f4; }
+.trade-btn.owe:hover,
+.trade-btn.owe:active { background: #7a3838; }
+.trade-btn.get { background: #1b6234; border-color: #3ea864; color: #f3fff6; }
+.trade-btn.get:hover,
+.trade-btn.get:active { background: #247a42; }
 .trade-btn.owe.is-settle { background: #1c3a5e; border-color: #3e6ca8; color: #e3f2ff; }
 .trade-btn.owe.is-settle:hover { background: #284a75; }
 .trade-btn.get.is-repay { background: #4e3e26; border-color: #b38954; color: #ffefd6; }

@@ -527,39 +527,39 @@ function buildActiveCardSection(p){
   const idx = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   return `
     <div class="donation-section">
+      ${buildPropertyStackPriceControl()}
       ${playerSheetCard(p && p.name, `
       ${buildTradeDock()}
       ${buildTaxBreaksHeader(breaksPreview, canControlTurn())}
-      <div class="donate-label-inline">
-        Normal Cards Donated
-        <span class="info-icon has-tooltip" id="normalCardsInfo"
-              data-interactive="1" tabindex="0" role="button"
-              aria-haspopup="dialog" aria-expanded="false"
-              aria-label="Normal Cards Donation Info">
-          ⓘ
-          <div class="tb-tooltip" role="tooltip" aria-hidden="true">
-            Each streak (5 cards) = 1 Tax Break
-          </div>
-        </span>
-      </div>
-      <div class="donate-row buttons-row">
-        <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
-        <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
-        <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
-      </div>
-      <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
-      <div class="donate-row buttons-row" style="margin-bottom:0.4rem;">
-        <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
-        <div class="power-circle-container">
-          <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
+      <div class="donation-bars">
+        <div class="donate-label-inline">
+          Normal Cards Donated
+          <span class="info-icon has-tooltip" id="normalCardsInfo"
+                data-interactive="1" tabindex="0" role="button"
+                aria-haspopup="dialog" aria-expanded="false"
+                aria-label="Normal Cards Donation Info">
+            ⓘ
+            <div class="tb-tooltip" role="tooltip" aria-hidden="true">
+              Each streak (5 cards) = 1 Tax Break
+            </div>
+          </span>
         </div>
-        <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
-      </div>
-      <div class="donation-actions" id="donationActionButtons" style="display:flex;justify-content:center;margin-top:.2rem;">
-        <button type="button" id="tookCharityBtn" class="donation-btn" data-variant="primary" aria-pressed="false">Took from Charity</button>
+        <div class="donate-row buttons-row">
+          <button type="button" id="minusNormal" class="btn-round alt" aria-label="Decrease normal donations">-</button>
+          <div class="normal-cards-container" id="normalCardsContainer">${blocks}</div>
+          <button type="button" id="plusNormal" class="btn-round" aria-label="Increase normal donations">+</button>
+        </div>
+        <div class="donate-label-inline" style="margin-top:0;">Power Cards or Haggies Donated</div>
+        <div class="donate-row buttons-row">
+          <button type="button" id="minusPower" class="btn-round alt" aria-label="Decrease power donations">-</button>
+          <div class="power-circle-container">
+            <div class="power-circle${powerShown===0?' zero':''}" id="powerCircle">${powerShown}</div>
+          </div>
+          <button type="button" id="plusPower" class="btn-round" aria-label="Increase power donations">+</button>
+        </div>
+        <button type="button" id="tookCharityBtn" class="donation-btn charity-circle" data-variant="primary" aria-pressed="false" aria-label="Took from Charity">Took<br>from<br>Charity</button>
       </div>
       `, idx, true)}
-      ${buildPropertyStackPriceControl()}
     </div>`;
 }
 
@@ -687,19 +687,22 @@ function updateDonationButtonsState(){
 
   [minusN,plusN,minusP,plusP].forEach(el=>{
     if(!el) return;
-    el.style.visibility = tookCharityThisTurn ? 'hidden':'visible';
+    el.style.visibility = 'visible';
+    el.classList.toggle('is-charity-off', tookCharityThisTurn);
   });
 
   if(charity){
     lockElementBox(charity);
     charity.setAttribute('aria-pressed', tookCharityThisTurn? 'true':'false');
     charity.classList.toggle('danger', tookCharityThisTurn);
-    charity.textContent='Took from Charity';
+    charity.innerHTML='Took<br>from<br>Charity';
 
     const hasDonationEntry = (normalDonated > 0) || (powerDonated > 0);
-    charity.style.visibility = hasDonationEntry ? 'hidden' : 'visible';
+    charity.disabled = hasDonationEntry;
+    charity.classList.toggle('is-donate-off', hasDonationEntry);
+    charity.style.visibility = 'visible';
     charity.style.pointerEvents = hasDonationEntry ? 'none' : 'auto';
-    charity.setAttribute('aria-hidden', hasDonationEntry ? 'true' : 'false');
+    charity.setAttribute('aria-hidden', 'false');
   }
 }
 function bindDonationControls(){
@@ -717,6 +720,7 @@ function bindDonationControls(){
   if(plusP) plusP.onclick =()=>{ if(!plusP.disabled && powerDonated<20){ powerDonated++; updateDonationDynamic(); } };
 
   if(charity) charity.onclick=()=>{
+    if(charity.disabled) return;
     const wasCharity = tookCharityThisTurn;
     tookCharityThisTurn=!tookCharityThisTurn;
 
