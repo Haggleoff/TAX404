@@ -2541,6 +2541,12 @@ function clampProperties(index){
   changed.value=String(val);
 }
 
+function clearEndgameClampTimers(){
+  (coinsClampTimers || []).forEach(t => clearTimeout(t));
+  (propsClampTimers || []).forEach(t => clearTimeout(t));
+  coinsClampTimers = [];
+  propsClampTimers = [];
+}
 function scheduleClampCoins(i){
   if(coinsClampTimers[i]) clearTimeout(coinsClampTimers[i]);
   coinsClampTimers[i]=setTimeout(()=>{ clampCoins(i); rememberEndgameEntry(i); }, CLAMP_DELAY);
@@ -2584,14 +2590,16 @@ function restoreSharedTable(view){
 }
 function loadEndgame(){
   if(isShared()) restoreSharedTable();
+  if(isShared() && window.TaxSession && TaxSession.view) applySharedEntries(TaxSession.view());
   if(isShared() && sharedScreen==="endgame" && document.getElementById("coins_0")){
     patchEndgameInputs();
+    startEndgameSync();
     return;
   }
   sharedScreen = isShared() ? "endgame" : sharedScreen;
   if(timerInterval) clearInterval(timerInterval);
   timerRunningState=false;
-  coinsClampTimers=[]; propsClampTimers=[];
+  clearEndgameClampTimers();
   const cards = players.map((p,i)=>{
     const mine = !isShared() || p.id === TaxSession.playerId;
     const coinVal = p.coinEntry == null ? "" : String(p.coinEntry);
@@ -2649,6 +2657,7 @@ function loadEndgame(){
     }
   });
   syncBrandDock();
+  startEndgameSync();
 }
 
 /* ---------- Tax Helpers ---------- */
@@ -3451,19 +3460,40 @@ function patchInactiveCard(i){
   const badge = card.querySelector("#taxBreaksValue");
   if(badge) badge.textContent = String((p.streaks || 0) + (p.powerCards || 0));
 }
+function applySharedEntries(view){
+  if(!view || !view.players) return;
+  view.players.forEach(doc=>{
+    const p = players.find(x => x && x.id === doc.id);
+    if(!p) return;
+    if(doc.id === TaxSession.playerId && playerPublishTimer) return;
+    p.coinEntry = doc.coins == null ? null : doc.coins;
+    p.propEntry = doc.properties == null ? null : doc.properties;
+  });
+}
+function endgameFieldNext(current, next){
+  if(!current) return;
+  if(document.activeElement === current && !current.readOnly) return;
+  if(current.value !== next) current.value = next;
+}
 function patchEndgameInputs(){
   players.forEach((p, i)=>{
-    const coinsEl = document.getElementById("coins_" + i);
-    const propsEl = document.getElementById("props_" + i);
-    if(coinsEl && document.activeElement !== coinsEl){
-      const next = p.coinEntry == null ? "" : String(p.coinEntry);
-      if(coinsEl.value !== next) coinsEl.value = next;
-    }
-    if(propsEl && document.activeElement !== propsEl){
-      const next = p.propEntry == null ? "" : String(p.propEntry);
-      if(propsEl.value !== next) propsEl.value = next;
-    }
+    endgameFieldNext(document.getElementById("coins_" + i), p.coinEntry == null ? "" : String(p.coinEntry));
+    endgameFieldNext(document.getElementById("props_" + i), p.propEntry == null ? "" : String(p.propEntry));
   });
+}
+let endgameSyncTimer = null;
+function stopEndgameSync(){
+  if(endgameSyncTimer){ clearInterval(endgameSyncTimer); endgameSyncTimer = null; }
+}
+function startEndgameSync(){
+  stopEndgameSync();
+  if(!isShared()) return;
+  const announce = ()=>{
+    if(sharedScreen !== "endgame"){ stopEndgameSync(); return; }
+    if(playerPublishTimer) return;
+    if(window.TaxSession && TaxSession.announcePlayer) TaxSession.announcePlayer();
+  };
+  endgameSyncTimer = setInterval(announce, 1000);
 }
 function patchPlayers(view){
   view.players.forEach(doc=>{
@@ -4112,6 +4142,7 @@ function handleSharedPhase(view){
   if(phase === "results"){
     closeModalSurfaces();
     if(sharedScreen === "results") return;
+    applySharedEntries(view);
     if(sharedScreen !== "endgame") loadEndgame();
     else patchEndgameInputs();
     applyingRemote = true;
