@@ -725,7 +725,7 @@ button.sheet-debt.is-rec:active { background:#247a42; }
 }
 .donation-bars {
   display:grid;
-  grid-template-columns:minmax(0,1fr) 4.2rem;
+  grid-template-columns:minmax(0,1fr) 5rem;
   grid-template-rows:auto auto auto auto;
   align-items:center;
   column-gap:.4rem;
@@ -918,17 +918,17 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   translate:none;
   z-index:1;
   box-sizing:border-box;
-  width:4.2rem;
-  height:4.2rem;
-  min-width:4.2rem;
-  min-height:4.2rem;
-  max-width:4.2rem;
-  max-height:4.2rem;
+  width:5rem;
+  height:5rem;
+  min-width:5rem;
+  min-height:5rem;
+  max-width:5rem;
+  max-height:5rem;
   flex:none;
   margin:0;
-  padding:.32rem .24rem;
+  padding:.28rem .18rem;
   border-radius:50%;
-  font-size:.64rem;
+  font-size:.82rem;
   line-height:1.02;
   letter-spacing:0;
   white-space:normal;
@@ -2271,9 +2271,9 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   width: 100%;
 }
 .own-sheet-row .donation-btn.charity-circle {
-  width:4.2rem;
-  max-width:4.2rem;
-  height:4.2rem;
+  width:5rem;
+  max-width:5rem;
+  height:5rem;
 }
 #mainGameContainer:has(.own-sheet-row) .psp-options {
   display: flex;
