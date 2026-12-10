@@ -2388,7 +2388,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   overflow: hidden;
   pointer-events: none;
 }
-.trade-badge.is-2 { font-size: .78rem; }
 .trade-badge.is-3 { font-size: .58rem; }
 .trade-badge.is-owe {
   left: 2px;

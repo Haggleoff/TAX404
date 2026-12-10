@@ -1154,7 +1154,7 @@ function tradeBadgeMarkup(net){
   if(!net) return "";
   const side = net > 0 ? "is-get" : "is-owe";
   const text = tradeBadgeText(net);
-  const wide = text.length >= 3 ? " is-3" : text.length === 2 ? " is-2" : "";
+  const wide = text.length >= 3 ? " is-3" : "";
   return `<span class="trade-badge ${side}${wide}">${text}</span>`;
 }
 function paintTradeBadges(){
@@ -1179,7 +1179,6 @@ function paintTradeBadges(){
     const text = tradeBadgeText(net);
     badge.classList.toggle("is-get", net > 0);
     badge.classList.toggle("is-owe", net < 0);
-    badge.classList.toggle("is-2", text.length === 2);
     badge.classList.toggle("is-3", text.length >= 3);
     badge.textContent = text;
   });
