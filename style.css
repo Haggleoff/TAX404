@@ -601,7 +601,7 @@ input:focus, select:focus { outline:none; border-color:var(--color-accent); back
 }
 .sheet-name-row {
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr) 8.5rem minmax(0,1fr);
   align-items:center;
   column-gap:.4rem;
 }
@@ -652,10 +652,11 @@ button.sheet-debt.is-pay:active { background:#7a3838; }
 button.sheet-debt.is-rec:active { background:#247a42; }
 .player-sheet-name {
   margin:0;
+  width:100%;
   min-width:0;
-  max-width:8.5rem;
   overflow:hidden;
   text-overflow:ellipsis;
+  white-space:nowrap;
   text-align:center;
   font-family:var(--font-display);
   font-weight:normal;
