@@ -1225,9 +1225,9 @@ function buildTradeDock(){
   return `
     <div class="trade-dock" id="tradeDock">
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
-      ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
+        ${tradePartnerRowHtml(others)}
         <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
       </div>
     </div>`;
@@ -1250,9 +1250,14 @@ function padTradeRow(row){
   row.style.paddingLeft = pad + "px";
   row.style.paddingRight = pad + "px";
 }
+function tradeItemCenter(row, el){
+  const rowRect = row.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  return row.scrollLeft + (elRect.left - rowRect.left) + elRect.width / 2;
+}
 function scrollTradeTo(row, el, smooth){
   if(!row || !el) return;
-  const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+  const left = tradeItemCenter(row, el) - row.clientWidth / 2;
   row.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
 }
 function markTradeCenter(row, el){
@@ -1266,7 +1271,7 @@ function centeredTradeItem(row){
   let best = items[0];
   let dist = Infinity;
   items.forEach(el=>{
-    const c = el.offsetLeft + el.offsetWidth / 2;
+    const c = tradeItemCenter(row, el);
     const d = Math.abs(c - mid);
     if(d < dist){ dist = d; best = el; }
   });

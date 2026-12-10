@@ -2326,11 +2326,14 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 .trade-scroll {
   display: flex;
-  gap: 2.05rem;
+  gap: .5rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   width: 100%;
+}
+#tradeCharRow {
+  gap: 2.05rem;
   padding: 0 1.15rem 1.2rem;
 }
 .trade-scroll::-webkit-scrollbar { display: none; }
@@ -2420,18 +2423,41 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   box-shadow: 0 0 10px #d4af7f55;
 }
 .trade-actions {
-  display: flex;
-  justify-content: center;
-  gap: .45rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: .4rem;
+  width: 100%;
+}
+.trade-actions:has(.trade-partner-lock) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.trade-actions:has(.trade-scroll) {
+  grid-template-columns: 4.45rem minmax(0, 1fr) 4.45rem;
+}
+.trade-actions:has(.trade-partner-lock) > #tradeOweBtn { justify-self: end; }
+.trade-actions:has(.trade-partner-lock) > #tradeGetBtn { justify-self: start; }
+.trade-actions:has(.trade-scroll) > .trade-btn {
+  width: 4.45rem;
+  font-size: .78rem;
+  padding: .5rem .15rem;
+}
+.trade-actions > .trade-scroll {
+  min-width: 0;
+  padding: .1rem 0;
+}
+.trade-actions > .trade-partner-lock {
+  margin: 0;
+  justify-self: center;
 }
 .trade-btn {
   background: #2a2a2a;
   border: 2px solid #333;
   border-radius: 14px;
   color: #d9d9d9;
-  width: 6.15rem;
-  padding: .55rem .4rem;
+  width: 5.7rem;
+  max-width: 100%;
+  padding: .55rem .3rem;
   font-family: var(--font-display);
   font-size: .95rem;
   line-height: 1;
