@@ -208,10 +208,8 @@ body.modal-open { overflow:hidden; touch-action:none; }
   pointer-events:none;
 }
 body.game-started { padding-top:calc(6.5rem + var(--safe-top)); }
-body.game-started.is-playing { padding-top:calc(.4rem + var(--safe-top)); }
 body.game-started #siteFooter,
 body.game-started #headerTagline { display:none; }
-body.is-playing #siteHeader { display:none; }
 #siteHeader {
   position:fixed;
   top:0;
@@ -241,7 +239,6 @@ body.is-playing #siteHeader { display:none; }
 #playDock[hidden],
 #playerTimer[hidden] { display:none !important; }
 #playDock {
-  position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -249,37 +246,6 @@ body.is-playing #siteHeader { display:none; }
   width:min(760px, 100%);
   pointer-events:none;
 }
-.dock-brand {
-  position:absolute;
-  left:50%;
-  top:46%;
-  z-index:0;
-  width:12.5rem;
-  margin:0;
-  opacity:.24;
-  pointer-events:none;
-  transform:translate(-50%, -50%);
-}
-.dock-brand img {
-  display:block;
-  width:100%;
-  height:auto;
-}
-.dock-brand span {
-  position:absolute;
-  right:.2rem;
-  bottom:.55rem;
-  margin:0;
-  font-size:1.05rem;
-  letter-spacing:.5px;
-  line-height:1;
-  color:#d4af7f;
-  white-space:nowrap;
-  transform:rotate(-8deg);
-  transform-origin:right bottom;
-}
-#dockTurn,
-.dock-controls { position:relative; z-index:1; }
 .dock-controls {
   display:grid;
   grid-template-columns:minmax(0,1fr) 4.15rem minmax(0,1fr);
