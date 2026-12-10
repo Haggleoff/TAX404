@@ -734,7 +734,8 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   justify-content:center;
   align-items:center;
   gap:.7rem;
-  padding:.15rem .15rem .5rem;
+  padding:0;
+  margin-bottom:-.15rem;
 }
 .donation-bars {
   display:grid;
@@ -744,7 +745,10 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   column-gap:1.1rem;
   width:min(100%, calc(278px + 5rem + 1.1rem));
   margin-inline:auto;
+  row-gap:.4rem;
 }
+.donation-bars .donate-row { margin-bottom:0; }
+.donation-bars .donate-label-inline { margin:0; }
 .donation-bars > .donate-label-inline:nth-child(1) { grid-column:1; grid-row:1; }
 .donation-bars > .donate-row:nth-child(2) { grid-column:1; grid-row:2; }
 .donation-bars > .donate-label-inline:nth-child(3) { grid-column:1; grid-row:3; }
