@@ -736,8 +736,8 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   grid-template-columns:minmax(0,278px) 5rem;
   grid-template-rows:auto auto auto auto;
   align-items:center;
-  column-gap:.45rem;
-  width:min(100%, calc(278px + 5rem + .45rem));
+  column-gap:1.1rem;
+  width:min(100%, calc(278px + 5rem + 1.1rem));
   margin-inline:auto;
 }
 .donation-bars > .donate-label-inline:nth-child(1) { grid-column:1; grid-row:1; }
