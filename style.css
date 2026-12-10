@@ -164,23 +164,12 @@ body.modal-open { overflow:hidden; touch-action:none; }
 
 #dockTurn {
   display:flex;
-  justify-content:center;
-  margin:.15rem 0 .05rem;
-  pointer-events:none;
-}
-#dockTurn[hidden] { display:none !important; }
-.turn-line {
-  display:grid;
-  grid-template-columns:4.9rem minmax(0,1fr) 4.9rem;
-  align-items:center;
-  column-gap:.4rem;
-  width:min(760px, 100%);
-}
-.turn-copy {
-  display:flex;
   flex-direction:column;
   align-items:center;
-  min-width:0;
+  justify-content:center;
+  width:100%;
+  margin:0;
+  pointer-events:none;
   text-align:center;
   color:#fff;
   font-family:var(--font-display);
@@ -189,6 +178,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   line-height:1;
   text-shadow:0 0 10px #000;
 }
+#dockTurn[hidden] { display:none !important; }
 #dockTurnLabel {
   max-width:100%;
   overflow:hidden;
@@ -196,6 +186,7 @@ body.modal-open { overflow:hidden; touch-action:none; }
   white-space:nowrap;
 }
 #flipFlopBtn.session-flip {
+  grid-column:1;
   justify-self:stretch;
   pointer-events:auto;
   width:100%;
@@ -208,13 +199,14 @@ body.modal-open { overflow:hidden; touch-action:none; }
   box-shadow:none;
 }
 .turn-actions {
+  grid-column:3;
   justify-self:stretch;
   width:100%;
   display:flex;
   align-items:center;
   pointer-events:none;
 }
-body.game-started { padding-top:calc(8.6rem + var(--safe-top)); }
+body.game-started { padding-top:calc(6.5rem + var(--safe-top)); }
 body.game-started #siteFooter,
 body.game-started #headerTagline { display:none; }
 #siteHeader {
@@ -247,11 +239,20 @@ body.game-started #headerTagline { display:none; }
 #playerTimer[hidden] { display:none !important; }
 #playDock {
   display:flex;
-  justify-content:center;
+  flex-direction:column;
+  align-items:center;
+  gap:.2rem;
   width:min(760px, 100%);
   pointer-events:none;
 }
-body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
+.dock-controls {
+  display:grid;
+  grid-template-columns:4.9rem 4.15rem 4.9rem;
+  align-items:center;
+  column-gap:.45rem;
+  pointer-events:none;
+}
+body.is-playing { padding-bottom:calc(8.4rem + var(--safe-bottom)); }
 .brand-lockup {
   position:relative;
   display:inline-block;
@@ -283,6 +284,7 @@ body.is-playing { padding-bottom:calc(6.6rem + var(--safe-bottom)); }
   letter-spacing:.4px;
 }
 #playerTimer.dock-timer {
+  grid-column:2;
   justify-self:center;
   pointer-events:auto;
   margin:0;
