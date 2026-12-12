@@ -3114,6 +3114,8 @@ function exitToSetup(){
   }
 }
 function restorePlayerNamesAndSetup(){
+  propertyStackPrice = 5;
+  updatePSPVisuals();
   if(isShared()){
     TaxSession.playAgain();
     return;

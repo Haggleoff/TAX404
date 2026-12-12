@@ -841,6 +841,7 @@
         });
         (msg.debts || []).forEach(mergeDebt);
         if (msg.phase && (msg.phase.rev || 0) > (state.phase.rev || 0)) state.phase = msg.phase;
+        if (msg.price && (msg.price.rev || 0) > ((state.price && state.price.rev) || 0)) state.price = msg.price;
         state.turn = null;
         applyDirection(msg.direction, msg.directionRev);
         if (Array.isArray(msg.seats) && (msg.seatsRev || 0) > (state.seatsRev || 0)) {
@@ -1273,6 +1274,7 @@
       state.endgame = null;
       state.filing = null;
       state.phase = { v: "lobby", rev: (state.phase.rev || 0) + 1 };
+      state.price = { v: 5, rev: ((state.price && state.price.rev) || 0) + 1 };
       state.players.forEach(function (p) { if (p && !p.left) zeroStats(p, p.id === api.playerId); });
       state.seats = playOrder().map(function (p) { return p.id; });
       state.seatsRev = (state.seatsRev || 0) + 1;
@@ -1286,6 +1288,7 @@
         directionRev: state.directionRev,
         seats: state.seats,
         seatsRev: state.seatsRev,
+        price: state.price,
         debts: Array.from(state.debts.values())
       });
       emit("phase");
