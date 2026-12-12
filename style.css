@@ -2716,15 +2716,15 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .mode-actions .styled-btn,
 .shared-actions .styled-btn { width:100%; }
 #sharedCreatePick {
-  background:#7a5c34;
-  color:#fff8ee;
-  border:2px solid #e8c98a;
+  background:#1b6234;
+  color:#f3fff6;
+  border:2px solid #3ea864;
 }
 #sharedCreatePick:hover,
 #sharedCreatePick:active {
-  background:#8d6c3e;
-  color:#fff8ee;
-  border-color:#e8c98a;
+  background:#247a42;
+  color:#f3fff6;
+  border-color:#3ea864;
 }
 #sharedJoinPick,
 #inviteBtn {
@@ -2747,6 +2747,17 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 #sharedRejoinBtn:hover,
 #sharedRejoinBtn:active {
+  background:#284a75;
+  color:#e3f2ff;
+  border-color:#3e6ca8;
+}
+#copyCodeBtn {
+  background:#1c3a5e;
+  color:#e3f2ff;
+  border:2px solid #3e6ca8;
+}
+#copyCodeBtn:hover,
+#copyCodeBtn:active {
   background:#284a75;
   color:#e3f2ff;
   border-color:#3e6ca8;
