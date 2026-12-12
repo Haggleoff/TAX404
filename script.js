@@ -3934,7 +3934,7 @@ function showSharedNameForm(mode){
       <input type="text" id="sharedName" maxlength="10" placeholder="Your name" aria-label="Your name" required>
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
-        <button type="submit" class="styled-btn" id="sharedSubmit">Create Game</button>
+        <button type="submit" class="styled-btn is-go" id="sharedSubmit">Create Game</button>
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
@@ -3977,7 +3977,7 @@ function showSharedJoinCode(existingCode){
       <input type="hidden" id="sharedCode" value="${escapeHtml(cleaned)}">
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
-        <button type="submit" class="styled-btn" id="sharedSubmit" disabled>Continue</button>
+        <button type="submit" class="styled-btn is-go" id="sharedSubmit" disabled>Continue</button>
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
