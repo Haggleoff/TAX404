@@ -1205,7 +1205,7 @@ function paintTradeButton(btn, label){
 }
 function visibleTradeCategories(){
   const regular = debtCategories.filter(cat => !powerCardCategories.includes(cat));
-  return showPowerCardsGroup ? regular.concat(powerCardCategories) : regular;
+  return showPowerCardsGroup ? powerCardCategories.concat(regular) : regular;
 }
 function tradeCharMarkup(cat, me){
   const on = cat === tradeCat ? " is-center" : "";
@@ -1227,7 +1227,7 @@ function tradePowerToggleMarkup(){
     </button>`;
 }
 function tradeCharRowMarkup(me){
-  return visibleTradeCategories().map(cat => tradeCharMarkup(cat, me)).join("") + tradePowerToggleMarkup();
+  return tradePowerToggleMarkup() + visibleTradeCategories().map(cat => tradeCharMarkup(cat, me)).join("");
 }
 function bindTradeCharClicks(row){
   row.querySelectorAll(".trade-char").forEach(el=>{
