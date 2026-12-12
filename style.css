@@ -2395,6 +2395,22 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.trade-char.trade-power-toggle {
+  justify-content: center;
+  align-self: stretch;
+  scroll-snap-align: start;
+  opacity: 1;
+  text-align: center;
+}
+.trade-power-label {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: .78rem;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  color: #f1f1f1;
+}
 .trade-badge {
   position: absolute;
   z-index: 2;
