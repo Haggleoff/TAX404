@@ -2347,6 +2347,17 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   gap: .4rem;
   margin: .1rem 0 .2rem;
 }
+.trade-char-line {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  width: 100%;
+}
+.trade-char-line > .trade-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
 .trade-scroll {
   display: flex;
   gap: .5rem;
@@ -2396,8 +2407,10 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   white-space: nowrap;
 }
 .trade-char.trade-power-toggle {
+  flex: 0 0 auto;
   justify-content: center;
-  align-self: stretch;
+  scroll-snap-align: none;
+  opacity: 1;
   text-align: center;
 }
 .trade-power-label {
