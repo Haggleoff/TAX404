@@ -1267,7 +1267,7 @@ function refreshTradeCharRow(mode){
   bindTradeCharClicks(row);
   requestAnimationFrame(()=>{
     padTradeCharRow(row);
-    const focus = (mode === "reveal" || mode === "owed")
+    const focus = mode === "reveal"
       ? row.querySelector(".trade-char.is-power")
       : row.querySelector('.trade-char[data-cat="' + tradeCat + '"]');
     if(!focus) return;
@@ -1283,8 +1283,7 @@ function syncOutstandingPowerCards(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
   const owed = outstandingPowerCategories(me, tradeOpponentIndex);
   if(!showPowerCardsGroup && powerCardCategories.includes(tradeCat) && !owed.includes(tradeCat)) tradeCat = "Haggie";
-  const mode = (!showPowerCardsGroup && owed.length && !owed.includes(tradeCat)) ? "owed" : "keep";
-  refreshTradeCharRow(mode);
+  refreshTradeCharRow("keep");
 }
 function buildTradeDock(){
   const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
