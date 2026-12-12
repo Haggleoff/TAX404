@@ -1013,6 +1013,7 @@ function showPlayerCards(){
   setupPlayerCardClicks();
   bindTimerClick();
   attachDebtBarHandler();
+  bindTradeDock();
   bindDonationControls();
   initInteractiveTooltips();
   updateDonationButtonsState();
@@ -1202,24 +1203,69 @@ function paintTradeButton(btn, label){
   btn.classList.toggle("is-settle", label === "Received");
   btn.classList.toggle("is-repay", label === "Paid");
 }
-function buildTradeDock(){
-  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
-  const others = tradePartnerIndexes(me);
-  if(!others.length) return "";
-  if(!others.includes(tradeOpponentIndex)) tradeOpponentIndex = others[0];
-  if(!debtCategories.includes(tradeCat)) tradeCat = "Haggie";
-  const chars = debtCategories.map(cat=>{
-    const on = cat === tradeCat ? " is-center" : "";
-    const power = powerCardCategories.includes(cat) ? " is-power" : "";
-    const net = getNetDebtValue(me, tradeOpponentIndex, cat);
-    return `<button type="button" class="trade-char${on}${power}" data-cat="${escapeHtml(cat)}">
+function visibleTradeCategories(){
+  const regular = debtCategories.filter(cat => !powerCardCategories.includes(cat));
+  return showPowerCardsGroup ? regular.concat(powerCardCategories) : regular;
+}
+function tradeCharMarkup(cat, me){
+  const on = cat === tradeCat ? " is-center" : "";
+  const power = powerCardCategories.includes(cat) ? " is-power" : "";
+  const net = getNetDebtValue(me, tradeOpponentIndex, cat);
+  return `<button type="button" class="trade-char${on}${power}" data-cat="${escapeHtml(cat)}">
       <span class="trade-thumb">
         <img src="${getImageName(cat)}" alt="">
       </span>
       <span class="trade-name">${escapeHtml(cat)}</span>
       ${tradeBadgeMarkup(net)}
     </button>`;
-  }).join("");
+}
+function tradePowerToggleMarkup(){
+  const label = showPowerCardsGroup ? "Hide Power Cards" : "Show Power Cards";
+  const lines = showPowerCardsGroup ? "Hide<br>Power<br>Cards" : "Show<br>Power<br>Cards";
+  return `<button type="button" class="trade-char trade-power-toggle" data-power-toggle="1" aria-pressed="${showPowerCardsGroup ? "true" : "false"}" aria-label="${label}">
+      <span class="trade-power-label">${lines}</span>
+    </button>`;
+}
+function tradeCharRowMarkup(me){
+  return visibleTradeCategories().map(cat => tradeCharMarkup(cat, me)).join("") + tradePowerToggleMarkup();
+}
+function bindTradeCharClicks(row){
+  row.querySelectorAll(".trade-char").forEach(el=>{
+    el.onclick = ()=>{
+      if(el.dataset.powerToggle){
+        togglePowerCardsGroup();
+        return;
+      }
+      scrollTradeTo(row, el, true);
+    };
+  });
+}
+function refreshTradeCharRow(){
+  const row = document.getElementById("tradeCharRow");
+  if(!row) return;
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
+  row.innerHTML = tradeCharRowMarkup(me);
+  bindTradeCharClicks(row);
+  requestAnimationFrame(()=>{
+    padTradeRow(row);
+    const focus = showPowerCardsGroup
+      ? row.querySelector(".trade-char.is-power")
+      : row.querySelector('.trade-char[data-cat="' + tradeCat + '"]');
+    if(!focus) return;
+    scrollTradeTo(row, focus, true);
+    markTradeCenter(row, focus);
+    if(focus.dataset.cat) tradeCat = focus.dataset.cat;
+    refreshTradeDockLabels();
+  });
+}
+function buildTradeDock(){
+  const me = isShared() ? sheetPlayerIndex() : currentPlayerIndex;
+  const others = tradePartnerIndexes(me);
+  if(!others.length) return "";
+  if(!others.includes(tradeOpponentIndex)) tradeOpponentIndex = others[0];
+  if(!debtCategories.includes(tradeCat) || (!showPowerCardsGroup && powerCardCategories.includes(tradeCat))) tradeCat = "Haggie";
+  const chars = tradeCharRowMarkup(me);
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
   return `
@@ -1398,6 +1444,10 @@ function bindTradeDock(){
   const playerRow = document.getElementById("tradePlayerRow");
   if(!charRow || !playerRow) return;
   const syncChar = (el)=>{
+    if(!el || el.dataset.powerToggle){
+      if(el && el.dataset.powerToggle && !el.classList.contains("is-center")) markTradeCenter(charRow, el);
+      return;
+    }
     if(el.dataset.cat === tradeCat && el.classList.contains("is-center")) return;
     tradeCat = el.dataset.cat;
     markTradeCenter(charRow, el);
@@ -1405,9 +1455,7 @@ function bindTradeDock(){
   };
   watchTradeRow(charRow, syncChar);
   watchTradePlayers(playerRow);
-  charRow.querySelectorAll(".trade-char").forEach(el=>{
-    el.onclick = ()=> scrollTradeTo(charRow, el, true);
-  });
+  bindTradeCharClicks(charRow);
   bindPartnerClicks(playerRow);
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
@@ -1688,20 +1736,17 @@ function closeQuickPad(){
 
 function togglePowerCardsGroup(){
   showPowerCardsGroup = !showPowerCardsGroup;
+  if(!showPowerCardsGroup && powerCardCategories.includes(tradeCat)) tradeCat = "Haggie";
   const pad = document.getElementById('quickPad');
-  if(!pad) return;
-  
-  // Toggle visibility of all power card rows
-  const powerRows = pad.querySelectorAll('.qp-cat-row.is-power-card');
-  powerRows.forEach(row => {
-    row.style.display = showPowerCardsGroup ? 'grid' : 'none';
-  });
-
-  // Update all toggle buttons text
-  const buttons = pad.querySelectorAll('.qp-toggle-btn');
-  buttons.forEach(btn => {
-    btn.textContent = showPowerCardsGroup ? "Hide Power Cards" : "Show Power Cards";
-  });
+  if(pad){
+    pad.querySelectorAll('.qp-cat-row.is-power-card').forEach(row => {
+      row.style.display = showPowerCardsGroup ? 'grid' : 'none';
+    });
+    pad.querySelectorAll('.qp-toggle-btn').forEach(btn => {
+      btn.textContent = showPowerCardsGroup ? "Hide Power Cards" : "Show Power Cards";
+    });
+  }
+  refreshTradeCharRow();
 }
 if(typeof window!=='undefined') window.togglePowerCardsGroup=togglePowerCardsGroup;
 
