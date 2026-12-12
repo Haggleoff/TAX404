@@ -102,6 +102,8 @@
      - That red and green match the outstanding-trade counts.
    2026-12-10:
      - The Owe/Get count sits on the character frame: minus on the left corner, plus on the right.
+   2026-12-11:
+     - Outstanding-trade clear button fills the character thumbnail frame.
    ========================================================= */
 
 :root {
@@ -2602,15 +2604,24 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   display: none;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
   border: none;
+  border-radius: 10px;
   background: rgba(90, 37, 37, 0.88);
   color: #f5dede;
   font-family: var(--font-display);
   font-size: 1.45rem;
   line-height: 1;
   cursor: pointer;
-  box-shadow: inset 0 0 0 2px #862d2d;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
+.outstanding-thumb.show-clear { border-color: #862d2d; }
 .outstanding-thumb.show-clear .outstanding-clear { display: flex; }
 .outstanding-thumb.show-clear img { opacity: .28; }
 .outstanding-copy { flex: 1; display: flex; flex-direction: column; min-width: 0; }
