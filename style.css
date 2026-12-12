@@ -2729,15 +2729,12 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   color:#f3fff6;
   border-color:#3ea864;
 }
-#sharedJoinPick,
 #inviteBtn,
 #sharedSubmit:not(.is-go) {
   background:#624c36;
   color:#fff8ee;
   border:2px solid #c4a06e;
 }
-#sharedJoinPick:hover,
-#sharedJoinPick:active,
 #inviteBtn:hover,
 #inviteBtn:active,
 #sharedSubmit:not(.is-go):hover:not(:disabled),
@@ -2757,11 +2754,14 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   color:#e3f2ff;
   border-color:#3e6ca8;
 }
+#sharedJoinPick,
 #copyCodeBtn {
   background:#313131;
   color:var(--color-fg);
   border:2px solid var(--color-border);
 }
+#sharedJoinPick:hover,
+#sharedJoinPick:active,
 #copyCodeBtn:hover,
 #copyCodeBtn:active {
   background:#3c3c3c;

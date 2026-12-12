@@ -3977,7 +3977,7 @@ function showSharedJoinCode(existingCode){
       <input type="hidden" id="sharedCode" value="${escapeHtml(cleaned)}">
       <p class="shared-error" id="sharedError"></p>
       <div class="shared-actions">
-        <button type="submit" class="styled-btn is-go" id="sharedSubmit" disabled>Continue</button>
+        <button type="submit" class="styled-btn" id="sharedSubmit" disabled>Continue</button>
         <button type="button" class="btn-neutral styled-btn" id="sharedFormBack">Back</button>
       </div>
     </form>`;
