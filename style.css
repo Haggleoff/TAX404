@@ -2715,6 +2715,42 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 .mode-actions .styled-btn,
 .shared-actions .styled-btn { width:100%; }
+#sharedCreatePick {
+  background:#7a5c34;
+  color:#fff8ee;
+  border:2px solid #e8c98a;
+}
+#sharedCreatePick:hover,
+#sharedCreatePick:active {
+  background:#8d6c3e;
+  color:#fff8ee;
+  border-color:#e8c98a;
+}
+#sharedJoinPick,
+#inviteBtn {
+  background:#624c36;
+  color:#fff8ee;
+  border:2px solid #c4a06e;
+}
+#sharedJoinPick:hover,
+#sharedJoinPick:active,
+#inviteBtn:hover,
+#inviteBtn:active {
+  background:#534028;
+  color:#fff8ee;
+  border-color:#c4a06e;
+}
+#sharedRejoinBtn {
+  background:#1c3a5e;
+  color:#e3f2ff;
+  border:2px solid #3e6ca8;
+}
+#sharedRejoinBtn:hover,
+#sharedRejoinBtn:active {
+  background:#284a75;
+  color:#e3f2ff;
+  border-color:#3e6ca8;
+}
 .room-code-row {
   display:flex;
   align-items:center;
