@@ -1245,30 +1245,7 @@ function tradePowerToggleMarkup(){
 }
 function tradeCharRowMarkup(me){
   tradePowerKey = visiblePowerKey();
-  return visibleTradeCategories().map(cat => tradeCharMarkup(cat, me)).join("");
-}
-function paintPowerToggle(){
-  const btn = document.querySelector("#tradeDock .trade-power-toggle");
-  if(!btn) return;
-  const label = showPowerCardsGroup ? "Hide Power Cards" : "Show Power Cards";
-  const lines = showPowerCardsGroup ? "Hide<br>Power<br>Cards" : "Show<br>Power<br>Cards";
-  btn.setAttribute("aria-pressed", showPowerCardsGroup ? "true" : "false");
-  btn.setAttribute("aria-label", label);
-  const labelEl = btn.querySelector(".trade-power-label");
-  if(labelEl) labelEl.innerHTML = lines;
-}
-function sizePowerToggle(){
-  const btn = document.querySelector("#tradeDock .trade-power-toggle");
-  const sample = document.querySelector("#tradeCharRow .trade-char");
-  if(!btn || !sample) return;
-  btn.style.width = sample.offsetWidth + "px";
-  btn.style.height = sample.offsetHeight + "px";
-}
-function bindPowerToggle(){
-  const btn = document.querySelector("#tradeDock .trade-power-toggle");
-  if(!btn || btn.dataset.bound === "1") return;
-  btn.dataset.bound = "1";
-  btn.onclick = ()=> togglePowerCardsGroup();
+  return tradePowerToggleMarkup() + visibleTradeCategories().map(cat => tradeCharMarkup(cat, me)).join("");
 }
 function bindTradeCharClicks(row){
   row.querySelectorAll(".trade-char").forEach(el=>{
@@ -1288,10 +1265,8 @@ function refreshTradeCharRow(mode){
   if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
   row.innerHTML = tradeCharRowMarkup(me);
   bindTradeCharClicks(row);
-  paintPowerToggle();
   requestAnimationFrame(()=>{
-    padTradeRow(row);
-    sizePowerToggle();
+    padTradeCharRow(row);
     const focus = (mode === "reveal" || mode === "owed")
       ? row.querySelector(".trade-char.is-power")
       : row.querySelector('.trade-char[data-cat="' + tradeCat + '"]');
@@ -1323,10 +1298,7 @@ function buildTradeDock(){
   const labels = tradeActionLabels(net);
   return `
     <div class="trade-dock" id="tradeDock">
-      <div class="trade-char-line">
-        ${tradePowerToggleMarkup()}
-        <div class="trade-scroll" id="tradeCharRow">${chars}</div>
-      </div>
+      <div class="trade-scroll" id="tradeCharRow">${chars}</div>
       ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
         <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
@@ -1351,6 +1323,22 @@ function padTradeRow(row){
   const pad = Math.max(0, (row.clientWidth - first.offsetWidth) / 2);
   row.style.paddingLeft = pad + "px";
   row.style.paddingRight = pad + "px";
+}
+function padTradeCharRow(row){
+  const toggle = row.querySelector(".trade-power-toggle");
+  const chars = [...row.querySelectorAll(".trade-char[data-cat]")];
+  const first = chars[0];
+  const last = chars[chars.length - 1];
+  if(!first || !row.clientWidth){
+    padTradeRow(row);
+    return;
+  }
+  const gap = parseFloat(getComputedStyle(row).columnGap || getComputedStyle(row).gap) || 0;
+  const lead = toggle ? toggle.offsetWidth + gap : 0;
+  const padLeft = Math.max(0, (row.clientWidth - first.offsetWidth) / 2 - lead);
+  const padRight = Math.max(0, (row.clientWidth - last.offsetWidth) / 2);
+  row.style.paddingLeft = padLeft + "px";
+  row.style.paddingRight = padRight + "px";
 }
 function tradeItemCenter(row, el){
   const rowRect = row.getBoundingClientRect();
@@ -1510,15 +1498,13 @@ function bindTradeDock(){
   watchTradeRow(charRow, syncChar);
   watchTradePlayers(playerRow);
   bindTradeCharClicks(charRow);
-  bindPowerToggle();
   bindPartnerClicks(playerRow);
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
   if(owe) owe.onclick = ()=> applyCenteredTrade("owe");
   if(get) get.onclick = ()=> applyCenteredTrade("get");
   requestAnimationFrame(()=>{
-    padTradeRow(charRow);
-    sizePowerToggle();
+    padTradeCharRow(charRow);
     if(playerRow.classList.contains("trade-scroll")){
       padTradeRow(playerRow);
       const oppEl = playerRow.querySelector('.trade-player[data-opponent="' + tradeOpponentIndex + '"]');
