@@ -104,6 +104,8 @@
      - The Owe/Get count sits on the character frame: minus on the left corner, plus on the right.
    2026-12-11:
      - Outstanding-trade clear button fills the character thumbnail frame.
+   2026-12-13:
+     - A donation plus or minus that cannot be used turns the same grey as the other locked donation controls.
    ========================================================= */
 
 :root {
@@ -393,13 +395,19 @@ button,
 .btn-round.alt { background:#624c36; color:#fff8ee; border-color:#c4a06e; }
 .btn-round.alt:active { background:#534028; border-color:#c4a06e; }
 .btn-round.is-charity-off,
-.btn-round.is-charity-off:disabled {
+.btn-round.is-charity-off:disabled,
+.btn-round:disabled,
+.btn-round.alt:disabled,
+.btn-round:disabled:active,
+.btn-round.alt:disabled:active {
   background:#3f3f3f;
   color:#8d8d8d;
   border-color:#6e6e6e;
   box-shadow:none;
   cursor:default;
   opacity:1;
+  filter:none;
+  transform:none;
 }
 
 /* Endgame Taxes button (danger theme override) */
