@@ -114,6 +114,7 @@
      - Tax Breaks sits on the left of that row, and Tax Rate sits on the right.
      - The red tax pill on the final player cards says Taxes Owed.
      - After Calculate Taxes, the endgame inputs stay editable so a player can change the numbers and calculate again.
+     - The endgame screen shows inputs only for you, and other players appear as waiting cards with Haggleoffs and Properties pills as they enter them.
    ========================================================= */
 
 :root {
@@ -1707,6 +1708,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   box-shadow:none;
 }
 .fr2-card.waiting .fr2-name { color:#c8c8c8; }
+.fr2-card.waiting .fr2-pillrow { margin-top:.55rem; margin-bottom:.2rem; }
+#endgameOthers { margin:.35rem 0 .7rem; }
 .fr2-wait {
   font-family:var(--font-display);
   color:#bdbdbd;
