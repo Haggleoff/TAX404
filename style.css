@@ -108,6 +108,7 @@
      - A donation plus or minus that cannot be used turns the same grey as the other locked donation controls.
    2026-12-21:
      - Each player can calculate taxes on their own, and filed result cards update for everyone as the rest of the table files.
+     - The Filed and Leave bar stays off the results and thank-you screens.
    ========================================================= */
 
 :root {

@@ -3444,7 +3444,7 @@ function turnCaption(){
   return { turn: turn, mine: mine };
 }
 function sessionBarHtml(){
-  if(!isShared() || sharedScreen === "endgame" || sharedScreen === "play" || sharedScreen === "booting") return "";
+  if(!isShared() || sharedScreen === "endgame" || sharedScreen === "play" || sharedScreen === "booting" || sharedScreen === "results" || sharedScreen === "thanks") return "";
   const cap = turnCaption();
   const live = TaxSession.status === "connected";
   const link = live ? "" : (TaxSession.status === "reconnecting" ? "Reconnecting…" : "Connecting…");
