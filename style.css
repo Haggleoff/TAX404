@@ -124,6 +124,7 @@
      - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
      - The HMT stamp sits in from the player card edge, and the player name sits closer to the top of the card.
      - Result cards and More Info call the asset percentage Market Share.
+     - On a non-winner HMT card, the pills sit right under the player name.
    ========================================================= */
 
 :root {
@@ -1781,11 +1782,18 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   color:#e3c79b;
   font-size:1.9rem; letter-spacing:.6px; text-shadow:0 1px 0 #000;
 }
-.fr2-card:has(.fr2-hmt-stamp):not(:has(.fr2-badge)) .fr2-name {
-  margin-bottom:2.7rem;
-}
 
 .fr2-pillrow { display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center; margin-bottom:.45rem; }
+.fr2-card:has(.fr2-hmt-stamp):not(:has(.fr2-badge)) .fr2-name + .fr2-pillrow {
+  margin-left:4.2rem;
+}
+@media (max-width:390px) {
+  .fr2-card:has(.fr2-hmt-stamp):not(:has(.fr2-badge)) .fr2-name + .fr2-pillrow {
+    margin-left:0;
+    flex-direction:column;
+    align-items:center;
+  }
+}
 .fr2-pill {
   background:#222; color:#e6e6e6;
   border:2px solid #3d3d3d;
