@@ -122,6 +122,7 @@
      - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
      - HMT shows as a large red slanted stamp under the place ribbon, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
      - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
+     - The HMT stamp sits in from the player card edge, and the player name sits closer to the top of the card.
    ========================================================= */
 
 :root {
@@ -1725,7 +1726,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 
 .fr2-card:has(.fr2-place) { padding-top:2.15rem; }
-.fr2-card:has(.fr2-hmt-stamp) { padding-top:5.15rem; }
+.fr2-card:has(.fr2-hmt-stamp) { padding-top:2.35rem; }
 .fr2-place {
   position:absolute;
   top:0;
@@ -1778,6 +1779,9 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   font-family:var(--font-display);
   color:#e3c79b;
   font-size:1.9rem; letter-spacing:.6px; text-shadow:0 1px 0 #000;
+}
+.fr2-card:has(.fr2-hmt-stamp):not(:has(.fr2-badge)) .fr2-name {
+  margin-bottom:2.7rem;
 }
 
 .fr2-pillrow { display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center; margin-bottom:.45rem; }
@@ -1835,7 +1839,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .fr2-hmt-stamp{
   position:absolute;
   top:3.5rem;
-  left:.35rem;
+  left:.95rem;
   width:auto;
   height:auto;
   padding:0;
