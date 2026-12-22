@@ -117,6 +117,7 @@
      - The endgame screen shows inputs only for you, and other players appear as waiting cards with Haggleoffs and Properties pills as they enter them.
      - Your endgame input card spans the full width of the screen.
      - The endgame input card uses labeled Haggleoffs and Properties fields, and Calculate Taxes sits right below the card.
+     - The endgame input card edge is the gold border, with no clipped black shadow around it.
    ========================================================= */
 
 :root {
@@ -3144,6 +3145,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   overflow-x:auto;
   padding:0.15rem 0.1rem 0.1rem;
 }
+.endgame-inputs.solo { overflow:visible; }
 .endgame-card {
   background:linear-gradient(160deg,#2f2f2f 0%,#292929 60%,#232323 100%);
   border:3px solid #3a3a3a;
@@ -3151,7 +3153,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   padding:1rem .95rem 1.05rem;
   min-width:240px;
   box-sizing:border-box;
-  box-shadow:0 10px 30px #000a, 0 0 0 1px #000 inset;
 }
 .endgame-inputs.solo .endgame-card {
   flex:1 1 100%;
@@ -3160,7 +3161,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 .endgame-card.is-you {
   border-color:#d4af7f;
-  box-shadow:0 0 0 2px #d4af7f55, 0 12px 32px #000c;
 }
 .endgame-card-name {
   margin:0 0 .7rem;
