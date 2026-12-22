@@ -2865,12 +2865,19 @@ function showEndgameOthers(){
     box.innerHTML = "";
     return;
   }
-  const cards = players.map((p, i)=>{
-    if(!p || p.id === TaxSession.playerId) return "";
-    return waitingPlayerCard(p, i);
+  const others = players.filter(p => p && p.id !== TaxSession.playerId);
+  const anyFiled = others.some(playerFiled);
+  const board = anyFiled ? resultsBoard() : null;
+  const cards = others.map(p=>{
+    if(board && playerFiled(p)) return resultPlayerCard(p, board);
+    return waitingPlayerCard(p, players.indexOf(p));
   }).join("");
   box.hidden = !cards;
   box.innerHTML = cards ? `<div class="fr2-grid">${cards}</div>` : "";
+  if(anyFiled){
+    fitHmtResultNames();
+    bindHmtNameFit();
+  }
 }
 function showEndgameSummary(){
   const summary = document.getElementById("finalSummary");
@@ -3033,7 +3040,7 @@ function placeOrdinal(place){
   }
   return { n, suffix, label: n + suffix };
 }
-function buildResultsMarkup(){
+function resultsBoard(){
   const filed = players.filter(playerFiled);
   const waiting = players.filter(p => p && !playerFiled(p));
   const complete = waiting.length === 0 && filed.length === players.length && players.length > 0;
@@ -3069,40 +3076,34 @@ function buildResultsMarkup(){
     return 0;
   });
 
-  let ribbon;
-  if(!complete){
-    ribbon = `<div class="fr2-ribbon waiting"><span>${filed.length} of ${players.length} filed</span></div>`;
-  } else if(winners.length===1){
-    ribbon = landlordMode
-      ? `<div class="fr2-ribbon landlord"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Landlord</span></div>`
-      : `<div class="fr2-ribbon"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Wins!</span></div>`;
-  } else {
-    ribbon = `<div class="fr2-ribbon co"><span class="emoji">🏆</span><span>${winners.map(w=>escapeHtml(w.name)).join(', ')} Shareholders</span></div>`;
-  }
-
-  let cards='';
+  const places = new Map();
   let place = 1;
   sorted.forEach((p, placeIndex)=>{
-    const net=p.coins-p.tax;
     if(placeIndex > 0){
       const prev = sorted[placeIndex - 1];
-      const tied = net === (prev.coins - prev.tax) && p.properties === prev.properties;
+      const tied = (p.coins - p.tax) === (prev.coins - prev.tax) && p.properties === prev.properties;
       if(!tied) place += 1;
     }
-    const eff=p.coins?Math.round((p.tax/p.coins)*100):0;
-    const breaks=(p.streaks||0)+(p.powerCards||0);
-    const share=p.netSharePercent;
-    const barPct=Math.min(100,share);
-    const isWinner = complete && winners.some(w => w === p || (w && p && w.name === p.name));
-    const tie = winners.length > 1;
-    const msg=getTaxBracketMessage(p.coins,p.properties);
+    places.set(p, place);
+  });
 
-    const winnerClass = isWinner ? (landlordMode ? 'landlord' : 'winner') : '';
-    const badgeLabel = isWinner ? (landlordMode ? 'LANDLORD' : (tie ? 'SHAREHOLDER' : 'WINNER')) : '';
-    const idxForMore = players.indexOf(p);
-    const ordinal = placeOrdinal(place);
+  return { filed, waiting, complete, winners, landlordMode, sorted, places };
+}
+function resultPlayerCard(p, board){
+  const net=p.coins-p.tax;
+  const eff=p.coins?Math.round((p.tax/p.coins)*100):0;
+  const breaks=(p.streaks||0)+(p.powerCards||0);
+  const share=p.netSharePercent;
+  const barPct=Math.min(100,share);
+  const isWinner = board.complete && board.winners.some(w => w === p || (w && p && w.name === p.name));
+  const tie = board.winners.length > 1;
+  const msg=getTaxBracketMessage(p.coins,p.properties);
+  const winnerClass = isWinner ? (board.landlordMode ? 'landlord' : 'winner') : '';
+  const badgeLabel = isWinner ? (board.landlordMode ? 'LANDLORD' : (tie ? 'SHAREHOLDER' : 'WINNER')) : '';
+  const idxForMore = players.indexOf(p);
+  const ordinal = placeOrdinal(board.places.get(p) || 1);
 
-    cards+=`
+  return `
       <div class="fr2-card ${winnerClass}">
         <div class="fr2-place" aria-label="${ordinal.label} place">
           <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
@@ -3130,6 +3131,25 @@ function buildResultsMarkup(){
         <div class="fr2-netshare">Market Share: ${Math.round(barPct)}%</div>
         <a href="#" class="fr2-more" onclick="showTaxBreakdown(${idxForMore}); return false;">More Info</a>
       </div>`;
+}
+function buildResultsMarkup(){
+  const board = resultsBoard();
+  const { filed, waiting, complete, winners, landlordMode, sorted } = board;
+
+  let ribbon;
+  if(!complete){
+    ribbon = `<div class="fr2-ribbon waiting"><span>${filed.length} of ${players.length} filed</span></div>`;
+  } else if(winners.length===1){
+    ribbon = landlordMode
+      ? `<div class="fr2-ribbon landlord"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Landlord</span></div>`
+      : `<div class="fr2-ribbon"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Wins!</span></div>`;
+  } else {
+    ribbon = `<div class="fr2-ribbon co"><span class="emoji">🏆</span><span>${winners.map(w=>escapeHtml(w.name)).join(', ')} Shareholders</span></div>`;
+  }
+
+  let cards='';
+  sorted.forEach(p=>{
+    cards += resultPlayerCard(p, board);
   });
   waiting.forEach(p=>{
     cards += waitingPlayerCard(p, players.indexOf(p));
