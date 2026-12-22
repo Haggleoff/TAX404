@@ -2807,6 +2807,8 @@ function loadEndgame(){
       <div id="endgameOthers" hidden></div>
       <div id="finalSummary" style="display:none;"></div>
     </div>`;
+  endgameOthersShown = "";
+  endgameSummaryShown = "";
   bindSessionBar();
 
   players.forEach((_,i)=>{
@@ -2857,12 +2859,25 @@ function waitingPlayerCard(p, i){
         <div class="fr2-wait">Waiting to calculate</div>
       </div>`;
 }
+let endgameOthersShown = "";
+let endgameSummaryShown = "";
+function openHmtStampKey(){
+  const open = document.querySelector(".fr2-hmt-stamp.open");
+  return open ? open.getAttribute("data-hmt") : null;
+}
+function restoreHmtStamp(key){
+  if(key == null || key === "") return;
+  document.querySelectorAll(".fr2-hmt-stamp").forEach(stamp=>{
+    if(stamp.getAttribute("data-hmt") === key) stamp.classList.add("open");
+  });
+}
 function showEndgameOthers(){
   const box = document.getElementById("endgameOthers");
   if(!box) return;
   if(!isShared() || localPlayerFiled()){
     box.hidden = true;
     box.innerHTML = "";
+    endgameOthersShown = "";
     return;
   }
   const others = players.filter(p => p && p.id !== TaxSession.playerId);
@@ -2872,11 +2887,17 @@ function showEndgameOthers(){
     if(board && playerFiled(p)) return resultPlayerCard(p, board);
     return waitingPlayerCard(p, players.indexOf(p));
   }).join("");
+  const html = cards ? `<div class="fr2-grid">${cards}</div>` : "";
   box.hidden = !cards;
-  box.innerHTML = cards ? `<div class="fr2-grid">${cards}</div>` : "";
-  if(anyFiled){
-    fitHmtResultNames();
-    bindHmtNameFit();
+  if(endgameOthersShown !== html || (html && !box.firstElementChild)){
+    const openKey = openHmtStampKey();
+    box.innerHTML = html;
+    endgameOthersShown = html;
+    restoreHmtStamp(openKey);
+    if(anyFiled){
+      fitHmtResultNames();
+      bindHmtNameFit();
+    }
   }
 }
 function showEndgameSummary(){
@@ -2885,13 +2906,20 @@ function showEndgameSummary(){
   if(isShared() && !localPlayerFiled()){
     summary.style.display = "none";
     summary.innerHTML = "";
+    endgameSummaryShown = "";
     return;
   }
   if(!isShared()) return;
+  const markup = buildResultsMarkup();
   summary.style.display = "block";
-  summary.innerHTML = buildResultsMarkup();
-  fitHmtResultNames();
-  bindHmtNameFit();
+  if(endgameSummaryShown !== markup || !summary.querySelector(".fr2-wrapper")){
+    const openKey = openHmtStampKey();
+    summary.innerHTML = markup;
+    endgameSummaryShown = markup;
+    restoreHmtStamp(openKey);
+    fitHmtResultNames();
+    bindHmtNameFit();
+  }
   syncBrandDock();
   maybePublishResultsPhase();
 }
@@ -3108,7 +3136,7 @@ function resultPlayerCard(p, board){
         <div class="fr2-place" aria-label="${ordinal.label} place">
           <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
         </div>
-        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${hmtStampMarkup(p.hmtPercent)}</button>` : ''}
+        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-hmt="${idxForMore}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${hmtStampMarkup(p.hmtPercent)}</button>` : ''}
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
@@ -3182,6 +3210,7 @@ function renderFinalResults(){
   const alreadyShowing = sharedScreen === "results" && resultsMarkupShown === markup && main.querySelector(".fr2-wrapper");
   sharedScreen = "results";
   if(!alreadyShowing){
+    const openKey = openHmtStampKey();
     resultsMarkupShown = markup;
     main.innerHTML=`
     ${sessionBarHtml()}
@@ -3189,11 +3218,12 @@ function renderFinalResults(){
       <h2 class="lilita" style="margin-top:0;">Final Results</h2>
       <div id="finalSummary">${markup}</div>
     </div>`;
+    restoreHmtStamp(openKey);
     bindSessionBar();
     syncBrandDock();
+    fitHmtResultNames();
+    bindHmtNameFit();
   }
-  fitHmtResultNames();
-  bindHmtNameFit();
   startEndgameSync();
   maybePublishResultsPhase();
 }
@@ -3291,8 +3321,13 @@ function bindHmtStamps(){
     }
     e.preventDefault();
     const open = stamp.classList.contains("open");
-    closeHmtStamps();
-    if(!open) stamp.classList.add("open");
+    closeHmtStamps(stamp);
+    if(open){
+      stamp.classList.remove("open");
+      stamp.blur();
+    } else {
+      stamp.classList.add("open");
+    }
   });
   document.addEventListener("keydown", e=>{
     if(e.key === "Escape") closeHmtStamps();
