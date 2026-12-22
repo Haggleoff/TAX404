@@ -116,6 +116,7 @@
      - After Calculate Taxes, the endgame inputs stay editable so a player can change the numbers and calculate again.
      - The endgame screen shows inputs only for you, and other players appear as waiting cards with Haggleoffs and Properties pills as they enter them.
      - Your endgame input card spans the full width of the screen.
+     - The endgame input card uses labeled Haggleoffs and Properties fields, and Calculate Taxes sits right below the card.
    ========================================================= */
 
 :root {
@@ -1710,7 +1711,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 .fr2-card.waiting .fr2-name { color:#c8c8c8; }
 .fr2-card.waiting .fr2-pillrow { margin-top:.55rem; margin-bottom:.2rem; }
-#endgameOthers { margin:.35rem 0 .7rem; }
+#endgameOthers { margin:.15rem 0 .2rem; }
 .fr2-wait {
   font-family:var(--font-display);
   color:#bdbdbd;
@@ -3141,23 +3142,71 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   display:flex;
   gap:1rem;
   overflow-x:auto;
-  padding:0.4rem 0.25rem;
+  padding:0.15rem 0.1rem 0.1rem;
 }
 .endgame-card {
-  background:#303030;
-  border:2px solid #3a3a3a;
-  border-radius:14px;
-  padding:0.85rem 0.7rem;
+  background:linear-gradient(160deg,#2f2f2f 0%,#292929 60%,#232323 100%);
+  border:3px solid #3a3a3a;
+  border-radius:18px;
+  padding:1rem .95rem 1.05rem;
   min-width:240px;
   box-sizing:border-box;
+  box-shadow:0 10px 30px #000a, 0 0 0 1px #000 inset;
 }
 .endgame-inputs.solo .endgame-card {
   flex:1 1 100%;
   width:100%;
   min-width:0;
 }
-.endgame-card.is-you { border-color:#d4af7f !important; }
-#finalSummary { margin-top:1rem; }
+.endgame-card.is-you {
+  border-color:#d4af7f;
+  box-shadow:0 0 0 2px #d4af7f55, 0 12px 32px #000c;
+}
+.endgame-card-name {
+  margin:0 0 .7rem;
+  text-align:center;
+  font-family:var(--font-display);
+  color:#e3c79b;
+  font-size:1.7rem;
+  letter-spacing:.6px;
+  text-shadow:0 1px 0 #000;
+  line-height:1.05;
+}
+.endgame-fields {
+  display:flex;
+  flex-direction:column;
+  gap:.7rem;
+}
+.endgame-inputs.solo .endgame-fields {
+  flex-direction:row;
+  gap:.75rem;
+}
+.endgame-field {
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+  flex:1 1 0;
+  min-width:0;
+}
+.endgame-field span {
+  font-family:var(--font-display);
+  color:#d4af7f;
+  font-size:.95rem;
+  letter-spacing:.4px;
+  text-align:center;
+}
+.endgame-card input[type="text"] {
+  text-align:center;
+  font-family:var(--font-display);
+  font-size:1.45rem;
+  letter-spacing:.5px;
+  padding:.55rem .6rem .48rem;
+  background:#222;
+  border-color:#3d3d3d;
+  box-shadow:inset 0 0 0 2px #161616;
+}
+#calculateTaxesBtn { margin-top:.15rem; }
+#finalSummary { margin-top:.35rem; }
 .endgame-card input[readonly] {
   opacity:.8;
   cursor:default;
