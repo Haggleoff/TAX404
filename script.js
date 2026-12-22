@@ -2779,12 +2779,16 @@ function loadEndgame(){
     const propVal = p.propEntry == null ? "" : String(p.propEntry);
     return `
     <div class="endgame-card${isShared() ? " is-you" : ""}">
-      <div class="final-result-card-inner">
-        <div class="final-result-name player-name" style="margin-bottom:0.55rem;">${escapeHtml(p.name)}</div>
-        <div style="display:flex;flex-direction:column;gap:0.6rem;">
-          <input type="text" inputmode="numeric" pattern="[0-9]*" id="coins_${i}" placeholder="Haggleoffs" aria-label="${escapeHtml(p.name)} Haggleoffs" value="${escapeHtml(coinVal)}">
-          <input type="text" inputmode="numeric" pattern="[0-9]*" id="props_${i}" placeholder="Properties (min 1)" aria-label="${escapeHtml(p.name)} Properties" value="${escapeHtml(propVal)}">
-        </div>
+      <div class="endgame-card-name">${escapeHtml(p.name)}</div>
+      <div class="endgame-fields">
+        <label class="endgame-field" for="coins_${i}">
+          <span>Haggleoffs</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="coins_${i}" aria-label="${escapeHtml(p.name)} Haggleoffs" value="${escapeHtml(coinVal)}">
+        </label>
+        <label class="endgame-field" for="props_${i}">
+          <span>Properties</span>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="props_${i}" aria-label="${escapeHtml(p.name)} Properties" value="${escapeHtml(propVal)}">
+        </label>
       </div>
     </div>`;
   }).join('');
@@ -2799,8 +2803,8 @@ function loadEndgame(){
       <h2 class="lilita" style="margin-top:0;">Endgame</h2>
       <p style="font-size:1rem;margin-top:-0.2rem;">${lead}</p>
       <div class="endgame-inputs${isShared() ? " solo" : ""}">${cards}</div>
-      <div id="endgameOthers" hidden></div>
       <button type="button" id="calculateTaxesBtn" class="styled-btn" onclick="calculateFinalTaxes()">Calculate Taxes</button>
+      <div id="endgameOthers" hidden></div>
       <div id="finalSummary" style="display:none;"></div>
     </div>`;
   bindSessionBar();
