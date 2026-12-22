@@ -120,11 +120,10 @@
      - The endgame input card edge is the gold border, with no clipped black shadow around it.
      - Result cards show a large place ribbon in the top left, such as 1st or 2nd.
      - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
-     - HMT shows as a large red slanted stamp under the place ribbon, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
+     - HMT shows as a large red slanted stamp on the top right of the player card, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
      - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
      - The HMT stamp sits in from the player card edge, and the player name sits closer to the top of the card.
      - Result cards and More Info call the asset percentage Market Share.
-     - On a non-winner HMT card, the pills sit right under the player name.
    ========================================================= */
 
 :root {
@@ -1728,7 +1727,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 
 .fr2-card:has(.fr2-place) { padding-top:2.15rem; }
-.fr2-card:has(.fr2-hmt-stamp) { padding-top:2.35rem; }
 .fr2-place {
   position:absolute;
   top:0;
@@ -1784,16 +1782,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 }
 
 .fr2-pillrow { display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center; margin-bottom:.45rem; }
-.fr2-card:has(.fr2-hmt-stamp):not(:has(.fr2-badge)) .fr2-name + .fr2-pillrow {
-  margin-left:4.2rem;
-}
-@media (max-width:390px) {
-  .fr2-card:has(.fr2-hmt-stamp):not(:has(.fr2-badge)) .fr2-name + .fr2-pillrow {
-    margin-left:0;
-    flex-direction:column;
-    align-items:center;
-  }
-}
 .fr2-pill {
   background:#222; color:#e6e6e6;
   border:2px solid #3d3d3d;
@@ -1847,8 +1835,9 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .calculatorBox .fr2-hmt-stamp,
 .fr2-hmt-stamp{
   position:absolute;
-  top:3.5rem;
-  left:.95rem;
+  top:.78rem;
+  right:1.05rem;
+  left:auto;
   width:auto;
   height:auto;
   padding:0;
@@ -1898,10 +1887,11 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .fr2-hmt-stamp[data-tip]::after {
   content:attr(data-tip);
   position:absolute;
-  left:-.15rem;
+  left:auto;
+  right:-.15rem;
   top:calc(100% + 10px);
   transform:rotate(16deg);
-  transform-origin:top left;
+  transform-origin:top right;
   background:#141414;
   color:#f2f2f2;
   padding:.45rem .65rem;

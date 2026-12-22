@@ -2883,6 +2883,8 @@ function showEndgameSummary(){
   if(!isShared()) return;
   summary.style.display = "block";
   summary.innerHTML = buildResultsMarkup();
+  fitHmtResultNames();
+  bindHmtNameFit();
   syncBrandDock();
   maybePublishResultsPhase();
 }
@@ -2983,6 +2985,41 @@ function maybePublishResultsPhase(){
 }
 function hmtStampMarkup(percent){
   return `<span class="fr2-hmt-mark"><span class="fr2-hmt-line">HMT</span><span class="fr2-hmt-line rate">${percent}</span></span>`;
+}
+function resultNameTextBox(name){
+  const range = document.createRange();
+  range.selectNodeContents(name);
+  return range.getBoundingClientRect();
+}
+function resultBoxesOverlap(a, b, gap){
+  return !(a.right < b.left - gap || a.left > b.right + gap || a.bottom < b.top + 2 || a.top > b.bottom - 2);
+}
+function fitHmtResultNames(){
+  document.querySelectorAll(".fr2-card").forEach(card=>{
+    const name = card.querySelector(".fr2-name");
+    const stamp = card.querySelector(".fr2-hmt-stamp");
+    if(!name) return;
+    name.style.fontSize = "";
+    if(!stamp || card.offsetParent === null) return;
+    const ribbon = card.querySelector(".fr2-place");
+    const cardBox = card.getBoundingClientRect();
+    let size = parseFloat(getComputedStyle(name).fontSize) || 30;
+    while(size > 14){
+      const text = resultNameTextBox(name);
+      const hitsStamp = resultBoxesOverlap(text, stamp.getBoundingClientRect(), 8);
+      const hitsRibbon = ribbon ? resultBoxesOverlap(text, ribbon.getBoundingClientRect(), 6) : false;
+      const hitsEdge = text.left < cardBox.left + 14 || text.right > cardBox.right - 14;
+      if(!hitsStamp && !hitsRibbon && !hitsEdge) break;
+      size -= 1;
+      name.style.fontSize = size + "px";
+    }
+  });
+}
+function bindHmtNameFit(){
+  if(bindHmtNameFit.bound) return;
+  bindHmtNameFit.bound = true;
+  window.addEventListener("resize", fitHmtResultNames);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitHmtResultNames);
 }
 function placeOrdinal(place){
   const n = Number(place) || 0;
@@ -3135,6 +3172,8 @@ function renderFinalResults(){
     bindSessionBar();
     syncBrandDock();
   }
+  fitHmtResultNames();
+  bindHmtNameFit();
   startEndgameSync();
   maybePublishResultsPhase();
 }
@@ -3209,6 +3248,8 @@ function calculateFinalTaxes(){
 
   summary.style.display='block';
   summary.innerHTML=buildResultsMarkup();
+  fitHmtResultNames();
+  bindHmtNameFit();
   syncBrandDock();
 }
 
