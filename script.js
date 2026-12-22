@@ -2984,7 +2984,7 @@ function buildResultsMarkup(){
         </div>
         <div class="fr2-bar"><div class="fill${tie?' tie':''}" style="width:${barPct}%"></div></div>
         <div class="fr2-pillrow">
-          <span class="fr2-pill tax">Tax <span class="num">${p.tax}</span></span>
+          <span class="fr2-pill tax">Taxes Owed <span class="num">${p.tax}</span></span>
           <span class="fr2-pill net">Net Income <span class="num">${net}</span></span>
           ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
         </div>
