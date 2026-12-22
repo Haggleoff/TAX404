@@ -3090,7 +3090,7 @@ function buildResultsMarkup(){
           <div class="fr2-line"><span class="label">Audit Risk:</span> <span class="value">${getAuditRiskLevel(p)}</span></div>
         </div>
         <div class="fr2-quote">${msg}</div>
-        <div class="fr2-netshare">Net Share: ${Math.round(barPct)}%</div>
+        <div class="fr2-netshare">Market Share: ${Math.round(barPct)}%</div>
         <a href="#" class="fr2-more" onclick="showTaxBreakdown(${idxForMore}); return false;">More Info</a>
       </div>`;
   });
@@ -3283,7 +3283,7 @@ function openFinalDetailSheet(i){
     { label:'Final Taxes Owed', val:p.tax, color:'#dc143c' },
     { label:'Net Income', val:net, color:'#19a43c' },
     { label:'Audit Risk', val:audit },
-    { label:'Net Share', val: Math.round(share) + '%' }
+    { label:'Market Share', val: Math.round(share) + '%' }
   ];
 
   const detailRows = lines.map(l=>{

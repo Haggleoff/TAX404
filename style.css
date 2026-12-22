@@ -123,6 +123,7 @@
      - HMT shows as a large red slanted stamp under the place ribbon, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
      - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
      - The HMT stamp sits in from the player card edge, and the player name sits closer to the top of the card.
+     - Result cards and More Info call the asset percentage Market Share.
    ========================================================= */
 
 :root {
