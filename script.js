@@ -2981,6 +2981,18 @@ function maybePublishResultsPhase(){
   if(view && view.phase === "results") return;
   TaxSession.publishPhase("results");
 }
+function placeOrdinal(place){
+  const n = Number(place) || 0;
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  let suffix = "th";
+  if(mod100 < 11 || mod100 > 13){
+    if(mod10 === 1) suffix = "st";
+    else if(mod10 === 2) suffix = "nd";
+    else if(mod10 === 3) suffix = "rd";
+  }
+  return { n, suffix, label: n + suffix };
+}
 function buildResultsMarkup(){
   const filed = players.filter(playerFiled);
   const waiting = players.filter(p => p && !playerFiled(p));
@@ -3048,10 +3060,13 @@ function buildResultsMarkup(){
     const winnerClass = isWinner ? (landlordMode ? 'landlord' : 'winner') : '';
     const badgeLabel = isWinner ? (landlordMode ? 'LANDLORD' : (tie ? 'SHAREHOLDER' : 'WINNER')) : '';
     const idxForMore = players.indexOf(p);
+    const ordinal = placeOrdinal(place);
 
     cards+=`
       <div class="fr2-card ${winnerClass}">
-        <div class="fr2-place" aria-label="Place ${place}">#${place}</div>
+        <div class="fr2-place" aria-label="${ordinal.label} place">
+          <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
+        </div>
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
