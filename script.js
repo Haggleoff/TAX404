@@ -2981,14 +2981,17 @@ function maybePublishResultsPhase(){
   if(view && view.phase === "results") return;
   TaxSession.publishPhase("results");
 }
-function hmtStampMarkup(label){
+function hmtStampChars(label, offset){
   return [...String(label)].map((ch, i)=>{
-    if(ch === " ") return `<span class="fr2-hmt-ink gap">&nbsp;</span>`;
-    const fade = (0.7 + ((i * 19) % 26) / 100).toFixed(2);
-    const lift = ((i % 4) - 1);
-    const tilt = ((i % 5) - 2) * 1.1;
+    const n = i + offset;
+    const fade = (0.74 + ((n * 23) % 24) / 100).toFixed(2);
+    const lift = ((n % 4) - 1);
+    const tilt = ((n % 5) - 2) * 1.4;
     return `<span class="fr2-hmt-ink" style="opacity:${fade};transform:translateY(${lift}px) rotate(${tilt}deg)">${ch}</span>`;
   }).join("");
+}
+function hmtStampMarkup(percent){
+  return `<span class="fr2-hmt-line">${hmtStampChars("HMT", 0)}</span><span class="fr2-hmt-line rate">${hmtStampChars(percent, 3)}</span>`;
 }
 function placeOrdinal(place){
   const n = Number(place) || 0;
@@ -3076,7 +3079,7 @@ function buildResultsMarkup(){
         <div class="fr2-place" aria-label="${ordinal.label} place">
           <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
         </div>
-        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${hmtStampMarkup(p.hmtPercent + " HMT")}</button>` : ''}
+        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${hmtStampMarkup(p.hmtPercent)}</button>` : ''}
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
