@@ -120,7 +120,7 @@
      - The endgame input card edge is the gold border, with no clipped black shadow around it.
      - Result cards show a large place ribbon in the top left, such as 1st or 2nd.
      - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
-     - HMT shows as a stamp under the place ribbon, and clicking the stamp still shows the HMT description.
+     - HMT shows as a red slanted stamp under the place ribbon, such as 5% HMT, and clicking the stamp still shows the HMT description.
    ========================================================= */
 
 :root {
@@ -1830,48 +1830,47 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .fr2-line .label { color:#e6e6e6; }
 .fr2-line .value { color:#d4af7f; font-weight:700; }
 
+.calculatorBox .fr2-hmt-stamp,
 .fr2-hmt-stamp{
   position:absolute;
-  top:3.42rem;
-  left:.42rem;
-  width:3.2rem;
-  height:3.2rem;
-  padding:0;
-  border:2px solid #c4454c;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #7a1a20 0%, #4e0c10 62%, #3a090c 100%);
-  color:#f3c9c9;
+  top:3.7rem;
+  left:.28rem;
+  width:auto;
+  height:auto;
+  padding:.22rem .48rem .16rem;
+  border:2.5px solid #e23b44;
+  border-radius:3px;
+  background:transparent;
+  color:#e23b44;
   font-family:var(--font-display);
+  font-size:.92rem;
+  letter-spacing:.7px;
   line-height:1;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:.08rem;
-  transform:rotate(-14deg);
-  box-shadow:0 0 0 2px #2a080a, inset 0 0 0 2px #8d2a30, 0 3px 8px #0008;
+  white-space:nowrap;
+  transform:rotate(-18deg);
+  box-shadow:inset 0 0 0 1.5px #e23b44;
+  text-shadow:0 0 1px #e23b4466;
   cursor:pointer;
   z-index:3;
 }
-.fr2-hmt-stamp-label{
-  font-size:.72rem;
-  letter-spacing:.7px;
+.calculatorBox .fr2-hmt-stamp:active,
+.fr2-hmt-stamp:active{
+  background:transparent;
+  color:#e23b44;
+  transform:rotate(-18deg);
 }
-.fr2-hmt-stamp-rate{
-  font-size:.78rem;
-  letter-spacing:.3px;
-}
-.fr2-hmt-stamp.p5{ border-color:#d15a60; color:#ffd6d6; }
-.fr2-hmt-stamp.p10{ border-color:#e06a70; color:#ffe0e0; }
+.fr2-hmt-stamp.p5,
+.fr2-hmt-stamp.p10{ color:#e23b44; border-color:#e23b44; }
 .fr2-hmt-stamp:hover,
 .fr2-hmt-stamp:focus,
-.fr2-hmt-stamp.open{ outline:2px solid #d4af7f; outline-offset:2px; }
+.fr2-hmt-stamp.open{ outline:2px solid #d4af7f; outline-offset:3px; }
 .fr2-hmt-stamp[data-tip]::after {
   content:attr(data-tip);
   position:absolute;
-  left:calc(100% + 8px);
-  top:0;
-  transform:rotate(14deg);
+  left:-.15rem;
+  top:calc(100% + 10px);
+  transform:rotate(18deg);
+  transform-origin:top left;
   background:#141414;
   color:#f2f2f2;
   padding:.45rem .65rem;
@@ -1880,7 +1879,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   letter-spacing:.4px;
   border:1px solid #3d3d3d;
   border-radius:8px;
-  width:190px;
+  width:210px;
+  white-space:normal;
   text-align:left;
   pointer-events:none;
   opacity:0;
