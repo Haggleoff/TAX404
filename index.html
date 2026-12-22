@@ -6,16 +6,23 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Roboto&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=99" />
+    <link rel="stylesheet" href="./style.css?v=100" />
   </head>
   <body>
     <svg class="hmt-stamp-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="hmtStampInk" x="-12%" y="-30%" width="124%" height="160%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="8" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.3" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
-        <feTurbulence type="turbulence" baseFrequency="0.5" numOctaves="2" seed="5" result="grain"/>
-        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0.28" result="holes"/>
-        <feComposite in="displaced" in2="holes" operator="in"/>
+      <filter id="hmtStampInk" x="-12%" y="-24%" width="124%" height="148%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="3" result="edge"/>
+        <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.055 0.09" numOctaves="3" seed="11" result="pressure"/>
+        <feComponentTransfer in="pressure" result="pressureA">
+          <feFuncA type="table" tableValues="0.4 0.62 0.86 1"/>
+        </feComponentTransfer>
+        <feComposite in="rough" in2="pressureA" operator="in" result="pressed"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="5" result="wear"/>
+        <feComponentTransfer in="wear" result="wearA">
+          <feFuncA type="table" tableValues="0.72 0.9 1 1"/>
+        </feComponentTransfer>
+        <feComposite in="pressed" in2="wearA" operator="in"/>
       </filter>
     </svg>
     <!-- Disclaimer -->
@@ -75,6 +82,6 @@
     <div id="quickPadOverlay"></div>
 
     <script src="./session.js?v=39"></script>
-    <script src="./script.js?v=73"></script>
+    <script src="./script.js?v=74"></script>
   </body>
 </html>

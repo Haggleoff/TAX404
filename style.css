@@ -121,6 +121,7 @@
      - Result cards show a large place ribbon in the top left, such as 1st or 2nd.
      - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
      - HMT shows as a large red slanted stamp under the place ribbon, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
+     - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
    ========================================================= */
 
 :root {
@@ -1852,9 +1853,15 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   align-items:center;
   transform:rotate(-16deg);
   box-shadow:none;
-  text-shadow:1px 0 0 #ff6b7255, -1px 1px 0 #c43a4266;
+  text-shadow:none;
   cursor:pointer;
   z-index:3;
+}
+.fr2-hmt-mark{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  filter:url(#hmtStampInk);
 }
 .fr2-hmt-line{
   display:block;
@@ -1863,10 +1870,6 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   font-size:1.48rem;
   letter-spacing:.4px;
   margin-top:.02rem;
-}
-.fr2-hmt-ink{
-  display:inline-block;
-  filter:url(#hmtStampInk);
 }
 .calculatorBox .fr2-hmt-stamp:active,
 .fr2-hmt-stamp:active{

@@ -2981,17 +2981,8 @@ function maybePublishResultsPhase(){
   if(view && view.phase === "results") return;
   TaxSession.publishPhase("results");
 }
-function hmtStampChars(label, offset){
-  return [...String(label)].map((ch, i)=>{
-    const n = i + offset;
-    const fade = (0.74 + ((n * 23) % 24) / 100).toFixed(2);
-    const lift = ((n % 4) - 1);
-    const tilt = ((n % 5) - 2) * 1.4;
-    return `<span class="fr2-hmt-ink" style="opacity:${fade};transform:translateY(${lift}px) rotate(${tilt}deg)">${ch}</span>`;
-  }).join("");
-}
 function hmtStampMarkup(percent){
-  return `<span class="fr2-hmt-line">${hmtStampChars("HMT", 0)}</span><span class="fr2-hmt-line rate">${hmtStampChars(percent, 3)}</span>`;
+  return `<span class="fr2-hmt-mark"><span class="fr2-hmt-line">HMT</span><span class="fr2-hmt-line rate">${percent}</span></span>`;
 }
 function placeOrdinal(place){
   const n = Number(place) || 0;
