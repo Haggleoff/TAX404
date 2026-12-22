@@ -2625,8 +2625,7 @@ function clampCoins(index){
   for(let i=0;i<players.length;i++){
     if(i===index) continue;
     const el=document.getElementById(`coins_${i}`);
-    if(!el) continue;
-    let v=parseInt(el.value,10);
+    let v=el ? parseInt(el.value,10) : (players[i] && players[i].coinEntry != null ? players[i].coinEntry : 0);
     if(isNaN(v)||v<0) v=0;
     sumOthers+=v;
   }
@@ -2650,8 +2649,7 @@ function clampProperties(index){
   for(let i=0;i<players.length;i++){
     if(i===index) continue;
     const el=document.getElementById(`props_${i}`);
-    if(!el) continue;
-    let v=parseInt(el.value,10);
+    let v=el ? parseInt(el.value,10) : (players[i] && players[i].propEntry != null ? players[i].propEntry : 1);
     if(isNaN(v)||v<1) v=1;
     sumOthers+=v;
   }
@@ -2763,8 +2761,9 @@ function refreshCalculateButton(){
 function loadEndgame(){
   if(isShared()) restoreSharedTable();
   if(isShared() && window.TaxSession && TaxSession.view) applySharedEntries(TaxSession.view());
-  if(isShared() && sharedScreen==="endgame" && document.getElementById("coins_0")){
+  if(isShared() && sharedScreen==="endgame" && document.getElementById("coins_" + sheetPlayerIndex())){
     patchEndgameInputs();
+    showEndgameOthers();
     showEndgameSummary();
     startEndgameSync();
     return;
@@ -2775,16 +2774,16 @@ function loadEndgame(){
   clearEndgameClampTimers();
   const cards = players.map((p,i)=>{
     const mine = !isShared() || p.id === TaxSession.playerId;
+    if(!mine) return "";
     const coinVal = p.coinEntry == null ? "" : String(p.coinEntry);
     const propVal = p.propEntry == null ? "" : String(p.propEntry);
     return `
-    <div class="endgame-card${mine && isShared() ? " is-you" : ""}" style="background:#303030;border:2px solid #3a3a3a;border-radius:14px;padding:0.85rem 0.7rem;min-width:240px;">
+    <div class="endgame-card${isShared() ? " is-you" : ""}">
       <div class="final-result-card-inner">
         <div class="final-result-name player-name" style="margin-bottom:0.55rem;">${escapeHtml(p.name)}</div>
-        ${!mine && isShared() ? `<div class="endgame-filed" id="filed_${i}">${p.calculated ? "Filed" : ""}</div>` : ""}
         <div style="display:flex;flex-direction:column;gap:0.6rem;">
-          <input type="text" inputmode="numeric" pattern="[0-9]*" id="coins_${i}" placeholder="${mine ? "Haggleoffs" : "Waiting…"}" aria-label="${escapeHtml(p.name)} Haggleoffs" value="${escapeHtml(coinVal)}"${mine ? "" : " readonly"}>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" id="props_${i}" placeholder="${mine ? "Properties (min 1)" : "Waiting…"}" aria-label="${escapeHtml(p.name)} Properties" value="${escapeHtml(propVal)}"${mine ? "" : " readonly"}>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="coins_${i}" placeholder="Haggleoffs" aria-label="${escapeHtml(p.name)} Haggleoffs" value="${escapeHtml(coinVal)}">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="props_${i}" placeholder="Properties (min 1)" aria-label="${escapeHtml(p.name)} Properties" value="${escapeHtml(propVal)}">
         </div>
       </div>
     </div>`;
@@ -2799,7 +2798,8 @@ function loadEndgame(){
     <div class="calculatorBox">
       <h2 class="lilita" style="margin-top:0;">Endgame</h2>
       <p style="font-size:1rem;margin-top:-0.2rem;">${lead}</p>
-      <div style="display:flex;gap:1rem;overflow-x:auto;padding:0.4rem 0.25rem;">${cards}</div>
+      <div class="endgame-inputs${isShared() ? " solo" : ""}">${cards}</div>
+      <div id="endgameOthers" hidden></div>
       <button type="button" id="calculateTaxesBtn" class="styled-btn" onclick="calculateFinalTaxes()">Calculate Taxes</button>
       <div id="finalSummary" style="display:none;"></div>
     </div>`;
@@ -2832,8 +2832,41 @@ function loadEndgame(){
   });
   syncBrandDock();
   refreshCalculateButton();
+  showEndgameOthers();
   showEndgameSummary();
   startEndgameSync();
+}
+function waitingEntryPills(p){
+  const coins = p && p.coinEntry;
+  const props = p && p.propEntry;
+  if(coins == null && props == null) return "";
+  return `<div class="fr2-pillrow">
+    ${coins == null ? "" : `<span class="fr2-pill">Haggleoffs <span class="num">${coins}</span></span>`}
+    ${props == null ? "" : `<span class="fr2-pill">Properties <span class="num">${props}</span></span>`}
+  </div>`;
+}
+function waitingPlayerCard(p, i){
+  return `
+      <div class="fr2-card waiting" data-wait="${i}">
+        <div class="fr2-name">${escapeHtml(p.name)}</div>
+        <div class="fr2-wait-pills">${waitingEntryPills(p)}</div>
+        <div class="fr2-wait">Waiting to calculate</div>
+      </div>`;
+}
+function showEndgameOthers(){
+  const box = document.getElementById("endgameOthers");
+  if(!box) return;
+  if(!isShared() || localPlayerFiled()){
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  const cards = players.map((p, i)=>{
+    if(!p || p.id === TaxSession.playerId) return "";
+    return waitingPlayerCard(p, i);
+  }).join("");
+  box.hidden = !cards;
+  box.innerHTML = cards ? `<div class="fr2-grid">${cards}</div>` : "";
 }
 function showEndgameSummary(){
   const summary = document.getElementById("finalSummary");
@@ -3033,11 +3066,7 @@ function buildResultsMarkup(){
       </div>`;
   });
   waiting.forEach(p=>{
-    cards+=`
-      <div class="fr2-card waiting">
-        <div class="fr2-name">${escapeHtml(p.name)}</div>
-        <div class="fr2-wait">Waiting to calculate</div>
-      </div>`;
+    cards += waitingPlayerCard(p, players.indexOf(p));
   });
 
   const note = complete
@@ -3783,9 +3812,8 @@ function patchEndgameInputs(){
   players.forEach((p, i)=>{
     endgameFieldNext(document.getElementById("coins_" + i), p.coinEntry == null ? "" : String(p.coinEntry));
     endgameFieldNext(document.getElementById("props_" + i), p.propEntry == null ? "" : String(p.propEntry));
-    const filed = document.getElementById("filed_" + i);
-    if(filed) filed.textContent = p.calculated ? "Filed" : "";
   });
+  showEndgameOthers();
   refreshCalculateButton();
 }
 let endgameSyncTimer = null;

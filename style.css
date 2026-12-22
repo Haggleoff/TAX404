@@ -114,6 +114,8 @@
      - Tax Breaks sits on the left of that row, and Tax Rate sits on the right.
      - The red tax pill on the final player cards says Taxes Owed.
      - After Calculate Taxes, the endgame inputs stay editable so a player can change the numbers and calculate again.
+     - The endgame screen shows inputs only for you, and other players appear as waiting cards with Haggleoffs and Properties pills as they enter them.
+     - Your endgame input card spans the full width of the screen.
    ========================================================= */
 
 :root {
@@ -1707,6 +1709,8 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   box-shadow:none;
 }
 .fr2-card.waiting .fr2-name { color:#c8c8c8; }
+.fr2-card.waiting .fr2-pillrow { margin-top:.55rem; margin-bottom:.2rem; }
+#endgameOthers { margin:.35rem 0 .7rem; }
 .fr2-wait {
   font-family:var(--font-display);
   color:#bdbdbd;
@@ -3133,6 +3137,25 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .player-card.turn-locked .donation-btn,
 .player-card.turn-locked .turn-player-timer { pointer-events:none; }
 .player-card.turn-locked #debtSummaryBar { pointer-events:auto; opacity:1; }
+.endgame-inputs {
+  display:flex;
+  gap:1rem;
+  overflow-x:auto;
+  padding:0.4rem 0.25rem;
+}
+.endgame-card {
+  background:#303030;
+  border:2px solid #3a3a3a;
+  border-radius:14px;
+  padding:0.85rem 0.7rem;
+  min-width:240px;
+  box-sizing:border-box;
+}
+.endgame-inputs.solo .endgame-card {
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+}
 .endgame-card.is-you { border-color:#d4af7f !important; }
 #finalSummary { margin-top:1rem; }
 .endgame-card input[readonly] {
