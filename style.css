@@ -113,6 +113,7 @@
      - Tax Rate and Tax Breaks sit side by side on the result cards.
      - Tax Breaks sits on the left of that row, and Tax Rate sits on the right.
      - The red tax pill on the final player cards says Taxes Owed.
+     - After Calculate Taxes, the endgame inputs stay editable so a player can change the numbers and calculate again.
    ========================================================= */
 
 :root {
@@ -3133,6 +3134,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .player-card.turn-locked .turn-player-timer { pointer-events:none; }
 .player-card.turn-locked #debtSummaryBar { pointer-events:auto; opacity:1; }
 .endgame-card.is-you { border-color:#d4af7f !important; }
+#finalSummary { margin-top:1rem; }
 .endgame-card input[readonly] {
   opacity:.8;
   cursor:default;
