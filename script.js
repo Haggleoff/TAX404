@@ -2981,6 +2981,15 @@ function maybePublishResultsPhase(){
   if(view && view.phase === "results") return;
   TaxSession.publishPhase("results");
 }
+function hmtStampMarkup(label){
+  return [...String(label)].map((ch, i)=>{
+    if(ch === " ") return `<span class="fr2-hmt-ink gap">&nbsp;</span>`;
+    const fade = (0.7 + ((i * 19) % 26) / 100).toFixed(2);
+    const lift = ((i % 4) - 1);
+    const tilt = ((i % 5) - 2) * 1.1;
+    return `<span class="fr2-hmt-ink" style="opacity:${fade};transform:translateY(${lift}px) rotate(${tilt}deg)">${ch}</span>`;
+  }).join("");
+}
 function placeOrdinal(place){
   const n = Number(place) || 0;
   const mod100 = n % 100;
@@ -3067,7 +3076,7 @@ function buildResultsMarkup(){
         <div class="fr2-place" aria-label="${ordinal.label} place">
           <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
         </div>
-        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${p.hmtPercent} HMT</button>` : ''}
+        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${hmtStampMarkup(p.hmtPercent + " HMT")}</button>` : ''}
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
