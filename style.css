@@ -122,7 +122,7 @@
      - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
      - HMT shows as a large red slanted stamp on the top right of the player card, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
      - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
-     - The HMT stamp sits in from the player card edge, and the player name sits closer to the top of the card.
+     - The HMT stamp sits in from the player card edges, and the player name sits closer to the top of the card.
      - Result cards and More Info call the asset percentage Market Share.
    ========================================================= */
 
@@ -1835,7 +1835,7 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .calculatorBox .fr2-hmt-stamp,
 .fr2-hmt-stamp{
   position:absolute;
-  top:.78rem;
+  top:1.35rem;
   right:1.05rem;
   left:auto;
   width:auto;
