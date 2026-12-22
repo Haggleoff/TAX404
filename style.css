@@ -1096,6 +1096,13 @@ button.sheet-debt.is-rec:active { background:#247a42; }
   border-color:var(--color-accent);
 }
 .info-icon:focus-visible { box-shadow:0 0 0 2px #000, 0 0 0 4px #d4af7f55; }
+#normalCardsInfo .tb-tooltip {
+  width:min(240px, calc(100vw - 2.4rem));
+  padding:.7rem .85rem;
+  font-size:1rem;
+  line-height:1.35;
+  letter-spacing:.3px;
+}
 
 /* Debt Summary Bar base */
 .debt-summary-bar {
@@ -1894,13 +1901,13 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   transform-origin:top right;
   background:#141414;
   color:#f2f2f2;
-  padding:.45rem .65rem;
-  font-size:.64rem;
-  line-height:1.25;
-  letter-spacing:.4px;
+  padding:.6rem .75rem;
+  font-size:1rem;
+  line-height:1.35;
+  letter-spacing:.3px;
   border:1px solid #3d3d3d;
   border-radius:8px;
-  width:210px;
+  width:min(280px, calc(100vw - 2.4rem));
   white-space:normal;
   text-align:left;
   pointer-events:none;
