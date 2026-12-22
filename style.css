@@ -110,6 +110,7 @@
      - Each player can calculate taxes on their own, and filed result cards update for everyone as the rest of the table files.
      - The Filed and Leave bar stays off the results and thank-you screens.
      - Final result cards say Haggleoffs, Properties, Tax Rate, and Tax Breaks, and show Tax in a red pill and Net Income in a green pill.
+     - Tax Rate and Tax Breaks sit side by side on the result cards.
    ========================================================= */
 
 :root {

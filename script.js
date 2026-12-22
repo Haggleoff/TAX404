@@ -2977,9 +2977,9 @@ function buildResultsMarkup(){
         <div class="fr2-pillrow">
           <span class="fr2-pill">Haggleoffs <span class="num">${p.coins}</span></span>
           <span class="fr2-pill">Properties <span class="num">${p.properties}</span></span>
-          <span class="fr2-pill">Tax Rate <span class="num">${eff}%</span></span>
         </div>
         <div class="fr2-pillrow">
+          <span class="fr2-pill">Tax Rate <span class="num">${eff}%</span></span>
           <span class="fr2-pill deductions">Tax Breaks <span class="num">${breaks}</span></span>
         </div>
         <div class="fr2-bar"><div class="fill${tie?' tie':''}" style="width:${barPct}%"></div></div>
