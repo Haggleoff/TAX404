@@ -237,6 +237,7 @@ function publishLocalPlayer(){
     tookCharity: onTurn ? !!tookCharityThisTurn : !!p.tookCharity,
     coins: p.coinEntry == null ? null : p.coinEntry,
     properties: p.propEntry == null ? null : p.propEntry,
+    calculated: !!p.calculated,
     left: false
   });
 }
@@ -2690,6 +2691,7 @@ function rememberEndgameEntry(i){
     p.propEntry = propsEl.value.trim()==='' ? null : parseInt(propsEl.value, 10);
   }
   schedulePlayerPublish();
+  refreshCalculateButton();
 }
 
 function resolvePlayerIndex(p){
@@ -2711,9 +2713,35 @@ function restoreSharedTable(view){
   if(mode) mode.style.display = "none";
   if(setup) setup.style.display = "none";
 }
+function playerFiled(p){
+  if(!p || p.coinEntry == null || p.propEntry == null) return false;
+  if(p.calculated) return true;
+  return !!(isShared() && sharedPhase === "results");
+}
+function localPlayerFiled(){
+  if(!isShared()) return false;
+  const p = players.find(x => x && x.id === TaxSession.playerId);
+  return playerFiled(p);
+}
+function allPlayersFiled(){
+  return players.length > 0 && players.every(playerFiled);
+}
+function refreshCalculateButton(){
+  const btn = document.getElementById("calculateTaxesBtn");
+  if(!btn || !isShared()) return;
+  const i = sheetPlayerIndex();
+  const coinsEl = document.getElementById("coins_" + i);
+  const propsEl = document.getElementById("props_" + i);
+  const ready = !!(coinsEl && propsEl && /^\d+$/.test(coinsEl.value.trim()) && /^\d+$/.test(propsEl.value.trim()));
+  btn.disabled = !ready;
+}
 function loadEndgame(){
   if(isShared()) restoreSharedTable();
   if(isShared() && window.TaxSession && TaxSession.view) applySharedEntries(TaxSession.view());
+  if(isShared() && localPlayerFiled()){
+    renderFinalResults();
+    return;
+  }
   if(isShared() && sharedScreen==="endgame" && document.getElementById("coins_0")){
     patchEndgameInputs();
     startEndgameSync();
@@ -2731,6 +2759,7 @@ function loadEndgame(){
     <div class="endgame-card${mine && isShared() ? " is-you" : ""}" style="background:#303030;border:2px solid #3a3a3a;border-radius:14px;padding:0.85rem 0.7rem;min-width:240px;">
       <div class="final-result-card-inner">
         <div class="final-result-name player-name" style="margin-bottom:0.55rem;">${escapeHtml(p.name)}</div>
+        ${!mine && isShared() ? `<div class="endgame-filed" id="filed_${i}">${p.calculated ? "Filed" : ""}</div>` : ""}
         <div style="display:flex;flex-direction:column;gap:0.6rem;">
           <input type="text" inputmode="numeric" pattern="[0-9]*" id="coins_${i}" placeholder="${mine ? "Haggleoffs" : "Waiting…"}" aria-label="${escapeHtml(p.name)} Haggleoffs" value="${escapeHtml(coinVal)}"${mine ? "" : " readonly"}>
           <input type="text" inputmode="numeric" pattern="[0-9]*" id="props_${i}" placeholder="${mine ? "Properties (min 1)" : "Waiting…"}" aria-label="${escapeHtml(p.name)} Properties" value="${escapeHtml(propVal)}"${mine ? "" : " readonly"}>
@@ -2740,7 +2769,7 @@ function loadEndgame(){
   }).join('');
 
   const lead = isShared()
-    ? "Enter your Haggleoffs and Properties. Everyone else's numbers show up as they type."
+    ? "Enter your Haggleoffs and Properties, then calculate. You can see results for everyone who has already calculated."
     : "Enter each player’s Haggleoffs and Properties.";
 
   document.getElementById('mainGameContainer').innerHTML=`
@@ -2749,7 +2778,7 @@ function loadEndgame(){
       <h2 class="lilita" style="margin-top:0;">Endgame</h2>
       <p style="font-size:1rem;margin-top:-0.2rem;">${lead}</p>
       <div style="display:flex;gap:1rem;overflow-x:auto;padding:0.4rem 0.25rem;">${cards}</div>
-      <button type="button" class="styled-btn" onclick="calculateFinalTaxes()">Calculate Taxes</button>
+      <button type="button" id="calculateTaxesBtn" class="styled-btn" onclick="calculateFinalTaxes()">Calculate Taxes</button>
       <div id="finalSummary" style="display:none;"></div>
     </div>`;
   bindSessionBar();
@@ -2780,6 +2809,7 @@ function loadEndgame(){
     }
   });
   syncBrandDock();
+  refreshCalculateButton();
   startEndgameSync();
 }
 
@@ -2804,8 +2834,241 @@ function getAuditRiskLevel(p){
 }
 
 /* ---------- Final Results + Detail Sheet ---------- */
+function computePlayerTax(pl, coins, propsRaw){
+  const props = Math.max(1, propsRaw);
+  pl.coins=coins; pl.properties=props;
+  pl.coinEntry=coins; pl.propEntry=props;
+
+  const bracketTax=coins<=6?0: coins<=14?3: coins<=24?5: coins<=39?8:10;
+  const propertyTax=coins>6? pl.properties*(pl.properties>=4?2:1):0;
+  const gross=bracketTax+propertyTax;
+  const cap=Math.floor(coins*0.54);
+  const capped=Math.min(gross,cap);
+
+  const breaks=(pl.streaks||0)+(pl.powerCards||0);
+  const taxBaseBeforeHMT = Math.max(0,capped - breaks);
+  let taxBase = taxBaseBeforeHMT;
+
+  pl.hmtApplied=false;
+  pl.hmtPercent='';
+  pl.hmtExplanation='';
+
+  if(taxBase===0){
+    if(coins>=40){
+      taxBase=Math.floor(coins*0.10);
+      pl.hmtApplied=true; pl.hmtPercent='10%';
+      pl.hmtExplanation='Deductions reduced capped tax to zero; income ≥ 40 triggers 10% HMT.';
+    } else if(coins>=30){
+      taxBase=Math.floor(coins*0.05);
+      pl.hmtApplied=true; pl.hmtPercent='5%';
+      pl.hmtExplanation='Deductions reduced capped tax to zero; income 30–39 triggers 5% HMT.';
+    }
+  }
+
+  pl.tax=Math.min(taxBase, coins);
+
+  pl.bracketTax = bracketTax;
+  pl.propertyTax = propertyTax;
+  pl.grossTax = gross;
+  pl.taxCeiling = cap;
+  pl.cappedTax = capped;
+  pl.breaks = breaks;
+  pl.baseBeforeHMT = taxBaseBeforeHMT;
+  pl.taxAvoidedCeiling = Math.max(0, gross - capped);
+  pl.taxAvoidedDeductions = Math.max(0, capped - taxBaseBeforeHMT);
+  pl.finalEffectiveRate = coins? (pl.tax/coins)*100 : 0;
+  pl.preDeductionEffectiveRate = coins? (capped/coins)*100 : 0;
+}
+function knownEntryTotals(){
+  let coins = 0;
+  let props = 0;
+  players.forEach(p=>{
+    if(!p) return;
+    if(p.coinEntry != null) coins += p.coinEntry;
+    if(p.propEntry != null) props += Math.max(1, p.propEntry);
+  });
+  return { coins, props };
+}
+function entriesWithinCaps(){
+  const totals = knownEntryTotals();
+  if(totals.coins > MAX_TOTAL_COINS){
+    customPopup(`Total Haggleoffs cannot exceed ${MAX_TOTAL_COINS}.`);
+    return false;
+  }
+  const propCap = getPropertyCap();
+  if(totals.props > propCap){
+    customPopup(`Total Properties cannot exceed ${propCap} (Property Stack + Players).`);
+    return false;
+  }
+  return true;
+}
+function maybePublishResultsPhase(){
+  if(!isShared() || applyingRemote || !allPlayersFiled()) return;
+  const view = TaxSession.view();
+  if(view && view.phase === "results") return;
+  TaxSession.publishPhase("results");
+}
+function buildResultsMarkup(){
+  const filed = players.filter(playerFiled);
+  const waiting = players.filter(p => p && !playerFiled(p));
+  const complete = waiting.length === 0 && filed.length === players.length && players.length > 0;
+
+  filed.forEach(pl => computePlayerTax(pl, pl.coinEntry, pl.propEntry));
+
+  let winners = [];
+  let landlordMode = false;
+  if(complete){
+    const nets=filed.map(p=>p.coins-p.tax);
+    const maxNet=Math.max(...nets);
+    const primaryCandidates = filed.filter(p => (p.coins - p.tax) === maxNet);
+    const propTieBreakUsed = primaryCandidates.length > 1;
+    if(primaryCandidates.length > 1){
+      const maxPropsAmong = Math.max(...primaryCandidates.map(p=>p.properties));
+      winners = primaryCandidates.filter(p=>p.properties === maxPropsAmong);
+    } else {
+      winners = primaryCandidates;
+    }
+    landlordMode = propTieBreakUsed && winners.length === 1;
+  }
+
+  totalAssetsForResults=filed.reduce((s,p)=>s+p.coins+p.properties,0)||1;
+  filed.forEach(p=>{
+    p.netSharePercent = ((p.coins+p.properties)/totalAssetsForResults)*100;
+  });
+
+  const sorted=[...filed].sort((a,b)=>{
+    const netDiff = (b.coins - b.tax) - (a.coins - a.tax);
+    if(netDiff!==0) return netDiff;
+    const propDiff = b.properties - a.properties;
+    if(propDiff!==0) return propDiff;
+    return 0;
+  });
+
+  let ribbon;
+  if(!complete){
+    ribbon = `<div class="fr2-ribbon waiting"><span>${filed.length} of ${players.length} filed</span></div>`;
+  } else if(winners.length===1){
+    ribbon = landlordMode
+      ? `<div class="fr2-ribbon landlord"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Landlord</span></div>`
+      : `<div class="fr2-ribbon"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Wins!</span></div>`;
+  } else {
+    ribbon = `<div class="fr2-ribbon co"><span class="emoji">🏆</span><span>${winners.map(w=>escapeHtml(w.name)).join(', ')} Shareholders</span></div>`;
+  }
+
+  let cards='';
+  sorted.forEach((p)=>{
+    const net=p.coins-p.tax;
+    const eff=p.coins?Math.round((p.tax/p.coins)*100):0;
+    const breaks=(p.streaks||0)+(p.powerCards||0);
+    const share=p.netSharePercent;
+    const barPct=Math.min(100,share);
+    const isWinner = complete && winners.some(w => w === p || (w && p && w.name === p.name));
+    const tie = winners.length > 1;
+    const msg=getTaxBracketMessage(p.coins,p.properties);
+
+    const winnerClass = isWinner ? (landlordMode ? 'landlord' : 'winner') : '';
+    const badgeLabel = isWinner ? (landlordMode ? 'LANDLORD' : (tie ? 'SHAREHOLDER' : 'WINNER')) : '';
+    const idxForMore = players.indexOf(p);
+
+    cards+=`
+      <div class="fr2-card ${winnerClass}">
+        ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
+        <div class="fr2-name">${escapeHtml(p.name)}</div>
+        <div class="fr2-pillrow">
+          <span class="fr2-pill">Income <span class="num">${p.coins}</span></span>
+          <span class="fr2-pill">Props <span class="num">${p.properties}</span></span>
+          <span class="fr2-pill">Rate <span class="num">${eff}%</span></span>
+        </div>
+        <div class="fr2-pillrow">
+          <span class="fr2-pill deductions">Deductions <span class="num">${breaks}</span></span>
+        </div>
+        <div class="fr2-bar"><div class="fill${tie?' tie':''}" style="width:${barPct}%"></div></div>
+        <div class="fr2-lines">
+          <div class="fr2-line fr2-tax-line">
+            <span class="label">Tax:</span>
+            <span class="value">${p.tax}</span>
+            ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
+          </div>
+          <div class="fr2-line"><span class="label">Net Income:</span> <span class="value">${net}</span></div>
+          <div class="fr2-line"><span class="label">Audit Risk:</span> <span class="value">${getAuditRiskLevel(p)}</span></div>
+        </div>
+        <div class="fr2-quote">${msg}</div>
+        <div class="fr2-netshare">Net Share: ${Math.round(barPct)}%</div>
+        <a href="#" class="fr2-more" onclick="showTaxBreakdown(${idxForMore}); return false;">More Info</a>
+      </div>`;
+  });
+  waiting.forEach(p=>{
+    cards+=`
+      <div class="fr2-card waiting">
+        <div class="fr2-name">${escapeHtml(p.name)}</div>
+        <div class="fr2-wait">Waiting to calculate</div>
+      </div>`;
+  });
+
+  const note = complete
+    ? ""
+    : `<p class="fr2-wait-note">Cards fill in for everyone as each player calculates taxes.</p>`;
+  const exit = complete
+    ? `<button type="button" onclick="exitToSetup()" class="styled-btn" style="max-width:220px;margin:.65rem auto 0;display:block;">EXIT</button>`
+    : "";
+
+  return `
+    <div class="fr2-wrapper">
+      ${ribbon}
+      ${note}
+      <div class="fr2-grid">${cards}</div>
+      ${exit}
+    </div>`;
+}
+let resultsMarkupShown = "";
+function renderFinalResults(){
+  if(isShared()) restoreSharedTable();
+  if(timerInterval) clearInterval(timerInterval);
+  timerRunningState=false;
+  clearEndgameClampTimers();
+  const markup = buildResultsMarkup();
+  const main=document.getElementById('mainGameContainer');
+  if(!main) return;
+  const alreadyShowing = sharedScreen === "results" && resultsMarkupShown === markup && main.querySelector(".fr2-wrapper");
+  sharedScreen = "results";
+  if(!alreadyShowing){
+    resultsMarkupShown = markup;
+    main.innerHTML=`
+    ${sessionBarHtml()}
+    <div class="calculatorBox">
+      <h2 class="lilita" style="margin-top:0;">Final Results</h2>
+      <div id="finalSummary">${markup}</div>
+    </div>`;
+    bindSessionBar();
+    syncBrandDock();
+  }
+  startEndgameSync();
+  maybePublishResultsPhase();
+}
 function calculateFinalTaxes(){
+  if(isShared()){
+    if(applyingRemote){
+      renderFinalResults();
+      return;
+    }
+    const i = sheetPlayerIndex();
+    clampCoins(i);
+    clampProperties(i);
+    rememberEndgameEntry(i);
+    const p = players[i];
+    if(!p || p.coinEntry == null || p.propEntry == null){
+      customPopup("Enter your Haggleoffs and Properties.");
+      return;
+    }
+    if(!entriesWithinCaps()) return;
+    p.calculated = true;
+    publishLocalPlayer();
+    renderFinalResults();
+    return;
+  }
+
   const summary=document.getElementById('finalSummary');
+  if(!summary) return;
   summary.style.display='none'; summary.innerHTML='';
 
   for(let i=0;i<players.length;i++){
@@ -2841,143 +3104,12 @@ function calculateFinalTaxes(){
   players.forEach((pl,i)=>{
     const coins=+document.getElementById(`coins_${i}`).value.trim();
     const propsRaw=+document.getElementById(`props_${i}`).value.trim();
-    const props = Math.max(1, propsRaw);
-    pl.coins=coins; pl.properties=props;
-    pl.coinEntry=coins; pl.propEntry=props;
-
-    const bracketTax=coins<=6?0: coins<=14?3: coins<=24?5: coins<=39?8:10;
-    const propertyTax=coins>6? pl.properties*(pl.properties>=4?2:1):0;
-    const gross=bracketTax+propertyTax;
-    const cap=Math.floor(coins*0.54);
-    const capped=Math.min(gross,cap);
-
-    const breaks=(pl.streaks||0)+(pl.powerCards||0);
-    const taxBaseBeforeHMT = Math.max(0,capped - breaks);
-    let taxBase = taxBaseBeforeHMT;
-
-    pl.hmtApplied=false;
-    pl.hmtPercent='';
-    pl.hmtExplanation='';
-
-    if(taxBase===0){
-      if(coins>=40){
-        taxBase=Math.floor(coins*0.10);
-        pl.hmtApplied=true; pl.hmtPercent='10%';
-        pl.hmtExplanation='Deductions reduced capped tax to zero; income ≥ 40 triggers 10% HMT.';
-      } else if(coins>=30){
-        taxBase=Math.floor(coins*0.05);
-        pl.hmtApplied=true; pl.hmtPercent='5%';
-        pl.hmtExplanation='Deductions reduced capped tax to zero; income 30–39 triggers 5% HMT.';
-      }
-    }
-
-    pl.tax=Math.min(taxBase, coins);
-
-    pl.bracketTax = bracketTax;
-    pl.propertyTax = propertyTax;
-    pl.grossTax = gross;
-    pl.taxCeiling = cap;
-    pl.cappedTax = capped;
-    pl.breaks = breaks;
-    pl.baseBeforeHMT = taxBaseBeforeHMT;
-    pl.taxAvoidedCeiling = Math.max(0, gross - capped);
-    pl.taxAvoidedDeductions = Math.max(0, capped - taxBaseBeforeHMT);
-    pl.finalEffectiveRate = coins? (pl.tax/coins)*100 : 0;
-    pl.preDeductionEffectiveRate = coins? (capped/coins)*100 : 0;
-  });
-
-  const nets=players.map(p=>p.coins-p.tax);
-  const maxNet=Math.max(...nets);
-
-  const primaryCandidates = players.filter(p => (p.coins - p.tax) === maxNet);
-  const propTieBreakUsed = primaryCandidates.length > 1;
-  let winners;
-  if(primaryCandidates.length > 1){
-    const maxPropsAmong = Math.max(...primaryCandidates.map(p=>p.properties));
-    const propFiltered = primaryCandidates.filter(p=>p.properties === maxPropsAmong);
-    winners = propFiltered;
-  } else {
-    winners = primaryCandidates;
-  }
-
-  const landlordMode = propTieBreakUsed && winners.length === 1;
-
-  totalAssetsForResults=players.reduce((s,p)=>s+p.coins+p.properties,0)||1;
-  players.forEach(p=>{
-    p.netSharePercent = ((p.coins+p.properties)/totalAssetsForResults)*100;
-  });
-
-  const sorted=[...players].sort((a,b)=>{
-    const netDiff = (b.coins - b.tax) - (a.coins - a.tax);
-    if(netDiff!==0) return netDiff;
-    const propDiff = b.properties - a.properties;
-    if(propDiff!==0) return propDiff;
-    return 0;
-  });
-
-  const ribbon = winners.length===1
-    ? (landlordMode
-        ? `<div class="fr2-ribbon landlord"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Landlord</span></div>`
-        : `<div class="fr2-ribbon"><span class="emoji">🏆</span><span>${escapeHtml(winners[0].name)} Wins!</span></div>`)
-    : `<div class="fr2-ribbon co"><span class="emoji">🏆</span><span>${winners.map(w=>escapeHtml(w.name)).join(', ')} Shareholders</span></div>`;
-
-  let cards='';
-  sorted.forEach((p)=>{
-    const net=p.coins-p.tax;
-    const eff=p.coins?Math.round((p.tax/p.coins)*100):0;
-    const breaks=(p.streaks||0)+(p.powerCards||0);
-    const share=p.netSharePercent;
-    const barPct=Math.min(100,share);
-    const isWinner = winners.some(w => w === p || (w && p && w.name === p.name));
-    const tie = winners.length > 1;
-    const msg=getTaxBracketMessage(p.coins,p.properties);
-
-    const winnerClass = isWinner ? (landlordMode ? 'landlord' : 'winner') : '';
-    const badgeLabel = isWinner ? (landlordMode ? 'LANDLORD' : (tie ? 'SHAREHOLDER' : 'WINNER')) : '';
-    const idxForMore = players.indexOf(p);
-
-    cards+=`
-      <div class="fr2-card ${winnerClass}">
-        ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
-        <div class="fr2-name">${escapeHtml(p.name)}</div>
-        <div class="fr2-pillrow">
-          <span class="fr2-pill">Income <span class="num">${p.coins}</span></span>
-          <span class="fr2-pill">Props <span class="num">${p.properties}</span></span>
-          <span class="fr2-pill">Rate <span class="num">${eff}%</span></span>
-        </div>
-        <div class="fr2-pillrow">
-          <span class="fr2-pill deductions">Deductions <span class="num">${breaks}</span></span>
-        </div>
-        <div class="fr2-bar"><div class="fill${tie?' tie':''}" style="width:${barPct}%"></div></div>
-        <div class="fr2-lines">
-          <div class="fr2-line fr2-tax-line">
-            <span class="label">Tax:</span>
-            <span class="value">${p.tax}</span>
-            ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
-          </div>
-          <div class="fr2-line"><span class="label">Net Income:</span> <span class="value">${net}</span></div>
-          <div class="fr2-line"><span class="label">Audit Risk:</span> <span class="value">${getAuditRiskLevel(p)}</span></div>
-        </div>
-        <div class="fr2-quote">${msg}</div>
-        <div class="fr2-netshare">Net Share: ${Math.round(barPct)}%</div>
-        <a href="#" class="fr2-more" onclick="showTaxBreakdown(${idxForMore}); return false;">More Info</a>
-      </div>`;
+    pl.calculated = true;
+    computePlayerTax(pl, coins, propsRaw);
   });
 
   summary.style.display='block';
-  summary.innerHTML=`
-    <div class="fr2-wrapper">
-      ${ribbon}
-      <div class="fr2-grid">${cards}</div>
-      <button type="button" onclick="exitToSetup()" class="styled-btn" style="max-width:220px;margin:.65rem auto 0;display:block;">EXIT</button>
-    </div>`;
-  if(isShared()){
-    sharedScreen = "results";
-    if(!applyingRemote){
-      publishLocalPlayer();
-      TaxSession.publishPhase("results");
-    }
-  }
+  summary.innerHTML=buildResultsMarkup();
   syncBrandDock();
 }
 
@@ -3541,7 +3673,8 @@ function docToPlayer(d){
     properties: 0,
     tax: 0,
     coinEntry: d.coins == null ? null : d.coins,
-    propEntry: d.properties == null ? null : d.properties
+    propEntry: d.properties == null ? null : d.properties,
+    calculated: !!d.calculated
   };
 }
 function emptyDebtMatrix(n){
@@ -3593,6 +3726,7 @@ function applySharedEntries(view){
     if(doc.id === TaxSession.playerId && playerPublishTimer) return;
     p.coinEntry = doc.coins == null ? null : doc.coins;
     p.propEntry = doc.properties == null ? null : doc.properties;
+    p.calculated = !!doc.calculated;
   });
 }
 function endgameFieldNext(current, next){
@@ -3604,17 +3738,20 @@ function patchEndgameInputs(){
   players.forEach((p, i)=>{
     endgameFieldNext(document.getElementById("coins_" + i), p.coinEntry == null ? "" : String(p.coinEntry));
     endgameFieldNext(document.getElementById("props_" + i), p.propEntry == null ? "" : String(p.propEntry));
+    const filed = document.getElementById("filed_" + i);
+    if(filed) filed.textContent = p.calculated ? "Filed" : "";
   });
+  refreshCalculateButton();
 }
 let endgameSyncTimer = null;
 function stopEndgameSync(){
   if(endgameSyncTimer){ clearInterval(endgameSyncTimer); endgameSyncTimer = null; }
 }
 function startEndgameSync(){
-  stopEndgameSync();
   if(!isShared()) return;
+  if(endgameSyncTimer) return;
   const announce = ()=>{
-    if(sharedScreen !== "endgame"){ stopEndgameSync(); return; }
+    if(sharedScreen !== "endgame" && sharedScreen !== "results"){ stopEndgameSync(); return; }
     if(playerPublishTimer) return;
     if(window.TaxSession && TaxSession.announcePlayer) TaxSession.announcePlayer();
   };
@@ -3635,6 +3772,9 @@ function patchPlayers(view){
     if(!filingLocally){
       p.coinEntry = doc.coins == null ? null : doc.coins;
       p.propEntry = doc.properties == null ? null : doc.properties;
+      p.calculated = !!doc.calculated;
+    } else if(doc.calculated){
+      p.calculated = true;
     }
     if(doc.name) p.name = doc.name;
     if(doc.id === TaxSession.playerId) return;
@@ -3652,6 +3792,7 @@ function patchPlayers(view){
     }
   });
   if(sharedScreen === "endgame") patchEndgameInputs();
+  if(sharedScreen === "results") renderFinalResults();
   if(sharedScreen === "play") refreshOverviewOnly();
 }
 function applySharedDebts(view){
@@ -4266,12 +4407,9 @@ function handleSharedPhase(view){
   }
   if(phase === "results"){
     closeModalSurfaces();
-    if(sharedScreen === "results") return;
     applySharedEntries(view);
-    if(sharedScreen !== "endgame") loadEndgame();
-    else patchEndgameInputs();
     applyingRemote = true;
-    try { calculateFinalTaxes(); }
+    try { renderFinalResults(); }
     finally { applyingRemote = false; }
   }
 }
@@ -4348,7 +4486,7 @@ function onSharedUpdate(reason, view){
     else paintEndgameButton(view);
     return;
   }
-  if(view.phase === "endgame" && (reason === "player" || reason === "snapshot")) patchPlayers(view);
+  if((view.phase === "endgame" || view.phase === "results") && (reason === "player" || reason === "snapshot")) patchPlayers(view);
 }
 function refreshRejoinButton(){
   const btn = document.getElementById("sharedRejoinBtn");

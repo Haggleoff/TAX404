@@ -861,6 +861,7 @@
           p.tookCharity = false;
           p.coins = null;
           p.properties = null;
+          p.calculated = false;
         });
         state.endgame = null;
         state.filing = null;
@@ -976,7 +977,8 @@
         powerDonated: 0,
         tookCharity: false,
         coins: null,
-        properties: null
+        properties: null,
+        calculated: false
       };
     }
 
@@ -1260,6 +1262,7 @@
       p.tookCharity = false;
       p.coins = null;
       p.properties = null;
+      p.calculated = false;
       if (bump) p.rev = (p.rev || 0) + 1;
     }
 
