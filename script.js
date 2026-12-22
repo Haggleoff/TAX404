@@ -2975,21 +2975,20 @@ function buildResultsMarkup(){
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
-          <span class="fr2-pill">Income <span class="num">${p.coins}</span></span>
-          <span class="fr2-pill">Props <span class="num">${p.properties}</span></span>
-          <span class="fr2-pill">Rate <span class="num">${eff}%</span></span>
+          <span class="fr2-pill">Haggleoffs <span class="num">${p.coins}</span></span>
+          <span class="fr2-pill">Properties <span class="num">${p.properties}</span></span>
         </div>
         <div class="fr2-pillrow">
-          <span class="fr2-pill deductions">Deductions <span class="num">${breaks}</span></span>
+          <span class="fr2-pill">Tax Rate <span class="num">${eff}%</span></span>
+          <span class="fr2-pill deductions">Tax Breaks <span class="num">${breaks}</span></span>
         </div>
         <div class="fr2-bar"><div class="fill${tie?' tie':''}" style="width:${barPct}%"></div></div>
+        <div class="fr2-pillrow">
+          <span class="fr2-pill tax">Tax <span class="num">${p.tax}</span></span>
+          <span class="fr2-pill net">Net Income <span class="num">${net}</span></span>
+          ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
+        </div>
         <div class="fr2-lines">
-          <div class="fr2-line fr2-tax-line">
-            <span class="label">Tax:</span>
-            <span class="value">${p.tax}</span>
-            ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
-          </div>
-          <div class="fr2-line"><span class="label">Net Income:</span> <span class="value">${net}</span></div>
           <div class="fr2-line"><span class="label">Audit Risk:</span> <span class="value">${getAuditRiskLevel(p)}</span></div>
         </div>
         <div class="fr2-quote">${msg}</div>
