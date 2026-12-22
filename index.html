@@ -6,9 +6,25 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Roboto&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=81" />
+    <link rel="stylesheet" href="./style.css?v=104" />
   </head>
   <body>
+    <svg class="hmt-stamp-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="hmtStampInk" x="-12%" y="-24%" width="124%" height="148%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="3" result="edge"/>
+        <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.055 0.09" numOctaves="3" seed="11" result="pressure"/>
+        <feComponentTransfer in="pressure" result="pressureA">
+          <feFuncA type="table" tableValues="0.4 0.62 0.86 1"/>
+        </feComponentTransfer>
+        <feComposite in="rough" in2="pressureA" operator="in" result="pressed"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="5" result="wear"/>
+        <feComponentTransfer in="wear" result="wearA">
+          <feFuncA type="table" tableValues="0.72 0.9 1 1"/>
+        </feComponentTransfer>
+        <feComposite in="pressed" in2="wearA" operator="in"/>
+      </filter>
+    </svg>
     <!-- Disclaimer -->
     <div id="disclaimerOverlay" class="dimOverlay" style="display:flex;">
       <div class="popupBox">
@@ -66,6 +82,6 @@
     <div id="quickPadOverlay"></div>
 
     <script src="./session.js?v=39"></script>
-    <script src="./script.js?v=62"></script>
+    <script src="./script.js?v=76"></script>
   </body>
 </html>

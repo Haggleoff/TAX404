@@ -118,6 +118,12 @@
      - Your endgame input card spans the full width of the screen.
      - The endgame input card uses labeled Haggleoffs and Properties fields, and Calculate Taxes sits right below the card.
      - The endgame input card edge is the gold border, with no clipped black shadow around it.
+     - Result cards show a large place ribbon in the top left, such as 1st or 2nd.
+     - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
+     - HMT shows as a large red slanted stamp on the top right of the player card, with HMT above the percentage and uneven ink, and clicking the stamp still shows the HMT description.
+     - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
+     - The HMT stamp sits in from the player card edges, and the player name sits closer to the top of the card.
+     - Result cards and More Info call the asset percentage Market Share.
    ========================================================= */
 
 :root {
@@ -1720,6 +1726,39 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   letter-spacing:.3px;
 }
 
+.fr2-card:has(.fr2-place) { padding-top:2.15rem; }
+.fr2-place {
+  position:absolute;
+  top:0;
+  left:.72rem;
+  min-width:2.7rem;
+  padding:.38rem .42rem .78rem;
+  background:linear-gradient(180deg,#e8d0a4 0%,#d4af7f 58%,#b38954 100%);
+  color:#232323;
+  font-family:var(--font-display);
+  line-height:1;
+  text-align:center;
+  pointer-events:none;
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow:0 6px 14px #0008;
+  filter:drop-shadow(0 2px 0 #0006);
+}
+.fr2-place-num {
+  font-size:1.85rem;
+  letter-spacing:.2px;
+}
+.fr2-place-suffix {
+  font-size:.78rem;
+  letter-spacing:.2px;
+  vertical-align:super;
+  line-height:0;
+  margin-left:.04rem;
+}
+.fr2-card.winner .fr2-place,
+.fr2-card.shareholder .fr2-place,
+.fr2-card.landlord .fr2-place {
+  background:linear-gradient(180deg,#f3ddb4 0%,#e0bc86 58%,#c49a5c 100%);
+}
 .fr2-badge {
   background:#2a2520; color:#ead6b7;
   border:2px solid #c9a36e;
@@ -1793,29 +1832,66 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
 .fr2-line .label { color:#e6e6e6; }
 .fr2-line .value { color:#d4af7f; font-weight:700; }
 
-.fr2-hmt-pill{
-  background:#4e0c10;
-  color:#f8e9e9;
+.calculatorBox .fr2-hmt-stamp,
+.fr2-hmt-stamp{
+  position:absolute;
+  top:1.35rem;
+  right:1.05rem;
+  left:auto;
+  width:auto;
+  height:auto;
+  padding:0;
+  border:none;
+  border-radius:0;
+  background:transparent;
+  color:#ff6b72;
   font-family:var(--font-display);
-  font-size:.78rem;
-  letter-spacing:.55px;
-  padding:.30rem .7rem .28rem;
-  border-radius:12px;
-  line-height:1;
-  box-shadow:0 2px 6px #000a, inset 0 0 0 2px #7d1b22;
-  position:relative;
-  top:-1px;
-  cursor:help;
+  font-size:1.7rem;
+  letter-spacing:.6px;
+  line-height:.92;
+  white-space:nowrap;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  transform:rotate(-16deg);
+  box-shadow:none;
+  text-shadow:none;
+  cursor:pointer;
+  z-index:3;
 }
-.fr2-hmt-pill.p5{ background:#641016; box-shadow:0 2px 6px #000a, inset 0 0 0 2px #8d2129; }
-.fr2-hmt-pill.p10{ background:#5a0d11; box-shadow:0 2px 6px #000a, inset 0 0 0 2px #9b242d; }
-.fr2-hmt-pill:hover,
-.fr2-hmt-pill:focus{ outline:2px solid #d4af7f; outline-offset:2px; }
-.fr2-hmt-pill[data-tip]::after {
+.fr2-hmt-mark{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  filter:url(#hmtStampInk);
+}
+.fr2-hmt-line{
+  display:block;
+}
+.fr2-hmt-line.rate{
+  font-size:1.48rem;
+  letter-spacing:.4px;
+  margin-top:.02rem;
+}
+.calculatorBox .fr2-hmt-stamp:active,
+.fr2-hmt-stamp:active{
+  background:transparent;
+  color:#ff6b72;
+  transform:rotate(-16deg);
+}
+.fr2-hmt-stamp.p5,
+.fr2-hmt-stamp.p10{ color:#ff6b72; border:none; }
+.fr2-hmt-stamp:hover,
+.fr2-hmt-stamp:focus,
+.fr2-hmt-stamp.open{ outline:none; }
+.fr2-hmt-stamp[data-tip]::after {
   content:attr(data-tip);
   position:absolute;
-  left:50%; bottom:110%;
-  transform:translate(-50%,6px);
+  left:auto;
+  right:-.15rem;
+  top:calc(100% + 10px);
+  transform:rotate(16deg);
+  transform-origin:top right;
   background:#141414;
   color:#f2f2f2;
   padding:.45rem .65rem;
@@ -1824,15 +1900,18 @@ button.settle-card:active { background:#2a2a2a; transform:none; }
   letter-spacing:.4px;
   border:1px solid #3d3d3d;
   border-radius:8px;
-  width:190px;
+  width:210px;
+  white-space:normal;
+  text-align:left;
   pointer-events:none;
   opacity:0;
-  transition:opacity .2s, transform .2s;
+  transition:opacity .2s;
   box-shadow:0 4px 16px #000c;
   z-index:40;
 }
-.fr2-hmt-pill[data-tip]:hover::after,
-.fr2-hmt-pill[data-tip]:focus::after { opacity:1; transform:translate(-50%,0); }
+.fr2-hmt-stamp.open[data-tip]::after,
+.fr2-hmt-stamp[data-tip]:hover::after,
+.fr2-hmt-stamp[data-tip]:focus::after { opacity:1; }
 
 .fr2-quote {
   color:#d4af7f; font-style:italic; font-family:var(--font-display);

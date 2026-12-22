@@ -2883,6 +2883,8 @@ function showEndgameSummary(){
   if(!isShared()) return;
   summary.style.display = "block";
   summary.innerHTML = buildResultsMarkup();
+  fitHmtResultNames();
+  bindHmtNameFit();
   syncBrandDock();
   maybePublishResultsPhase();
 }
@@ -2981,6 +2983,56 @@ function maybePublishResultsPhase(){
   if(view && view.phase === "results") return;
   TaxSession.publishPhase("results");
 }
+function hmtStampMarkup(percent){
+  return `<span class="fr2-hmt-mark"><span class="fr2-hmt-line">HMT</span><span class="fr2-hmt-line rate">${percent}</span></span>`;
+}
+function resultNameTextBox(name){
+  const range = document.createRange();
+  range.selectNodeContents(name);
+  return range.getBoundingClientRect();
+}
+function resultBoxesOverlap(a, b, gap){
+  return !(a.right < b.left - gap || a.left > b.right + gap || a.bottom < b.top + 2 || a.top > b.bottom - 2);
+}
+function fitHmtResultNames(){
+  document.querySelectorAll(".fr2-card").forEach(card=>{
+    const name = card.querySelector(".fr2-name");
+    const stamp = card.querySelector(".fr2-hmt-stamp");
+    if(!name) return;
+    name.style.fontSize = "";
+    if(!stamp || card.offsetParent === null) return;
+    const ribbon = card.querySelector(".fr2-place");
+    const cardBox = card.getBoundingClientRect();
+    let size = parseFloat(getComputedStyle(name).fontSize) || 30;
+    while(size > 14){
+      const text = resultNameTextBox(name);
+      const hitsStamp = resultBoxesOverlap(text, stamp.getBoundingClientRect(), 8);
+      const hitsRibbon = ribbon ? resultBoxesOverlap(text, ribbon.getBoundingClientRect(), 6) : false;
+      const hitsEdge = text.left < cardBox.left + 14 || text.right > cardBox.right - 14;
+      if(!hitsStamp && !hitsRibbon && !hitsEdge) break;
+      size -= 1;
+      name.style.fontSize = size + "px";
+    }
+  });
+}
+function bindHmtNameFit(){
+  if(bindHmtNameFit.bound) return;
+  bindHmtNameFit.bound = true;
+  window.addEventListener("resize", fitHmtResultNames);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitHmtResultNames);
+}
+function placeOrdinal(place){
+  const n = Number(place) || 0;
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  let suffix = "th";
+  if(mod100 < 11 || mod100 > 13){
+    if(mod10 === 1) suffix = "st";
+    else if(mod10 === 2) suffix = "nd";
+    else if(mod10 === 3) suffix = "rd";
+  }
+  return { n, suffix, label: n + suffix };
+}
 function buildResultsMarkup(){
   const filed = players.filter(playerFiled);
   const waiting = players.filter(p => p && !playerFiled(p));
@@ -3029,8 +3081,14 @@ function buildResultsMarkup(){
   }
 
   let cards='';
-  sorted.forEach((p)=>{
+  let place = 1;
+  sorted.forEach((p, placeIndex)=>{
     const net=p.coins-p.tax;
+    if(placeIndex > 0){
+      const prev = sorted[placeIndex - 1];
+      const tied = net === (prev.coins - prev.tax) && p.properties === prev.properties;
+      if(!tied) place += 1;
+    }
     const eff=p.coins?Math.round((p.tax/p.coins)*100):0;
     const breaks=(p.streaks||0)+(p.powerCards||0);
     const share=p.netSharePercent;
@@ -3042,9 +3100,14 @@ function buildResultsMarkup(){
     const winnerClass = isWinner ? (landlordMode ? 'landlord' : 'winner') : '';
     const badgeLabel = isWinner ? (landlordMode ? 'LANDLORD' : (tie ? 'SHAREHOLDER' : 'WINNER')) : '';
     const idxForMore = players.indexOf(p);
+    const ordinal = placeOrdinal(place);
 
     cards+=`
       <div class="fr2-card ${winnerClass}">
+        <div class="fr2-place" aria-label="${ordinal.label} place">
+          <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
+        </div>
+        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="${p.hmtPercent} HMT. Show description">${hmtStampMarkup(p.hmtPercent)}</button>` : ''}
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
@@ -3059,13 +3122,12 @@ function buildResultsMarkup(){
         <div class="fr2-pillrow">
           <span class="fr2-pill tax">Taxes Owed <span class="num">${p.tax}</span></span>
           <span class="fr2-pill net">Net Income <span class="num">${net}</span></span>
-          ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
         </div>
         <div class="fr2-lines">
           <div class="fr2-line"><span class="label">Audit Risk:</span> <span class="value">${getAuditRiskLevel(p)}</span></div>
         </div>
         <div class="fr2-quote">${msg}</div>
-        <div class="fr2-netshare">Net Share: ${Math.round(barPct)}%</div>
+        <div class="fr2-netshare">Market Share: ${Math.round(barPct)}%</div>
         <a href="#" class="fr2-more" onclick="showTaxBreakdown(${idxForMore}); return false;">More Info</a>
       </div>`;
   });
@@ -3110,6 +3172,8 @@ function renderFinalResults(){
     bindSessionBar();
     syncBrandDock();
   }
+  fitHmtResultNames();
+  bindHmtNameFit();
   startEndgameSync();
   maybePublishResultsPhase();
 }
@@ -3184,9 +3248,37 @@ function calculateFinalTaxes(){
 
   summary.style.display='block';
   summary.innerHTML=buildResultsMarkup();
+  fitHmtResultNames();
+  bindHmtNameFit();
   syncBrandDock();
 }
 
+function closeHmtStamps(except){
+  document.querySelectorAll(".fr2-hmt-stamp").forEach(stamp=>{
+    if(stamp === except) return;
+    stamp.classList.remove("open");
+    if(document.activeElement === stamp) stamp.blur();
+  });
+}
+function bindHmtStamps(){
+  if(bindHmtStamps.bound) return;
+  bindHmtStamps.bound = true;
+  document.addEventListener("click", e=>{
+    const stamp = e.target.closest(".fr2-hmt-stamp");
+    if(!stamp){
+      closeHmtStamps();
+      return;
+    }
+    e.preventDefault();
+    const open = stamp.classList.contains("open");
+    closeHmtStamps();
+    if(!open) stamp.classList.add("open");
+  });
+  document.addEventListener("keydown", e=>{
+    if(e.key === "Escape") closeHmtStamps();
+  });
+}
+bindHmtStamps();
 function showTaxBreakdown(i){ openFinalDetailSheet(i); }
 
 function openFinalDetailSheet(i){
@@ -3232,7 +3324,7 @@ function openFinalDetailSheet(i){
     { label:'Final Taxes Owed', val:p.tax, color:'#dc143c' },
     { label:'Net Income', val:net, color:'#19a43c' },
     { label:'Audit Risk', val:audit },
-    { label:'Net Share', val: Math.round(share) + '%' }
+    { label:'Market Share', val: Math.round(share) + '%' }
   ];
 
   const detailRows = lines.map(l=>{
