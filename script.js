@@ -3067,6 +3067,7 @@ function buildResultsMarkup(){
         <div class="fr2-place" aria-label="${ordinal.label} place">
           <span class="fr2-place-num">${ordinal.n}</span><span class="fr2-place-suffix">${ordinal.suffix}</span>
         </div>
+        ${p.hmtApplied ? `<button type="button" class="fr2-hmt-stamp ${p.hmtPercent==='5%'?'p5':'p10'}" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!" aria-label="HMT ${p.hmtPercent}. Show description"><span class="fr2-hmt-stamp-label">HMT</span><span class="fr2-hmt-stamp-rate">${p.hmtPercent}</span></button>` : ''}
         ${isWinner?`<div class="fr2-badge">${badgeLabel}</div>`:''}
         <div class="fr2-name">${escapeHtml(p.name)}</div>
         <div class="fr2-pillrow">
@@ -3081,7 +3082,6 @@ function buildResultsMarkup(){
         <div class="fr2-pillrow">
           <span class="fr2-pill tax">Taxes Owed <span class="num">${p.tax}</span></span>
           <span class="fr2-pill net">Net Income <span class="num">${net}</span></span>
-          ${p.hmtApplied ? `<span class="fr2-hmt-pill ${p.hmtPercent==='5%'?'p5':'p10'}" tabindex="0" role="button" data-tip="HMT stands for &quot;Haggie Minimum Tax”. It is a penalty tax only on the rich and wealthy who have reduced their tax bill to zero-because even loopholes have limits!">HMT ${p.hmtPercent}</span>` : ''}
         </div>
         <div class="fr2-lines">
           <div class="fr2-line"><span class="label">Audit Risk:</span> <span class="value">${getAuditRiskLevel(p)}</span></div>
@@ -3209,6 +3209,32 @@ function calculateFinalTaxes(){
   syncBrandDock();
 }
 
+function closeHmtStamps(except){
+  document.querySelectorAll(".fr2-hmt-stamp").forEach(stamp=>{
+    if(stamp === except) return;
+    stamp.classList.remove("open");
+    if(document.activeElement === stamp) stamp.blur();
+  });
+}
+function bindHmtStamps(){
+  if(bindHmtStamps.bound) return;
+  bindHmtStamps.bound = true;
+  document.addEventListener("click", e=>{
+    const stamp = e.target.closest(".fr2-hmt-stamp");
+    if(!stamp){
+      closeHmtStamps();
+      return;
+    }
+    e.preventDefault();
+    const open = stamp.classList.contains("open");
+    closeHmtStamps();
+    if(!open) stamp.classList.add("open");
+  });
+  document.addEventListener("keydown", e=>{
+    if(e.key === "Escape") closeHmtStamps();
+  });
+}
+bindHmtStamps();
 function showTaxBreakdown(i){ openFinalDetailSheet(i); }
 
 function openFinalDetailSheet(i){
