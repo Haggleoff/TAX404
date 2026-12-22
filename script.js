@@ -2778,7 +2778,7 @@ function loadEndgame(){
     const coinVal = p.coinEntry == null ? "" : String(p.coinEntry);
     const propVal = p.propEntry == null ? "" : String(p.propEntry);
     return `
-    <div class="endgame-card${isShared() ? " is-you" : ""}" style="background:#303030;border:2px solid #3a3a3a;border-radius:14px;padding:0.85rem 0.7rem;min-width:240px;">
+    <div class="endgame-card${isShared() ? " is-you" : ""}">
       <div class="final-result-card-inner">
         <div class="final-result-name player-name" style="margin-bottom:0.55rem;">${escapeHtml(p.name)}</div>
         <div style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -2798,7 +2798,7 @@ function loadEndgame(){
     <div class="calculatorBox">
       <h2 class="lilita" style="margin-top:0;">Endgame</h2>
       <p style="font-size:1rem;margin-top:-0.2rem;">${lead}</p>
-      <div style="display:flex;gap:1rem;overflow-x:auto;padding:0.4rem 0.25rem;">${cards}</div>
+      <div class="endgame-inputs${isShared() ? " solo" : ""}">${cards}</div>
       <div id="endgameOthers" hidden></div>
       <button type="button" id="calculateTaxesBtn" class="styled-btn" onclick="calculateFinalTaxes()">Calculate Taxes</button>
       <div id="finalSummary" style="display:none;"></div>
