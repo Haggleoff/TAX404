@@ -235,9 +235,9 @@ function publishLocalPlayer(){
     normalDonated: onTurn ? normalDonated : (p.normalDonated || 0),
     powerDonated: onTurn ? powerDonated : (p.powerDonated || 0),
     tookCharity: onTurn ? !!tookCharityThisTurn : !!p.tookCharity,
-    coins: p.coinEntry == null ? null : p.coinEntry,
-    properties: p.propEntry == null ? null : p.propEntry,
-    calculated: !!p.calculated,
+    coins: publishedCoinEntry(p),
+    properties: publishedPropEntry(p),
+    calculated: playerFiled(p) && !!p.calculated,
     left: false
   });
 }
@@ -2713,9 +2713,34 @@ function restoreSharedTable(view){
   if(mode) mode.style.display = "none";
   if(setup) setup.style.display = "none";
 }
+function publishedCoinEntry(p){
+  if(!p) return null;
+  if(p.calculated && p.filedCoinEntry != null) return p.filedCoinEntry;
+  return p.coinEntry == null ? null : p.coinEntry;
+}
+function publishedPropEntry(p){
+  if(!p) return null;
+  if(p.calculated && p.filedPropEntry != null) return p.filedPropEntry;
+  return p.propEntry == null ? null : p.propEntry;
+}
+function rememberFiledEntries(p){
+  if(!p) return;
+  p.filedCoinEntry = p.coinEntry;
+  p.filedPropEntry = p.propEntry;
+}
+function localOwnsEndgameEntries(){
+  if(!isShared()) return false;
+  const i = sheetPlayerIndex();
+  return !!document.getElementById("coins_" + i);
+}
 function playerFiled(p){
-  if(!p || p.coinEntry == null || p.propEntry == null) return false;
-  if(p.calculated) return true;
+  if(!p) return false;
+  if(p.calculated){
+    const coins = publishedCoinEntry(p);
+    const props = publishedPropEntry(p);
+    return coins != null && props != null;
+  }
+  if(p.coinEntry == null || p.propEntry == null) return false;
   return !!(isShared() && sharedPhase === "results");
 }
 function localPlayerFiled(){
@@ -2738,12 +2763,9 @@ function refreshCalculateButton(){
 function loadEndgame(){
   if(isShared()) restoreSharedTable();
   if(isShared() && window.TaxSession && TaxSession.view) applySharedEntries(TaxSession.view());
-  if(isShared() && localPlayerFiled()){
-    renderFinalResults();
-    return;
-  }
   if(isShared() && sharedScreen==="endgame" && document.getElementById("coins_0")){
     patchEndgameInputs();
+    showEndgameSummary();
     startEndgameSync();
     return;
   }
@@ -2810,7 +2832,22 @@ function loadEndgame(){
   });
   syncBrandDock();
   refreshCalculateButton();
+  showEndgameSummary();
   startEndgameSync();
+}
+function showEndgameSummary(){
+  const summary = document.getElementById("finalSummary");
+  if(!summary) return;
+  if(isShared() && !localPlayerFiled()){
+    summary.style.display = "none";
+    summary.innerHTML = "";
+    return;
+  }
+  if(!isShared()) return;
+  summary.style.display = "block";
+  summary.innerHTML = buildResultsMarkup();
+  syncBrandDock();
+  maybePublishResultsPhase();
 }
 
 /* ---------- Tax Helpers ---------- */
@@ -2837,7 +2874,6 @@ function getAuditRiskLevel(p){
 function computePlayerTax(pl, coins, propsRaw){
   const props = Math.max(1, propsRaw);
   pl.coins=coins; pl.properties=props;
-  pl.coinEntry=coins; pl.propEntry=props;
 
   const bracketTax=coins<=6?0: coins<=14?3: coins<=24?5: coins<=39?8:10;
   const propertyTax=coins>6? pl.properties*(pl.properties>=4?2:1):0;
@@ -2913,7 +2949,7 @@ function buildResultsMarkup(){
   const waiting = players.filter(p => p && !playerFiled(p));
   const complete = waiting.length === 0 && filed.length === players.length && players.length > 0;
 
-  filed.forEach(pl => computePlayerTax(pl, pl.coinEntry, pl.propEntry));
+  filed.forEach(pl => computePlayerTax(pl, publishedCoinEntry(pl), publishedPropEntry(pl)));
 
   let winners = [];
   let landlordMode = false;
@@ -3061,8 +3097,11 @@ function calculateFinalTaxes(){
     }
     if(!entriesWithinCaps()) return;
     p.calculated = true;
+    rememberFiledEntries(p);
     publishLocalPlayer();
-    renderFinalResults();
+    if(!document.getElementById("coins_" + i)) loadEndgame();
+    showEndgameSummary();
+    maybePublishResultsPhase();
     return;
   }
 
@@ -3103,7 +3142,10 @@ function calculateFinalTaxes(){
   players.forEach((pl,i)=>{
     const coins=+document.getElementById(`coins_${i}`).value.trim();
     const propsRaw=+document.getElementById(`props_${i}`).value.trim();
+    pl.coinEntry = coins;
+    pl.propEntry = Math.max(1, propsRaw);
     pl.calculated = true;
+    rememberFiledEntries(pl);
     computePlayerTax(pl, coins, propsRaw);
   });
 
@@ -3673,7 +3715,9 @@ function docToPlayer(d){
     tax: 0,
     coinEntry: d.coins == null ? null : d.coins,
     propEntry: d.properties == null ? null : d.properties,
-    calculated: !!d.calculated
+    calculated: !!d.calculated,
+    filedCoinEntry: d.calculated && d.coins != null ? d.coins : null,
+    filedPropEntry: d.calculated && d.properties != null ? d.properties : null
   };
 }
 function emptyDebtMatrix(n){
@@ -3722,10 +3766,12 @@ function applySharedEntries(view){
   view.players.forEach(doc=>{
     const p = players.find(x => x && x.id === doc.id);
     if(!p) return;
-    if(doc.id === TaxSession.playerId && playerPublishTimer) return;
+    if(doc.id === TaxSession.playerId && (playerPublishTimer || localOwnsEndgameEntries())) return;
     p.coinEntry = doc.coins == null ? null : doc.coins;
     p.propEntry = doc.properties == null ? null : doc.properties;
     p.calculated = !!doc.calculated;
+    p.filedCoinEntry = p.calculated && p.coinEntry != null ? p.coinEntry : null;
+    p.filedPropEntry = p.calculated && p.propEntry != null ? p.propEntry : null;
   });
 }
 function endgameFieldNext(current, next){
@@ -3767,13 +3813,17 @@ function patchPlayers(view){
     p.normalDonated = doc.normalDonated || 0;
     p.powerDonated = doc.powerDonated || 0;
     p.tookCharity = !!doc.tookCharity;
-    const filingLocally = doc.id === TaxSession.playerId && playerPublishTimer;
+    const filingLocally = doc.id === TaxSession.playerId && (playerPublishTimer || localOwnsEndgameEntries());
     if(!filingLocally){
       p.coinEntry = doc.coins == null ? null : doc.coins;
       p.propEntry = doc.properties == null ? null : doc.properties;
       p.calculated = !!doc.calculated;
+      p.filedCoinEntry = p.calculated && p.coinEntry != null ? p.coinEntry : null;
+      p.filedPropEntry = p.calculated && p.propEntry != null ? p.propEntry : null;
     } else if(doc.calculated){
       p.calculated = true;
+      if(p.filedCoinEntry == null) p.filedCoinEntry = doc.coins == null ? p.coinEntry : doc.coins;
+      if(p.filedPropEntry == null) p.filedPropEntry = doc.properties == null ? p.propEntry : doc.properties;
     }
     if(doc.name) p.name = doc.name;
     if(doc.id === TaxSession.playerId) return;
@@ -3790,7 +3840,10 @@ function patchPlayers(view){
       patchInactiveCard(i);
     }
   });
-  if(sharedScreen === "endgame") patchEndgameInputs();
+  if(sharedScreen === "endgame"){
+    patchEndgameInputs();
+    showEndgameSummary();
+  }
   if(sharedScreen === "results") renderFinalResults();
   if(sharedScreen === "play") refreshOverviewOnly();
 }
@@ -4407,9 +4460,8 @@ function handleSharedPhase(view){
   if(phase === "results"){
     closeModalSurfaces();
     applySharedEntries(view);
-    applyingRemote = true;
-    try { renderFinalResults(); }
-    finally { applyingRemote = false; }
+    loadEndgame();
+    showEndgameSummary();
   }
 }
 function onSharedUpdate(reason, view){
