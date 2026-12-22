@@ -119,6 +119,7 @@
      - The endgame input card uses labeled Haggleoffs and Properties fields, and Calculate Taxes sits right below the card.
      - The endgame input card edge is the gold border, with no clipped black shadow around it.
      - Result cards show a large place ribbon in the top left, such as 1st or 2nd.
+     - Tied players share a place, and the next player takes the following place, so two 1st-place shareholders are followed by 2nd.
    ========================================================= */
 
 :root {

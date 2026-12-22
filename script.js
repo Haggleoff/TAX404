@@ -3047,7 +3047,7 @@ function buildResultsMarkup(){
     if(placeIndex > 0){
       const prev = sorted[placeIndex - 1];
       const tied = net === (prev.coins - prev.tax) && p.properties === prev.properties;
-      if(!tied) place = placeIndex + 1;
+      if(!tied) place += 1;
     }
     const eff=p.coins?Math.round((p.tax/p.coins)*100):0;
     const breaks=(p.streaks||0)+(p.powerCards||0);
