@@ -472,15 +472,15 @@ function buildDebtSummaryBar(idx=currentPlayerIndex, { interactive=true, idOverr
   const collectHtml = debtTotalMarkup("Receivables", collect);
   if(interactive){
     return `
-        <div class="debt-summary-bar debt-trade-bar"${idAttr} role="button" tabindex="0" aria-label="Payables and receivables">
-        <div class="trade-seg seg-owe"><span class="ds-owe">${oweHtml}</span></div>
+        <div class="debt-summary-bar debt-trade-bar"${idAttr} role="button" tabindex="0" aria-label="Receivables and payables">
         <div class="trade-seg seg-collect"><span class="ds-collect">${collectHtml}</span></div>
+        <div class="trade-seg seg-owe"><span class="ds-owe">${oweHtml}</span></div>
       </div>`;
   } else {
     return `
-      <div class="debt-summary-bar debt-trade-bar passive"${idAttr} aria-label="Payables and receivables">
-        <div class="trade-seg seg-owe"><span class="ds-owe">${oweHtml}</span></div>
+      <div class="debt-summary-bar debt-trade-bar passive"${idAttr} aria-label="Receivables and payables">
         <div class="trade-seg seg-collect"><span class="ds-collect">${collectHtml}</span></div>
+        <div class="trade-seg seg-owe"><span class="ds-owe">${oweHtml}</span></div>
       </div>`;
   }
 }
@@ -505,9 +505,9 @@ function playerSheetCard(name, inner, idx, interactive){
   return `
     <section class="player-sheet-card" aria-label="${label}">
       <div class="sheet-name-row">
-        ${sheetDebtWidget("pay", totals.owe, !!interactive)}
-        <h2 class="player-sheet-name">${label}</h2>
         ${sheetDebtWidget("rec", totals.collect, !!interactive)}
+        <h2 class="player-sheet-name">${label}</h2>
+        ${sheetDebtWidget("pay", totals.owe, !!interactive)}
       </div>
       ${inner}
     </section>`;
@@ -1145,9 +1145,12 @@ let tradeOpponentIndex = 0;
 
 function tradeActionLabels(net){
   return {
-    owe: net > 0 ? "Received" : "Owe",
-    get: net < 0 ? "Paid" : "Get"
+    left: net < 0 ? "Paid" : "Get",
+    right: net > 0 ? "Received" : "Owe"
   };
+}
+function tradeActionForLabel(label){
+  return (label === "Get" || label === "Paid") ? "get" : "owe";
 }
 function tradeBadgeText(net){
   return net > 0 ? "+" + net : String(net);
@@ -1198,11 +1201,17 @@ function tradeButtonClass(label){
   if(label === "Get") return "get";
   return "owe";
 }
+function quickPadButtonClass(label){
+  if(label === "Received") return "qp-btn qp-collect qp-settle";
+  if(label === "Paid") return "qp-btn qp-owe qp-repay";
+  if(label === "Get") return "qp-btn qp-collect";
+  return "qp-btn qp-owe";
+}
 function paintTradeButton(btn, label){
   if(!btn) return;
   btn.textContent = label;
-  btn.classList.toggle("is-settle", label === "Received");
-  btn.classList.toggle("is-repay", label === "Paid");
+  btn.className = "trade-btn " + tradeButtonClass(label);
+  btn.dataset.action = tradeActionForLabel(label);
 }
 function outstandingPowerCategories(me, opponent){
   if(me == null || opponent == null || me === opponent) return [];
@@ -1301,8 +1310,8 @@ function buildTradeDock(){
       <div class="trade-scroll" id="tradeCharRow">${chars}</div>
       ${tradePartnerRowHtml(others)}
       <div class="trade-actions">
-        <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.owe)}">${labels.owe}</button>
-        <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.get)}">${labels.get}</button>
+        <button type="button" id="tradeGetBtn" class="trade-btn ${tradeButtonClass(labels.left)}" data-action="${tradeActionForLabel(labels.left)}">${labels.left}</button>
+        <button type="button" id="tradeOweBtn" class="trade-btn ${tradeButtonClass(labels.right)}" data-action="${tradeActionForLabel(labels.right)}">${labels.right}</button>
       </div>
     </div>`;
 }
@@ -1457,8 +1466,8 @@ function refreshTradeDockLabels(){
   if(!players[me] || !players[tradeOpponentIndex] || tradeOpponentIndex === me) return;
   const net = getNetDebtValue(me, tradeOpponentIndex, tradeCat);
   const labels = tradeActionLabels(net);
-  paintTradeButton(owe, labels.owe);
-  paintTradeButton(get, labels.get);
+  paintTradeButton(get, labels.left);
+  paintTradeButton(owe, labels.right);
   paintTradeBadges();
   syncOutstandingPowerCards();
 }
@@ -1501,8 +1510,8 @@ function bindTradeDock(){
   bindPartnerClicks(playerRow);
   const owe = document.getElementById("tradeOweBtn");
   const get = document.getElementById("tradeGetBtn");
-  if(owe) owe.onclick = ()=> applyCenteredTrade("owe");
-  if(get) get.onclick = ()=> applyCenteredTrade("get");
+  if(owe) owe.onclick = ()=> applyCenteredTrade(owe.dataset.action || "owe");
+  if(get) get.onclick = ()=> applyCenteredTrade(get.dataset.action || "get");
   requestAnimationFrame(()=>{
     padTradeCharRow(charRow);
     if(playerRow.classList.contains("trade-scroll")){
@@ -1821,11 +1830,11 @@ function buildQuickPadContent(){
       const displayStyle = (isPower && !showPowerCardsGroup) ? 'style="display:none;"' : '';
 
       // Determine button labels based on net debt
-      const oweText = tradeActionLabels(net).owe;
-      const collectText = tradeActionLabels(net).get;
-
-      const isSettle = net > 0;
-      const isRepay = net < 0;
+      const labels = tradeActionLabels(net);
+      const leftText = labels.left;
+      const rightText = labels.right;
+      const leftAction = tradeActionForLabel(leftText) === "get" ? "collect" : "owe";
+      const rightAction = tradeActionForLabel(rightText) === "get" ? "collect" : "owe";
 
       catRows += `
         <div class="qp-cat-row ${stateClass}${powerClass}" ${displayStyle} data-opponent="${i}" data-cat="${cat}">
@@ -1836,8 +1845,8 @@ function buildQuickPadContent(){
           <div class="qp-name">${escapeHtml(cat)}</div>
           <div class="qp-value" data-value>${displayVal}</div>
           <div class="qp-actions">
-            <button type="button" class="qp-btn qp-owe${isSettle?' qp-settle':''}" data-action="owe" aria-label="${escapeHtml(oweText)} for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${oweText}</button>
-            <button type="button" class="qp-btn qp-collect${isRepay?' qp-repay':''}" data-action="collect" aria-label="${escapeHtml(collectText)} for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${collectText}</button>
+            <button type="button" class="${quickPadButtonClass(leftText)}" data-side="left" data-action="${leftAction}" aria-label="${escapeHtml(leftText)} for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${leftText}</button>
+            <button type="button" class="${quickPadButtonClass(rightText)}" data-side="right" data-action="${rightAction}" aria-label="${escapeHtml(rightText)} for ${escapeHtml(cat)}" data-opponent="${i}" data-cat="${cat}">${rightText}</button>
           </div>
         </div>`;
     });
@@ -1849,7 +1858,7 @@ function buildQuickPadContent(){
         <div class="qp-column-header">
           <h4 class="qp-opponent-name"><span class="qp-player-name active" style="color:#d4af7f">${escapeHtml(activeName)}</span> <span class="qp-arrow-sep"><span class="arrow-red">→</span><span class="arrow-green">←</span></span> <span class="qp-player-name">${escapeHtml(players[i].name)}</span></h4>
           <div class="qp-summary-line">
-            <span class="owe">Owe: ${owe}</span><span class="qp-sep">|</span><span class="collect">Get: ${collect}</span>
+            <span class="collect">Get: ${collect}</span><span class="qp-sep">|</span><span class="owe">Owe: ${owe}</span>
           </div>
         </div>
         <div class="qp-category-list">
@@ -2060,15 +2069,20 @@ function updateQuickPadRow(opponentIndex, cat){
   valEl.textContent=displayVal;
 
   // Update button text dynamically
-  const oweBtn = row.querySelector('.qp-owe');
-  const collectBtn = row.querySelector('.qp-collect');
-  if(oweBtn) {
-    oweBtn.textContent = tradeActionLabels(net).owe;
-    if(net > 0) oweBtn.classList.add('qp-settle'); else oweBtn.classList.remove('qp-settle');
+  const labels = tradeActionLabels(net);
+  const leftBtn = row.querySelector('.qp-btn[data-side="left"]');
+  const rightBtn = row.querySelector('.qp-btn[data-side="right"]');
+  if(leftBtn) {
+    leftBtn.textContent = labels.left;
+    leftBtn.className = quickPadButtonClass(labels.left);
+    leftBtn.dataset.action = tradeActionForLabel(labels.left) === "get" ? "collect" : "owe";
+    leftBtn.setAttribute("aria-label", labels.left + " for " + cat);
   }
-  if(collectBtn) {
-    collectBtn.textContent = tradeActionLabels(net).get;
-    if(net < 0) collectBtn.classList.add('qp-repay'); else collectBtn.classList.remove('qp-repay');
+  if(rightBtn) {
+    rightBtn.textContent = labels.right;
+    rightBtn.className = quickPadButtonClass(labels.right);
+    rightBtn.dataset.action = tradeActionForLabel(labels.right) === "get" ? "collect" : "owe";
+    rightBtn.setAttribute("aria-label", labels.right + " for " + cat);
   }
 
   row.classList.remove('positive','negative','neutral','pulse-green','pulse-red');
@@ -2096,7 +2110,7 @@ function rebuildQuickPadColumn(opponentIndex){
   const collect=sumTheyOwe(sheetPlayerIndex(),opponentIndex);
   const headerSummary=col.querySelector('.qp-summary-line');
   if(headerSummary){
-    headerSummary.innerHTML=`<span class="owe">Owe: ${owe}</span><span class="qp-sep">|</span><span class="collect">Get: ${collect}</span>`;
+    headerSummary.innerHTML=`<span class="collect">Get: ${collect}</span><span class="qp-sep">|</span><span class="owe">Owe: ${owe}</span>`;
   }
   
   debtCategories.forEach(cat=>updateQuickPadRow(opponentIndex,cat));
@@ -2112,7 +2126,7 @@ function updateQuickPadColumnSummary(opponentIndex){
   const collect=sumTheyOwe(sheetPlayerIndex(),opponentIndex);
   const headerSummary=col.querySelector('.qp-summary-line');
   if(headerSummary){
-    headerSummary.innerHTML=`<span class="owe">Owe: ${owe}</span><span class="qp-sep">|</span><span class="collect">Get: ${collect}</span>`;
+    headerSummary.innerHTML=`<span class="collect">Get: ${collect}</span><span class="qp-sep">|</span><span class="owe">Owe: ${owe}</span>`;
   }
   updateClearDebtsButtonState();
 }
