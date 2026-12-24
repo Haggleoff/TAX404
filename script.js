@@ -1145,8 +1145,8 @@ let tradeOpponentIndex = 0;
 
 function tradeActionLabels(net){
   return {
-    left: net > 0 ? "Received" : net < 0 ? "Owe" : "Get",
-    right: net < 0 ? "Paid" : net > 0 ? "Get" : "Owe"
+    left: net < 0 ? "Paid" : "Get",
+    right: net > 0 ? "Received" : "Owe"
   };
 }
 function tradeActionForLabel(label){
