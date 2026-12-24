@@ -124,6 +124,8 @@
      - The HMT stamp ink is blotchy like a rubber stamp, and the percentage digits sit on one line.
      - The HMT stamp sits in from the player card edges, and the player name sits closer to the top of the card.
      - Result cards and More Info call the asset percentage Market Share.
+   2026-12-23:
+     - Receivables, Get, and Received sit on the left. Payables, Owe, and Paid sit on the right.
    ========================================================= */
 
 :root {
